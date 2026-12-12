@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faculty dashboard | LSCM&amp;SOM Lab</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/lab.css">
+<style>
+  .lock{max-width:440px;margin:60px auto}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .filters .field{margin:0;min-width:150px}
+  .rows{display:grid;gap:10px}
+  .hrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 60px 60px;gap:12px;align-items:center;font-size:.9rem}
+  .hrow .track{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+  .hrow .track i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--sky));border-radius:6px}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--ink-3);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+  .scroll{overflow-x:auto}
+  .feed li{list-style:none;padding:10px 0;border-bottom:1px solid var(--line);font-size:.88rem;display:flex;gap:10px;justify-content:space-between}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:900px){.two{grid-template-columns:1fr}.hrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px 48px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div id="lock" class="lock card">
+    <span class="kicker">Faculty only</span>
+    <h2 style="margin:8px 0 6px">Faculty dashboard</h2>
+    <p class="tiny" style="margin-bottom:16px">Enter the PIN you set in your Google Apps Script. The PIN is checked by Google, not stored in this website.</p>
+    <div class="field"><label class="tiny" for="pin">PIN</label><input id="pin" type="password" autocomplete="current-password"></div>
+    <button class="btn btn-p" id="go" style="width:100%;justify-content:center">Open dashboard</button>
+    <p class="tiny" id="msg" style="margin-top:12px"></p>
+  </div>
+
+  <div id="dash" style="display:none;padding:30px 0">
+    <div class="sec-head">
+      <div><span class="kicker">LSCM&amp;SOM Lab · Faculty</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:8px">Who is learning, and how well</h1>
+      <p class="muted" id="stamp" style="margin-top:6px"></p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-g" id="refresh">↻ Refresh</button><button class="btn btn-g" id="logout">Lock</button></div>
+    </div>
+
+    <div class="card filters" style="margin-bottom:18px">
+      <div class="field"><label class="tiny" for="fCourse">Course</label><select id="fCourse"></select></div>
+      <div class="field"><label class="tiny" for="fSec">Section</label><select id="fSec"></select></div>
+      <div class="field"><label class="tiny" for="fFrom">From date</label><input id="fFrom" type="date"></div>
+      <div class="field"><label class="tiny" for="fPass">Attainment mark (%)</label><input id="fPass" type="number" value="60" min="0" max="100" style="width:110px"></div>
+    </div>
+
+    <div class="kpis" id="kpis" style="margin-bottom:18px"></div>
+
+    <div class="two">
+      <div class="card"><h3>Use by simulation</h3><p class="tiny" style="margin:4px 0 14px">Bar = students who opened it. Columns: students, average score.</p><div class="rows" id="bySim"></div></div>
+      <div class="card"><h3>CO attainment</h3><p class="tiny" style="margin:4px 0 14px">Average score and share of submissions at or above the attainment mark.</p><div class="scroll"><table id="byCo"></table></div></div>
+    </div>
+
+    <div class="two" style="margin-top:18px">
+      <div class="card"><h3>By section</h3><div class="scroll" style="margin-top:10px"><table id="bySec"></table></div></div>
+      <div class="card"><h3>Not started yet</h3><p class="tiny" id="nsNote" style="margin:4px 0 10px"></p><div class="scroll"><table id="notStarted"></table></div></div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="sec-head" style="margin-bottom:10px"><h3>Students</h3><div class="field" style="margin:0;min-width:220px"><input id="q" placeholder="Search name or roll number"></div></div>
+      <div class="scroll"><table id="students"></table></div>
+    </div>
+
+    <div class="two" style="margin-top:18px">
+      <div class="card"><h3>Recent activity</h3><ul class="feed" id="feed" style="margin-top:8px"></ul></div>
+      <div class="card"><h3>Download for Excel</h3><p class="tiny" style="margin:4px 0 14px">CSV files open directly in Excel. Downloads follow the filters above.</p>
+        <div style="display:grid;gap:10px">
+          <button class="btn btn-g" data-dl="students">⬇ Student summary</button>
+          <button class="btn btn-g" data-dl="scores">⬇ All scores and reflections</button>
+          <button class="btn btn-g" data-dl="events">⬇ All usage events</button>
+          <button class="btn btn-g" data-dl="co">⬇ CO attainment table</button>
+        </div></div>
+    </div>
+  </div>
+</main>
+<script src="../assets/js/lab.js"></script>
+<script>
+{
+  LAB.header('faculty'); LAB.footer();
+  const URL = 'https://script.google.com/macros/s/AKfycbx-fnT3UK4zn_fiL0iqk4Y7pny3WR0ZP4sd5XfcJqaNEzIPbdH-oNl1zBjSpgAy4OI/exec';
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let RAW = null;
+
+  async function load(pin) {
+    $('msg').textContent = 'Loading data from your Google Sheet...';
+    try {
+      const r = await fetch(URL + '?action=data&pin=' + encodeURIComponent(pin));
+      const d = await r.json();
+      if (!d.ok) { $('msg').textContent = d.error === 'Wrong PIN' ? 'Wrong PIN. If you have not set one yet, change PIN in the Apps Script and redeploy.' : 'Error: ' + (d.error || 'unknown'); return false; }
+      if (d.version !== 'v3') { $('msg').textContent = 'Your Apps Script is ' + d.version + '. Please update it to v3.'; return false; }
+      RAW = d; try { sessionStorage.setItem('lab.pin', pin); } catch (e) {}
+      $('lock').style.display = 'none'; $('dash').style.display = 'block';
+      $('stamp').textContent = 'Data as of ' + new Date().toLocaleString('en-IN') + ' · ' + d.scores.length + ' score rows · ' + d.events.length + ' usage events';
+      fillFilters(); render(); return true;
+    } catch (e) { $('msg').textContent = 'Could not reach the Google Sheet. Check your connection.'; return false; }
+  }
+
+  function fillFilters() {
+    const all = [...RAW.scores, ...RAW.events];
+    const courses = [...new Set(all.map(r => r['Course']).filter(c => c && c !== 'TEST'))].sort();
+    const secs = [...new Set(all.map(r => String(r['Section'] || '')).filter(Boolean))].sort();
+    $('fCourse').innerHTML = '<option value="">All courses</option>' + courses.map(c => `<option>${esc(c)}</option>`).join('');
+    $('fSec').innerHTML = '<option value="">All sections</option>' + secs.map(c => `<option>${esc(c)}</option>`).join('');
+  }
+
+  function filtered() {
+    const c = $('fCourse').value, s = $('fSec').value, from = $('fFrom').value ? new Date($('fFrom').value + 'T00:00:00') : null;
+    const ok = (r) => r['Course'] !== 'TEST' && (!c || r['Course'] === c) && (!s || String(r['Section']) === s) && (!from || new Date(r['Timestamp']) >= from);
+    return { scores: RAW.scores.filter(ok), events: RAW.events.filter(ok), roster: RAW.roster || [] };
+  }
+
+  const avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const pct = (r) => { const m = Number(r['Max Score']) || 100; return (Number(r['Score']) || 0) / m * 100; };
+  const keyOf = (r) => String(r['Roll No'] || r['Name'] || '').trim().toUpperCase();
+
+  function students(D) {
+    const map = new Map();
+    const get = (r) => { const k = keyOf(r); if (!k) return null; if (!map.has(k)) map.set(k, { roll: r['Roll No'] || '', name: r['Name'] || '', section: r['Section'] || '', sims: new Set(), done: 0, scores: [], secs: 0, last: '' }); return map.get(k); };
+    D.events.forEach(r => { const s = get(r); if (!s) return; if (r['Simulation']) s.sims.add(r['Simulation']); if (r['Event'] === 'complete') s.done++; if (r['Event'] === 'leave') s.secs += Number(r['Seconds']) || 0; if (r['Timestamp'] > s.last) s.last = r['Timestamp']; });
+    D.scores.forEach(r => { const s = get(r); if (!s) return; s.scores.push(pct(r)); if (r['Simulation']) s.sims.add(r['Simulation']); if (r['Timestamp'] > s.last) s.last = r['Timestamp']; });
+    return [...map.values()].sort((a, b) => String(a.roll).localeCompare(String(b.roll)));
+  }
+
+  function coTable(D) {
+    const pass = Number($('fPass').value) || 60, by = {};
+    D.scores.forEach(r => { const k = (r['Course'] || '') + ' · ' + (r['CO'] || '-'); (by[k] ||= []).push(pct(r)); });
+    return Object.entries(by).sort().map(([k, v]) => ({ co: k, n: v.length, avg: avg(v), att: v.filter(x => x >= pass).length / v.length * 100 }));
+  }
+
+  function render() {
+    const D = filtered(), S = students(D), when = (t) => t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const opens = D.events.filter(r => r['Event'] === 'open').length, comps = D.events.filter(r => r['Event'] === 'complete').length;
+    const allPct = D.scores.map(pct);
+    $('kpis').innerHTML = [['Students active', S.length], ['Simulation opens', opens], ['Missions completed', comps], ['Scores submitted', D.scores.length], ['Average score', allPct.length ? avg(allPct).toFixed(0) + '%' : '-'], ['Total time', Math.round(S.reduce((a, s) => a + s.secs, 0) / 3600 * 10) / 10 + ' h']]
+      .slice(0, 6).map(([a, b]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(a)}</span></div>`).join('');
+    $('kpis').style.gridTemplateColumns = 'repeat(auto-fit,minmax(150px,1fr))';
+
+    const sims = {};
+    D.events.forEach(r => { if (!r['Simulation']) return; const o = (sims[r['Simulation']] ||= { st: new Set(), sc: [] }); const k = keyOf(r); if (k) o.st.add(k); });
+    D.scores.forEach(r => { if (!r['Simulation']) return; const o = (sims[r['Simulation']] ||= { st: new Set(), sc: [] }); o.sc.push(pct(r)); const k = keyOf(r); if (k) o.st.add(k); });
+    const max = Math.max(1, ...Object.values(sims).map(o => o.st.size));
+    $('bySim').innerHTML = Object.entries(sims).sort((a, b) => b[1].st.size - a[1].st.size).map(([n, o]) =>
+      `<div class="hrow"><span>${esc(n)}</span><span class="track"><i style="width:${o.st.size / max * 100}%"></i></span><b>${o.st.size}</b><span class="muted">${o.sc.length ? avg(o.sc).toFixed(0) + '%' : '-'}</span></div>`).join('') || '<p class="tiny">No activity yet.</p>';
+
+    const co = coTable(D);
+    $('byCo').innerHTML = '<tr><th>Course · CO</th><th>Submissions</th><th>Average</th><th>Attainment</th></tr>' + (co.map(r => `<tr><td>${esc(r.co)}</td><td>${r.n}</td><td>${r.avg.toFixed(0)}%</td><td><b style="color:${r.att >= 60 ? 'var(--teal)' : 'var(--gold)'}">${r.att.toFixed(0)}%</b></td></tr>`).join('') || '<tr><td colspan="4" class="tiny">No scores yet.</td></tr>');
+
+    const bySec = {};
+    S.forEach(s => { const o = (bySec[s.section || '-'] ||= { n: 0, sc: [], last: '' }); o.n++; o.sc.push(...s.scores); if (s.last > o.last) o.last = s.last; });
+    $('bySec').innerHTML = '<tr><th>Section</th><th>Students</th><th>Average</th><th>Last activity</th></tr>' + (Object.entries(bySec).sort().map(([k, o]) => `<tr><td>${esc(k)}</td><td>${o.n}</td><td>${o.sc.length ? avg(o.sc).toFixed(0) + '%' : '-'}</td><td>${esc(when(o.last))}</td></tr>`).join('') || '<tr><td colspan="4" class="tiny">No activity yet.</td></tr>');
+
+    const active = new Set(S.map(s => String(s.roll).trim().toUpperCase()));
+    const sec = $('fSec').value;
+    const roster = D.roster.filter(r => !sec || String(r['Section']) === sec);
+    if (!roster.length) { $('nsNote').textContent = 'Add your class list to the Roster tab of the Sheet (Roll No, Name, Section, Course) to see who has not started.'; $('notStarted').innerHTML = ''; }
+    else {
+      const ns = roster.filter(r => !active.has(String(r['Roll No']).trim().toUpperCase()));
+      $('nsNote').textContent = ns.length + ' of ' + roster.length + ' students on the roster have no activity yet.';
+      $('notStarted').innerHTML = '<tr><th>Roll No</th><th>Name</th><th>Section</th></tr>' + ns.map(r => `<tr><td>${esc(r['Roll No'])}</td><td>${esc(r['Name'])}</td><td>${esc(r['Section'])}</td></tr>`).join('');
+    }
+
+    const q = $('q').value.trim().toLowerCase();
+    const shown = S.filter(s => !q || (s.name + ' ' + s.roll).toLowerCase().includes(q));
+    $('students').innerHTML = '<tr><th>Roll No</th><th>Name</th><th>Section</th><th>Simulations</th><th>Missions done</th><th>Average score</th><th>Time</th><th>Last seen</th></tr>' +
+      (shown.map(s => `<tr><td>${esc(s.roll)}</td><td>${esc(s.name)}</td><td>${esc(s.section)}</td><td>${s.sims.size}</td><td>${s.done}</td><td>${s.scores.length ? avg(s.scores).toFixed(0) + '%' : '-'}</td><td>${Math.round(s.secs / 60)} min</td><td>${esc(when(s.last))}</td></tr>`).join('') || '<tr><td colspan="8" class="tiny">No students match.</td></tr>');
+
+    const feed = [...D.events.map(r => ({ t: r['Timestamp'], txt: `${r['Name'] || 'Someone'} ${r['Event'] === 'open' ? 'opened' : r['Event'] === 'complete' ? 'completed ' + (r['Tab'] || 'a step') + ' in' : r['Event'] === 'submit' ? 'submitted ' + (r['Tab'] || '') + ' in' : r['Event'] === 'leave' ? 'left' : r['Event']} ${r['Simulation'] || ''}` })),
+      ...D.scores.map(r => ({ t: r['Timestamp'], txt: `${r['Name'] || 'Someone'} scored ${r['Score']}/${r['Max Score'] || 100} in ${r['Simulation']} (${r['Mission']})` }))]
+      .filter(x => !/ left /.test(' ' + x.txt + ' ')).sort((a, b) => String(b.t).localeCompare(String(a.t))).slice(0, 25);
+    $('feed').innerHTML = feed.map(x => `<li><span>${esc(x.txt)}</span><span class="tiny">${esc(when(x.t))}</span></li>`).join('') || '<li class="tiny">No activity yet.</li>';
+  }
+
+  function csv(rows, cols) {
+    const q = (v) => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return '﻿' + [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
+  }
+  function download(name, text) { const a = document.createElement('a'); a.href = URL_.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  const URL_ = window.URL;
+  document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
+    const D = filtered(), day = new Date().toLocaleDateString('en-CA');
+    if (b.dataset.dl === 'scores') download('LSCM-SOM-Lab-scores-' + day + '.csv', csv(D.scores, Object.keys(D.scores[0] || { Timestamp: '' })));
+    if (b.dataset.dl === 'events') download('LSCM-SOM-Lab-usage-' + day + '.csv', csv(D.events, Object.keys(D.events[0] || { Timestamp: '' })));
+    if (b.dataset.dl === 'students') download('LSCM-SOM-Lab-students-' + day + '.csv', csv(students(D).map(s => ({ 'Roll No': s.roll, Name: s.name, Section: s.section, Simulations: s.sims.size, 'Missions done': s.done, 'Average score': s.scores.length ? avg(s.scores).toFixed(1) : '', 'Minutes': Math.round(s.secs / 60), 'Last seen': s.last })), ['Roll No', 'Name', 'Section', 'Simulations', 'Missions done', 'Average score', 'Minutes', 'Last seen']));
+    if (b.dataset.dl === 'co') download('LSCM-SOM-Lab-CO-attainment-' + day + '.csv', csv(coTable(D).map(r => ({ 'Course and CO': r.co, Submissions: r.n, 'Average %': r.avg.toFixed(1), 'Attainment %': r.att.toFixed(1), 'Attainment mark %': $('fPass').value })), ['Course and CO', 'Submissions', 'Average %', 'Attainment %', 'Attainment mark %']));
+  });
+
+  ['fCourse', 'fSec', 'fFrom', 'fPass'].forEach(id => $(id).addEventListener('change', render));
+  $('q').addEventListener('input', render);
+  $('go').onclick = () => load($('pin').value.trim());
+  $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+  $('refresh').onclick = () => load(sessionStorage.getItem('lab.pin') || '');
+  $('logout').onclick = () => { try { sessionStorage.removeItem('lab.pin'); } catch (e) {} location.reload(); };
+  try { const p = sessionStorage.getItem('lab.pin'); if (p) load(p); } catch (e) {}
+}
+</script>
+</body>
+</html>

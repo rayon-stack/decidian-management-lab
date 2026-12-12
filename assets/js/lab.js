@@ -10,10 +10,10 @@
   const COURSES = {
     scm: {
       code: '26MBADSE236', title: 'Supply Chain Management', short: 'SCM', color: '#19c3b2', glow: '#19c3b2',
-      tag: 'MBA 2026-28, Semester 3', hub: 'scm/index.html',
+      tag: 'MBA 2026-28, Semester 3', hub: 'scm/',
       modules: [
         { n: 1, t: 'Supply Chain Management: An Overview', co: 'CO1', c: '#19c3b2', sims: [
-          S('scm-m1-beer', 'The Beer Game', '🍺', 'Run one stage of a four-stage chain and tame the bullwhip effect.', 'L2-L4', { status: 'preview', url: 'scm/m1/beer-game.html' }),
+          S('scm-m1-beer', 'The Beer Game', '🍺', 'Run one stage of a four-stage chain and tame the bullwhip effect.', 'L2-L4', { status: 'preview', url: 'scm/beer-game/' }),
           S('scm-m1-fit', 'Strategic Fit Lab', '🎯', 'Match efficient or responsive chains to functional and innovative products.', 'L2-L4'),
           S('scm-m1-drivers', 'Six Drivers Mixer', '🎛️', 'Tune facilities, inventory, transport, information, sourcing and pricing.', 'L3-L4'),
           S('scm-m1-spice', 'Spice Route Trader', '🐪', 'IKS lens: caravans, hundi credit and shared risk on ancient routes.', 'L2-L4') ] },
@@ -40,7 +40,7 @@
     },
     dt: {
       code: '25MBADSE456', title: 'Digital Transformation in Systems and Operations Management', short: 'DT in SOM', color: '#5aa9ff', glow: '#8b7bff',
-      tag: 'MBA 2025-27, Semester 4', hub: 'dt/index.html',
+      tag: 'MBA 2025-27, Semester 4', hub: 'dt/',
       modules: [
         { n: 1, t: 'Fundamentals of Digital Transformation', co: 'CO1', c: '#5aa9ff', sims: [
           S('dt-m1-sorter', 'Digitize, Digitalize or Transform?', '🔀', 'Sort real initiatives into the three levels of change.', 'L2'),
@@ -72,7 +72,7 @@
   const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
   const state = load(); state.profile ||= {}; state.progress ||= {};
   const progress = (simId) => (state.progress[simId] ||= { done: {}, best: 0 });
-  const markDone = (simId, tab, score) => { const p = progress(simId); p.done[tab] = true; if (score != null) p.best = Math.max(p.best, score); save(state); };
+  const markDone = (simId, tab, score) => { const p = progress(simId); const first = !p.done[tab]; p.done[tab] = true; if (score != null) p.best = Math.max(p.best, score); save(state); if (first) track('complete', { tab, detail: score != null ? 'score ' + score : '' }); };
   const simPct = (simId) => { const p = state.progress[simId]; if (!p) return 0; return Math.round(Object.keys(p.done).length / 6 * 100); };
   const coursePct = (key) => { const sims = COURSES[key].modules.flatMap(m => m.sims); return Math.round(sims.reduce((a, s) => a + simPct(s.id), 0) / sims.length); };
 
@@ -80,15 +80,40 @@
   function hash(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return (h >>> 0); }
   function rng(seedStr) { let a = hash(seedStr); return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-  // ---------- scoring to Google Sheet ----------
-  async function submit(rec) {
-    const p = state.profile;
-    const body = { roll: p.roll || '', name: p.name || '', section: p.section || '', team: p.team || '', ...rec };
+  // ---------- data to Google Sheet (scores and usage events) ----------
+  let META = null; const T0 = Date.now();
+  const device = () => (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop');
+  const who = () => { const p = state.profile; return { roll: p.roll || '', name: p.name || '', section: p.section || '', team: p.team || '' }; };
+  const secs = () => Math.round((Date.now() - T0) / 1000);
+  function post(body, beacon) {
+    const data = JSON.stringify(body);
     try {
-      await fetch(SCORE_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-      toast('Score sent to your faculty');
-      return true;
-    } catch (e) { toast('Could not send. Check your connection and try again.'); return false; }
+      if (beacon && navigator.sendBeacon) return navigator.sendBeacon(SCORE_URL, new Blob([data], { type: 'text/plain;charset=utf-8' }));
+      return fetch(SCORE_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: data });
+    } catch (e) { return false; }
+  }
+  // usage event: open, complete, leave. Sent only when the student has signed in.
+  function track(event, extra = {}, beacon) {
+    if (!META || !state.profile.name) return;
+    post({ type: 'event', event, course: META.course, module: META.module, sim: META.sim, tab: '', seconds: secs(), device: device(), detail: '', ...who(), ...extra }, beacon);
+  }
+  async function submit(rec) {
+    const body = { type: 'score', course: META && META.course, module: META && META.module, co: META && META.co, sim: META && META.sim, minutes: Math.round(secs() / 6) / 10, ...who(), ...rec };
+    try { await post(body); toast('Score sent to your faculty'); track('submit', { tab: rec.mission || '', detail: 'score ' + rec.score }); return true; }
+    catch (e) { toast('Could not send. Check your connection and try again.'); return false; }
+  }
+  // call once on every simulation page
+  function initSim(meta) {
+    META = meta;
+    const start = () => {
+      const k = 'opened.' + meta.simId;
+      if (!sessionStorage.getItem(k)) { try { sessionStorage.setItem(k, '1'); } catch (e) {} track('open'); }
+      let sentLeave = false;
+      const leave = () => { if (sentLeave) return; sentLeave = true; track('leave', {}, true); };
+      addEventListener('pagehide', leave);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); else sentLeave = false; });
+    };
+    if (!state.profile.name) profileModal(start, true); else start();
   }
 
   // ---------- UI helpers ----------
@@ -99,24 +124,29 @@
     const p = state.profile;
     const h = document.createElement('header'); h.className = 'topbar';
     h.innerHTML = `<div class="wrap">
-      <a class="brand" href="${ROOT}index.html"><span class="logo"><span>LS</span></span>LSCM&amp;SOM Lab</a>
+      <a class="brand" href="${ROOT}"><span class="logo"><span>LS</span></span>LSCM&amp;SOM Lab</a>
       <nav class="nav">
-        <a href="${ROOT}index.html" class="${active === 'home' ? 'on' : ''}">Home</a>
-        <a href="${ROOT}scm/index.html" class="${active === 'scm' ? 'on' : ''}">Supply Chain Mgmt</a>
-        <a href="${ROOT}dt/index.html" class="${active === 'dt' ? 'on' : ''}">Digital Transformation</a>
+        <a href="${ROOT}" class="${active === 'home' ? 'on' : ''}">Home</a>
+        <a href="${ROOT}scm/" class="${active === 'scm' ? 'on' : ''}">Supply Chain Mgmt</a>
+        <a href="${ROOT}dt/" class="${active === 'dt' ? 'on' : ''}">Digital Transformation</a>
       </nav>
+      <button class="btn btn-g install" id="instBtn" style="display:none;padding:8px 12px;font-size:.82rem">⬇ Install app</button>
       <button class="who" id="whoBtn"><span class="av">${initials(p.name)}</span><span class="nm">${p.name ? p.name.split(' ')[0] : 'Sign in'}</span></button>
     </div>`;
     document.body.prepend(h);
     h.querySelector('#whoBtn').onclick = () => profileModal();
+    const ib = h.querySelector('#instBtn');
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!standalone && /iPhone|iPad/i.test(navigator.userAgent)) { ib.style.display = ''; ib.onclick = () => toast('On iPhone: tap Share, then Add to Home Screen'); }
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ib.style.display = ''; ib.onclick = async () => { e.prompt(); await e.userChoice; ib.style.display = 'none'; }; });
   }
 
-  function profileModal(onDone) {
+  function profileModal(onDone, required) {
     let m = document.getElementById('profModal');
     if (!m) {
       m = document.createElement('div'); m.className = 'modal'; m.id = 'profModal';
       m.innerHTML = `<div class="card"><span class="kicker">Your lab identity</span><h3 style="margin:8px 0 6px">Who is playing?</h3>
-        <p class="tiny" style="margin-bottom:16px">Your name, roll number, section and team code are sent with your Challenge scores to your faculty. Nothing else is collected.</p>
+        <p class="tiny" style="margin-bottom:16px">Your name, roll number, section and team code are sent with your progress and scores, so your faculty can see who used the lab. Nothing else is collected.</p>
         <div class="field"><label class="tiny">Full name</label><input id="pfName" autocomplete="name"></div>
         <div class="field"><label class="tiny">Roll number</label><input id="pfRoll"></div>
         <div class="grid g2"><div class="field"><label class="tiny">Section</label><input id="pfSec" placeholder="e.g. A"></div>
@@ -128,9 +158,10 @@
     m.querySelector('#pfName').value = p.name || ''; m.querySelector('#pfRoll').value = p.roll || '';
     m.querySelector('#pfSec').value = p.section || ''; m.querySelector('#pfTeam').value = p.team || '';
     m.classList.add('on');
-    m.querySelector('#pfX').onclick = () => m.classList.remove('on');
+    const x = m.querySelector('#pfX'); x.textContent = required ? 'Play as guest (not recorded)' : 'Later';
+    x.onclick = () => m.classList.remove('on');
     m.querySelector('#pfOk').onclick = () => {
-      p.name = m.querySelector('#pfName').value.trim(); p.roll = m.querySelector('#pfRoll').value.trim();
+      p.name = m.querySelector('#pfName').value.trim(); if (!p.name || !m.querySelector('#pfRoll').value.trim()) { toast('Please enter your name and roll number'); return; } p.roll = m.querySelector('#pfRoll').value.trim();
       p.section = m.querySelector('#pfSec').value.trim().toUpperCase(); p.team = m.querySelector('#pfTeam').value.trim().toUpperCase();
       save(state); m.classList.remove('on'); toast('Saved. Welcome, ' + (p.name.split(' ')[0] || 'player'));
       const w = document.querySelector('#whoBtn'); if (w) w.innerHTML = `<span class="av">${initials(p.name)}</span><span class="nm">${p.name ? p.name.split(' ')[0] : 'Sign in'}</span>`;
@@ -140,7 +171,7 @@
 
   function footer() {
     const f = document.createElement('footer');
-    f.innerHTML = `<div class="wrap"><span>LSCM&amp;SOM Lab · Decision Sciences, CMS Business School, JAIN (Deemed-to-be University), Bengaluru</span><span>Free for learning. Scenarios and companies are fictional.</span></div>`;
+    f.innerHTML = `<div class="wrap"><span>LSCM&amp;SOM Lab · Decision Sciences, CMS Business School, JAIN (Deemed-to-be University), Bengaluru</span><span>Free for learning. Scenarios and companies are fictional. · <a href="${ROOT}faculty/" style="text-decoration:underline">Faculty</a></span></div>`;
     document.body.appendChild(f);
   }
 
@@ -149,5 +180,11 @@
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
   }
 
-  window.LAB = { ROOT, COURSES, state, save, progress, markDone, simPct, coursePct, rng, submit, toast, header, footer, reveal, profileModal };
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js').catch(() => {}));
+  // add manifest and icons to every page
+  (function () { const h = document.head; const add = (tag, a) => { const e = document.createElement(tag); Object.assign(e, a); h.appendChild(e); };
+    add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' }); add('link', { rel: 'apple-touch-icon', href: ROOT + 'assets/icons/icon-192.png' });
+    add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' }); })();
+
+  window.LAB = { ROOT, COURSES, state, save, progress, markDone, simPct, coursePct, rng, submit, track, initSim, toast, header, footer, reveal, profileModal };
 })();

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Beer Game | SCM Module 1 | LSCM&amp;SOM Lab</title>
+<meta name="theme-color" content="#060f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/lab.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <section class="sim-hero"><div class="wrap">
+    <div class="crumb"><a href="../../">Home</a><span>/</span><a href="../">SCM</a><span>/</span><span>Module 1</span></div>
+    <div class="sec-head" style="margin-bottom:0;align-items:center">
+      <div style="display:flex;gap:16px;align-items:center">
+        <div class="badge" style="background:rgba(25,195,178,.15);border:1px solid rgba(25,195,178,.5);font-size:1.8rem">🍺</div>
+        <div><span class="kicker">SCM · Module 1 · CO1</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:6px">The Beer Game</h1>
+        <p class="muted">Run one stage of a four-stage chain and tame the bullwhip effect.</p></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">Bloom L2 to L4</span><span class="chip">About 60 min</span><span class="chip g">Design preview</span></div>
+    </div>
+  </div></section>
+
+  <nav class="tabs"><div class="wrap" id="tabbar"></div></nav>
+
+  <div class="wrap" style="padding-top:26px">
+
+    <!-- 1 CONCEPT CLARITY -->
+    <section class="panel" data-tab="concept" style="padding:0">
+      <div class="concept-grid">
+        <div class="card">
+          <span class="kicker">The idea in one minute</span>
+          <h2 style="margin:10px 0 12px">Small ripples at the shop. A tidal wave at the factory.</h2>
+          <p class="muted">Customer demand at a retail shop moves a little. Each stage up the chain sees only the orders of the stage below. Each adds its own safety margin and delay. By the time the signal reaches the factory, a 10 percent change in sales can look like a 70 percent swing in orders. This amplification is the <b style="color:var(--ink)">bullwhip effect</b>.</p>
+          <div style="margin:22px 0 8px">
+            <svg viewBox="0 0 600 170" style="width:100%">
+              <g font-family="Inter" font-size="12" fill="#a9b8d0">
+                <text x="10" y="164">Customer</text><text x="160" y="164">Retailer</text><text x="310" y="164">Wholesaler</text><text x="470" y="164">Factory</text>
+              </g>
+              <path d="M0 85 Q 20 78 40 85 T 80 85 T 120 85" fill="none" stroke="#19c3b2" stroke-width="3"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" values="M0 85 Q 20 78 40 85 T 80 85 T 120 85;M0 85 Q 20 92 40 85 T 80 85 T 120 85;M0 85 Q 20 78 40 85 T 80 85 T 120 85"/></path>
+              <path d="M150 85 Q 175 65 200 85 T 250 85 T 290 85" fill="none" stroke="#5aa9ff" stroke-width="3"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" values="M150 85 Q 175 65 200 85 T 250 85 T 290 85;M150 85 Q 175 105 200 85 T 250 85 T 290 85;M150 85 Q 175 65 200 85 T 250 85 T 290 85"/></path>
+              <path d="M300 85 Q 330 45 360 85 T 420 85 T 450 85" fill="none" stroke="#f5b72e" stroke-width="3"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" values="M300 85 Q 330 45 360 85 T 420 85 T 450 85;M300 85 Q 330 125 360 85 T 420 85 T 450 85;M300 85 Q 330 45 360 85 T 420 85 T 450 85"/></path>
+              <path d="M460 85 Q 495 10 530 85 T 600 85" fill="none" stroke="#ff6b5b" stroke-width="3.5"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" values="M460 85 Q 495 10 530 85 T 600 85;M460 85 Q 495 155 530 85 T 600 85;M460 85 Q 495 10 530 85 T 600 85"/></path>
+            </svg>
+          </div>
+          <h3 style="margin:18px 0 10px">Four causes (Lee, Padmanabhan and Whang, 1997)</h3>
+          <div class="grid g2">
+            <div class="term"><b>Demand signal processing.</b> Each stage forecasts from the orders it receives, not from real sales.</div>
+            <div class="term"><b>Order batching.</b> Orders are placed in large lots once a week or once a month.</div>
+            <div class="term"><b>Price fluctuation.</b> Promotions make buyers stock up, then stop ordering.</div>
+            <div class="term"><b>Rationing and shortage gaming.</b> When supply is short, buyers inflate orders to get a larger share.</div>
+          </div>
+        </div>
+        <div style="display:grid;gap:18px;align-content:start">
+          <div class="card">
+            <span class="kicker">Measure it</span>
+            <div class="formula" style="margin-top:12px">Bullwhip ratio = Var(orders placed) / Var(demand received)</div>
+            <p class="tiny" style="margin-top:10px">A ratio above 1 means the stage amplifies variability. The higher up the chain, the larger it usually gets.</p>
+          </div>
+          <div class="card">
+            <span class="kicker">Key terms</span>
+            <div style="display:grid;gap:8px;margin-top:12px">
+              <div class="term"><b>Inventory position</b> = on hand + in transit - backlog</div>
+              <div class="term"><b>Backlog</b>: demand not yet filled, carried to next week</div>
+              <div class="term"><b>Lead time</b>: weeks between placing an order and receiving it</div>
+              <div class="term"><b>Information sharing</b>: every stage sees real customer sales</div>
+            </div>
+          </div>
+          <div class="card">
+            <span class="kicker">Remedies</span>
+            <p class="muted" style="margin-top:10px">Share point-of-sale data, shorten lead times, order in smaller lots, keep prices stable, and allocate on past sales in a shortage.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="sec-head" style="margin-bottom:12px"><div><span class="kicker">Entry check</span><h3 style="margin-top:6px">Answer all three correctly to unlock Mission 1</h3></div><span class="chip" id="qScore">0 of 3</span></div>
+        <div id="quiz"></div>
+      </div>
+    </section>
+
+    <!-- 2 MISSION 1 -->
+    <section class="panel" data-tab="m1" style="padding:0">
+      <div class="mission-head">
+        <div class="badge" style="background:rgba(90,169,255,.15);color:var(--sky);border:1px solid rgba(90,169,255,.45)">M1</div>
+        <div style="flex:1;min-width:240px"><span class="kicker">Mission 1 · Guided · Apply</span><h2 style="margin-top:6px">You run the retail shop</h2>
+          <p class="muted">Tulsi Home Care sells dishwash liquid through you. Each week, see customer demand, then place your order with the wholesaler. Orders take <b style="color:var(--ink)">2 weeks</b> to arrive. Keep costs low across 12 weeks.</p></div>
+        <div class="card" style="padding:14px 18px"><span class="tiny">Week</span><div style="font-family:var(--display);font-size:2rem;font-weight:700" id="wk">1 / 12</div></div>
+      </div>
+
+      <div class="chain" id="chain"></div>
+
+      <div class="grid" style="grid-template-columns:1fr 1.2fr;gap:18px;margin-top:18px" id="m1grid">
+        <div class="card">
+          <span class="kicker">Your decision</span>
+          <div style="display:flex;justify-content:space-between;align-items:end;margin:12px 0 16px;gap:10px;flex-wrap:wrap">
+            <div><span class="tiny">Customer demand this week</span><div style="font-family:var(--display);font-size:2.4rem;font-weight:700;color:var(--gold)" id="dem">4</div></div>
+            <div><span class="tiny">Your inventory position</span><div style="font-family:var(--display);font-size:2.4rem;font-weight:700" id="ipos">20</div></div>
+          </div>
+          <span class="tiny">Order from wholesaler (cases)</span>
+          <div style="display:flex;gap:12px;align-items:center;margin:8px 0 14px;flex-wrap:wrap">
+            <div class="stepper"><button id="minus" aria-label="less">−</button><input id="ord" type="number" min="0" value="4" inputmode="numeric"><button id="plus" aria-label="more">+</button></div>
+            <button class="btn btn-p" id="ship">Place order →</button>
+          </div>
+          <div class="hint" id="hint">Hint: a steady rule is order = demand + (target position 20 - your inventory position). Your order lands in 2 weeks, so count what is already on the way.</div>
+          <div class="kpis" style="grid-template-columns:repeat(2,1fr);margin-top:14px">
+            <div class="kpi"><b id="kCost">0</b><span>Your cost so far (INR '000)</span></div>
+            <div class="kpi"><b id="kChain">0</b><span>Whole chain cost (INR '000)</span></div>
+          </div>
+          <p class="tiny" style="margin-top:10px">Holding cost 0.5 per case per week. Backlog cost 1.0 per case per week.</p>
+        </div>
+        <div class="card">
+          <span class="kicker">Orders along the chain</span>
+          <div style="position:relative;height:300px;margin-top:10px"><canvas id="chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card" id="m1done" style="display:none;margin-top:18px">
+        <span class="kicker">Mission 1 debrief</span>
+        <h2 style="margin:8px 0 14px">Look what happened upstream</h2>
+        <div class="kpis" id="debKpis"></div>
+        <p class="muted" style="margin-top:14px" id="debText"></p>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn btn-g" id="again">Play again</button>
+          <button class="btn btn-gold" id="sendTest">Send result to faculty</button>
+          <button class="btn btn-p" id="toM2">Go to Mission 2 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 MISSION 2 -->
+    <section class="panel" data-tab="m2" style="padding:0">
+      <div class="mission-head"><div class="badge" style="background:rgba(90,169,255,.15);color:var(--sky);border:1px solid rgba(90,169,255,.45)">M2</div>
+      <div><span class="kicker">Mission 2 · Applied · Apply and Analyze</span><h2 style="margin-top:6px">Move upstream: you are the wholesaler</h2>
+      <p class="muted">You no longer see customer sales. You see only the retailer's orders. 20 weeks, fewer hints.</p></div></div>
+      <div class="card callout"><b>Built in the next step (pilot).</b> This tab will run the full 20-week game from the wholesaler seat, with a toggle for information sharing so you can compare both worlds.</div>
+    </section>
+
+    <!-- 4 MISSION 3 -->
+    <section class="panel" data-tab="m3" style="padding:0">
+      <div class="mission-head"><div class="badge" style="background:rgba(245,183,46,.15);color:var(--gold);border:1px solid rgba(245,183,46,.45)">M3</div>
+      <div><span class="kicker">Mission 3 · Analytical · Analyze</span><h2 style="margin-top:6px">A festival promotion hits</h2>
+      <p class="muted">A price promotion doubles demand for three weeks, then a shortage at the factory forces rationing. Choose your ordering rule and defend it.</p></div></div>
+      <div class="card callout"><b>Built in the next step (pilot).</b> Shock events, rationing and a choice of ordering policies with a side-by-side cost comparison.</div>
+    </section>
+
+    <!-- 5 CHALLENGE -->
+    <section class="panel" data-tab="ch" style="padding:0">
+      <div class="mission-head"><div class="badge" style="background:rgba(255,107,91,.15);color:var(--coral);border:1px solid rgba(255,107,91,.45)">⚑</div>
+      <div><span class="kicker">Challenge · Timed · Evaluate</span><h2 style="margin-top:6px">Beat the chain cost target</h2>
+      <p class="muted">Your team code sets your own demand pattern. 15 minutes. Lowest chain cost wins. The score goes to your faculty.</p></div></div>
+      <div class="grid g3">
+        <div class="kpi"><b>15:00</b><span>Time limit</span></div>
+        <div class="kpi"><b id="chTeam">Not set</b><span>Your team code</span></div>
+        <div class="kpi"><b>100</b><span>Maximum score</span></div>
+      </div>
+      <div class="card callout" style="margin-top:16px"><b>Built in the next step (pilot).</b> Seeded demand per team, a timer, a score out of 100 against an optimal policy, and automatic submission to the Google Sheet.</div>
+    </section>
+
+    <!-- 6 REFLECT -->
+    <section class="panel" data-tab="rf" style="padding:0">
+      <div class="mission-head"><div class="badge" style="background:rgba(139,123,255,.15);color:var(--violet);border:1px solid rgba(139,123,255,.45)">✎</div>
+      <div><span class="kicker">Reflect · Evaluate and Create</span><h2 style="margin-top:6px">What would you change?</h2>
+      <p class="muted">Compare your play with the best strategy, then redesign the chain.</p></div></div>
+      <div class="card callout"><b>Built in the next step (pilot).</b> Best-strategy replay, three guided prompts, a 150 to 250 word reflection and a rubric, sent to the Sheet.</div>
+    </section>
+  </div>
+</main>
+
+<script src="../../assets/js/lab.js"></script>
+<script>
+LAB.header('scm'); LAB.footer();
+const SIM = 'scm-m1-beer';
+LAB.initSim({ simId: SIM, course: 'SCM 26MBADSE236', module: 'M1', co: 'CO1', sim: 'The Beer Game' });
+const TABS = [['concept', 'Concept Clarity'], ['m1', 'Mission 1'], ['m2', 'Mission 2'], ['m3', 'Mission 3'], ['ch', 'Challenge'], ['rf', 'Reflect']];
+const prog = LAB.progress(SIM);
+const unlocked = (k) => k === 'concept' || prog.done.concept;
+function drawTabs(active) {
+  const bar = document.getElementById('tabbar'); bar.innerHTML = '';
+  TABS.forEach(([k, label], i) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (k === active ? ' on' : '') + (prog.done[k] ? ' done' : '') + (unlocked(k) ? '' : ' lock');
+    b.innerHTML = `<span class="st">${prog.done[k] ? '✓' : unlocked(k) ? i + 1 : '🔒'}</span>${label}`;
+    b.onclick = () => { if (!unlocked(k)) return LAB.toast('Pass the Concept Clarity check first'); show(k); };
+    bar.appendChild(b);
+  });
+}
+function show(k) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.tab === k));
+  drawTabs(k); window.scrollTo({ top: document.querySelector('.tabs').offsetTop - 62, behavior: 'smooth' });
+  if (k === 'm1' && !window._m1) initM1();
+}
+document.getElementById('chTeam').textContent = LAB.state.profile.team || 'Not set';
+
+// ---- quiz ----
+const Q = [
+  { q: 'Weekly sales at a shop rise by 10 percent. Why do factory orders swing far more?', o: ['Each stage forecasts from the orders it receives and adds its own margin', 'The factory receives exact sales data from every shop each day', 'Transport costs rise faster than sales during the same week', 'Retailers always order the exact quantity that they have sold'], a: 0 },
+  { q: 'A stage has 10 cases on hand, 8 in transit and a backlog of 3. What is its inventory position?', o: ['15 cases, found as 10 plus 8 minus 3', '21 cases, found as 10 plus 8 plus 3', '18 cases, found as 10 plus 8 only', '13 cases, found as 10 plus 3 only'], a: 0 },
+  { q: 'Which remedy attacks demand signal processing most directly?', o: ['Sharing point-of-sale data with every stage', 'Running a deeper discount during festivals', 'Placing larger orders less often each month', 'Rationing supply in proportion to each order'], a: 0 }
+];
+// shuffle options so the right answer is not always first
+Q.forEach((x, i) => { const r = LAB.rng('quiz' + i); const idx = x.o.map((_, j) => j).sort(() => r() - .5); x.o = idx.map(j => x.o[j]); x.a = idx.indexOf(x.a); });
+const solved = new Set();
+const qz = document.getElementById('quiz');
+Q.forEach((x, i) => {
+  const d = document.createElement('div'); d.className = 'quiz-q';
+  d.innerHTML = `<b>${i + 1}. ${x.q}</b><div class="opts">${x.o.map((o, j) => `<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="tiny fb" style="margin-top:8px"></p>`;
+  d.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (solved.has(i)) return;
+    const ok = +b.dataset.j === x.a; b.classList.add(ok ? 'ok' : 'no');
+    d.querySelector('.fb').textContent = ok ? 'Correct.' : 'Not quite. Read the concept above and try another option.';
+    if (ok) { solved.add(i); document.getElementById('qScore').textContent = solved.size + ' of 3'; }
+    if (solved.size === 3) { LAB.markDone(SIM, 'concept'); LAB.toast('Mission 1 unlocked'); drawTabs('concept'); setTimeout(() => show('m1'), 900); }
+  });
+  qz.appendChild(d);
+});
+if (prog.done.concept) document.getElementById('qScore').textContent = 'Passed';
+
+// ---- Mission 1 engine ----
+const NAMES = [['Retailer (you)', '🛒'], ['Wholesaler', '🏬'], ['Distributor', '🚚'], ['Factory', '🏭']];
+const DEMAND = [4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8];
+let G, chart;
+function newGame() {
+  G = { w: 0, st: NAMES.map(() => ({ inv: 12, back: 0, ship: [4, 4], inOrd: 4, cost: 0 })), hist: { d: [], o: [[], [], [], []] } };
+}
+function ipos(s) { const x = G.st[s]; return x.inv + x.ship[0] + x.ship[1] - x.back; }
+function stepWeek(playerOrder) {
+  const d = DEMAND[G.w]; const st = G.st; const orders = [];
+  st.forEach(x => { x.inv += x.ship.shift(); });
+  for (let s = 0; s < 4; s++) {
+    const x = st[s], dem = s === 0 ? d : x.inOrd;
+    const need = dem + x.back, sent = Math.min(x.inv, need); x.inv -= sent; x.back = need - sent;
+    if (s > 0) st[s - 1].ship.push(sent);
+    // ordering: player at retailer; upstream use an anchoring rule that ignores the pipeline (classic human bias)
+    let o = s === 0 ? playerOrder : Math.max(0, Math.round(dem + 0.6 * (14 - (x.inv - x.back))));
+    orders.push(o);
+    if (s < 3) st[s + 1].nextOrd = o; else x.ship.push(o);
+    x.cost += 0.5 * x.inv + 1.0 * x.back;
+  }
+  for (let s = 1; s < 4; s++) st[s].inOrd = st[s].nextOrd;
+  G.hist.d.push(d); orders.forEach((o, s) => G.hist.o[s].push(o)); G.w++;
+}
+function renderChain() {
+  const max = 40;
+  document.getElementById('chain').innerHTML = G.st.map((x, s) => `
+    <div class="node ${s === 0 ? 'me' : ''}"><div class="em">${NAMES[s][1]}</div><div class="tiny">${NAMES[s][0]}</div>
+    <div class="inv" style="color:${x.back ? 'var(--coral)' : 'var(--ink)'}">${x.back ? '-' + x.back : x.inv}</div>
+    <div class="tiny">${x.back ? 'backlog' : 'on hand'} · in transit ${x.ship[0] + x.ship[1]}</div>
+    <div class="bar"><i style="width:${Math.min(100, (x.inv / max) * 100)}%;${x.back ? 'background:var(--coral);width:' + Math.min(100, x.back / max * 100) + '%' : ''}"></i></div></div>`).join('');
+  document.getElementById('wk').textContent = Math.min(G.w + 1, 12) + ' / 12';
+  document.getElementById('dem').textContent = DEMAND[Math.min(G.w, 11)];
+  document.getElementById('ipos').textContent = ipos(0);
+  document.getElementById('kCost').textContent = G.st[0].cost.toFixed(1);
+  document.getElementById('kChain').textContent = G.st.reduce((a, x) => a + x.cost, 0).toFixed(1);
+}
+function renderChart() {
+  const labels = G.hist.d.map((_, i) => 'W' + (i + 1));
+  const ds = [{ label: 'Customer demand', data: G.hist.d, borderColor: '#f5b72e', borderWidth: 3, borderDash: [6, 4] },
+    ...['Retailer', 'Wholesaler', 'Distributor', 'Factory'].map((n, s) => ({ label: n + ' orders', data: G.hist.o[s], borderColor: ['#19c3b2', '#5aa9ff', '#8b7bff', '#ff6b5b'][s], borderWidth: 2.5 }))];
+  if (!chart) {
+    Chart.defaults.color = '#a9b8d0'; Chart.defaults.font.family = 'Inter';
+    chart = new Chart(document.getElementById('chart'), { type: 'line', data: { labels, datasets: ds },
+      options: { responsive: true, maintainAspectRatio: false, animation: { duration: 600 }, elements: { point: { radius: 3 }, line: { tension: .35 } },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } } },
+        scales: { x: { grid: { color: 'rgba(255,255,255,.06)' } }, y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: true, text: 'Cases ordered' } } } } });
+  } else { chart.data.labels = labels; chart.data.datasets.forEach((d, i) => d.data = ds[i].data); chart.update(); }
+}
+const variance = (a) => { const m = a.reduce((x, y) => x + y, 0) / a.length; return a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length; };
+// benchmark: same game where the retailer simply passes on what customers buy (no panic, no hoarding)
+function benchmarkCost() {
+  const saved = G; newGame();
+  for (let w = 0; w < 12; w++) stepWeek(DEMAND[w]);
+  const c = G.st.reduce((a, x) => a + x.cost, 0); G = saved; return c;
+}
+function finish() {
+  const vd = variance(G.hist.d), br = G.hist.o.map(o => vd ? variance(o) / vd : 0);
+  const chainCost = G.st.reduce((a, x) => a + x.cost, 0);
+  const bench = benchmarkCost(); const score = Math.max(0, Math.min(100, Math.round(100 * bench / Math.max(chainCost, 1))));
+  window._m1res = { you: G.st[0].cost, chain: chainCost, br, bench, score };
+  document.getElementById('debKpis').innerHTML = [['Your score (out of 100)', score], ['Chain cost (benchmark ' + bench.toFixed(0) + ')', chainCost.toFixed(1)], ['Bullwhip ratio at you', br[0].toFixed(1)], ['Bullwhip ratio at factory', br[3].toFixed(1)]]
+    .map(([a, b]) => `<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
+  document.getElementById('debText').textContent = `Customer demand moved once, from 4 to 8 cases. The factory saw orders swing ${br[3] > br[0] * 1.5 ? 'far more' : 'more'} than you did: its bullwhip ratio is ${br[3].toFixed(1)} against your ${br[0].toFixed(1)}. Upstream stages ordered from what they saw, ignored stock already on the way, and overreacted. The benchmark retailer simply passed on what customers bought each week. That keeps the signal clean, so the whole chain costs less. In Mission 2 you take one of their seats.`;
+  document.getElementById('m1done').style.display = 'block';
+  document.getElementById('ship').disabled = true;
+  LAB.markDone(SIM, 'm1', score); drawTabs('m1');
+  document.getElementById('m1done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function initM1() {
+  window._m1 = true; newGame(); renderChain(); renderChart();
+  const inp = document.getElementById('ord');
+  document.getElementById('minus').onclick = () => inp.value = Math.max(0, (+inp.value || 0) - 1);
+  document.getElementById('plus').onclick = () => inp.value = (+inp.value || 0) + 1;
+  document.getElementById('ship').onclick = () => {
+    stepWeek(Math.max(0, Math.round(+inp.value || 0))); renderChain(); renderChart();
+    if (G.w === 6) document.getElementById('hint').textContent = 'Hint: demand jumped to 8. Ordering a lot more now feels safe, but those cases arrive after 2 weeks along with what is already on the way.';
+    if (G.w >= 12) finish();
+  };
+  document.getElementById('again').onclick = () => { newGame(); document.getElementById('m1done').style.display = 'none'; document.getElementById('ship').disabled = false; renderChain(); renderChart(); };
+  document.getElementById('toM2').onclick = () => show('m2');
+  document.getElementById('sendTest').onclick = () => {
+    const r = window._m1res;
+    const go = () => LAB.submit({ bloom: 'L3', mission: 'Mission 1', score: r.score, max: 100, attempt: 1,
+      detail: 'chain cost ' + r.chain.toFixed(1) + ' vs benchmark ' + r.bench.toFixed(1) + '; bullwhip factory ' + r.br[3].toFixed(2) });
+    if (!LAB.state.profile.name) LAB.profileModal(go); else go();
+  };
+}
+show(prog.done.concept ? 'm1' : 'concept');
+</script>
+</body>
+</html>

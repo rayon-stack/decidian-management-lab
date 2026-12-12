@@ -6,7 +6,7 @@ function renderHub(key) {
   const main = document.querySelector('main');
   main.innerHTML = `
   <section class="sim-hero"><div class="wrap">
-    <div class="crumb"><a href="${LAB.ROOT}index.html">Home</a><span>/</span><span>${c.short}</span></div>
+    <div class="crumb"><a href="${LAB.ROOT}">Home</a><span>/</span><span>${c.short}</span></div>
     <div class="sec-head" style="margin-bottom:0">
       <div><span class="kicker">${c.code} · ${c.tag}</span><h1 style="font-size:clamp(1.8rem,4.5vw,3rem);margin-top:10px;max-width:800px">${c.title}</h1>
       <p class="muted" style="margin-top:12px">${c.modules.length} modules · ${n} simulations · each with Concept Clarity, three Missions, a Challenge and Reflect</p></div>
