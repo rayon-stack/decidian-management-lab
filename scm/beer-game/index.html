@@ -20,7 +20,7 @@
         <div><span class="kicker">SCM · Module 1 · CO1</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:6px">The Beer Game</h1>
         <p class="muted">Step into the real bullwhip stories of P&amp;G, Barilla and the 2021 chip shortage, then tame it yourself.</p></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">Bloom L2 to L4</span><span class="chip">About 60 min</span><span class="chip g">Design preview</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">Bloom L2 to L4</span><span class="chip">About 60 min</span><span class="chip t">Pilot</span></div>
     </div>
   </div></section>
 
@@ -138,6 +138,27 @@
       </div>
 
       <div class="card" style="margin-top:18px">
+        <span class="kicker">The modern toolkit</span>
+        <h3 style="margin:8px 0 6px">From gut feel to systems: what Rounds 2 to 4 add</h3>
+        <p class="muted" style="margin-bottom:14px">The classic game hides information on purpose. Today's chains use ERP systems, forecasts and automated ordering. Each round of this game adds one of them, so you can see what it fixes and what it does not.</p>
+        <div class="grid g3">
+          <div class="term"><b>Visibility (ERP, EDI, control towers).</b> Systems such as SAP S/4HANA or Oracle give one shared record of sales and stock. Suppliers see real sell-through, not distorted orders. Visibility removes information delay. It does not stop people from overreacting.</div>
+          <div class="term"><b>Forecasting.</b> A moving average uses the last n weeks equally. Exponential smoothing weights recent weeks more: F(next) = alpha x Actual + (1 - alpha) x F(now). High alpha reacts fast to change but also to noise.</div>
+          <div class="term"><b>Forecast error.</b> MAPE is the average of |Actual - Forecast| / Actual, in percent. A bigger error needs more safety stock to protect service.</div>
+          <div class="term"><b>Safety stock.</b> <span style="font-family:'JetBrains Mono',monospace;color:var(--gold)">SS = z x σ x √L</span>. z sets the service level (z = 1.0 is about 84 percent, z = 1.65 about 95 percent), σ is the spread of demand or forecast error, and L is the lead time. Cutting L or σ cuts stock.</div>
+          <div class="term"><b>Order-up-to policy.</b> Each week, order enough to bring the inventory position up to a target. Because it counts stock on the way, it does not panic. The smoothed version closes only part of the gap each week (here one third), which calms the orders sent upstream. Many planning systems and "autopilots" work on this logic.</div>
+          <div class="term"><b>Human override.</b> Rules cannot see news such as a supplier warning or a lockdown. A good override adds information. A bad override adds emotion. Knowing which is which is a key manager skill.</div>
+        </div>
+        <div class="scroll" style="margin-top:16px"><table style="width:100%;border-collapse:collapse;font-size:.86rem">
+          <tr><th style="text-align:left;padding:8px;color:var(--ink-3);border-bottom:1px solid var(--line)">Round</th><th style="text-align:left;padding:8px;color:var(--ink-3);border-bottom:1px solid var(--line)">Real situation</th><th style="text-align:left;padding:8px;color:var(--ink-3);border-bottom:1px solid var(--line)">What changes</th><th style="text-align:left;padding:8px;color:var(--ink-3);border-bottom:1px solid var(--line)">Lesson</th></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid var(--line)">1 · Mission 1</td><td style="padding:8px;border-bottom:1px solid var(--line)">P&amp;G Pampers</td><td style="padding:8px;border-bottom:1px solid var(--line)">Blind ordering</td><td style="padding:8px;border-bottom:1px solid var(--line)">Structure drives behaviour</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid var(--line)">2 · Mission 2</td><td style="padding:8px;border-bottom:1px solid var(--line)">Barilla JITD</td><td style="padding:8px;border-bottom:1px solid var(--line)">Real sales and stock visible</td><td style="padding:8px;border-bottom:1px solid var(--line)">Value of information</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid var(--line)">3 · Mission 3</td><td style="padding:8px;border-bottom:1px solid var(--line)">2020 panic buying</td><td style="padding:8px;border-bottom:1px solid var(--line)">Forecast and safety stock rule</td><td style="padding:8px;border-bottom:1px solid var(--line)">Formal planning beats gut feel</td></tr>
+          <tr><td style="padding:8px">4 · Challenge</td><td style="padding:8px">2021 chip shortage</td><td style="padding:8px">Autopilot with human override</td><td style="padding:8px">When to trust or override a system</td></tr>
+        </table></div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
         <div class="sec-head" style="margin-bottom:12px"><div><span class="kicker">Entry check</span><h3 style="margin-top:6px">Answer all three correctly to unlock Mission 1</h3></div><span class="chip" id="qScore">0 of 3</span></div>
         <div id="quiz"></div>
       </div>
@@ -192,52 +213,143 @@
       </div>
     </section>
 
-    <!-- 3 MISSION 2 -->
+    <!-- 3 MISSION 2: ROUND 2, VISIBILITY -->
     <section class="panel" data-tab="m2" style="padding:0">
       <div class="mission-head"><div class="badge" style="background:rgba(90,169,255,.15);color:var(--sky);border:1px solid rgba(90,169,255,.45)">M2</div>
-      <div><span class="kicker">Mission 2 · Applied · Apply and Analyze</span><h2 style="margin-top:6px">Barilla: you are the distributor</h2>
-      <p class="muted">Pasta demand in Italian shops is steady, but you see only the lumpy orders of grocery chains. Play 20 weeks blind, then replay with Barilla&#39;s Just-in-Time Distribution, where real sales data is shared. Compare the two.</p></div></div>
-      <div class="card callout"><b>Built in the next step (pilot).</b> This tab will run the full 20-week game from the distributor seat, with a switch for information sharing (Barilla JITD) so you can compare both worlds.</div>
+      <div style="flex:1;min-width:240px"><span class="kicker">Mission 2 · Round 2: information sharing · Apply and Analyze</span><h2 style="margin-top:6px">Barilla: you are the distributor</h2>
+      <p class="muted">Pasta demand in Italian shops is steady, but distributors saw only the lumpy orders of grocery stores. Barilla's answer was Just-in-Time Distribution: share real store sales and let replenishment follow them. You play <b style="color:var(--ink)">two runs of 20 weeks</b>. Run A is blind. Run B shows store sales and every stage's stock, like an ERP control tower. Each run has new hidden demand.</p></div>
+      <div class="card" style="padding:14px 18px"><span class="tiny" id="m2run">Run A · Blind</span><div style="font-family:var(--display);font-size:2rem;font-weight:700" id="m2wk">1 / 20</div></div></div>
+      <div class="chain" id="m2chain"></div>
+      <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;margin-top:18px" id="m2grid">
+        <div class="card">
+          <span class="kicker">Your decision</span>
+          <div class="grid g2" style="margin:12px 0 14px">
+            <div><span class="tiny">Order from the grocery store this week</span><div style="font-family:var(--display);font-size:2.2rem;font-weight:700;color:var(--gold)" id="m2in">-</div></div>
+            <div><span class="tiny">Real store sales (POS)</span><div style="font-family:var(--display);font-size:2.2rem;font-weight:700" id="m2pos">hidden</div></div>
+          </div>
+          <span class="tiny">Your order to the Barilla depot (cases)</span>
+          <div style="display:flex;gap:12px;align-items:center;margin:8px 0 14px;flex-wrap:wrap">
+            <div class="stepper"><button data-step="-1" data-for="m2ord" aria-label="less">−</button><input id="m2ord" type="number" min="0" value="8" inputmode="numeric"><button data-step="1" data-for="m2ord" aria-label="more">+</button></div>
+            <button class="btn btn-p" id="m2go">Place order →</button>
+          </div>
+          <div class="hint" id="m2hint"></div>
+          <div class="kpis" style="grid-template-columns:repeat(2,1fr);margin-top:14px">
+            <div class="kpi"><b id="m2ipos">-</b><span>Your inventory position</span></div>
+            <div class="kpi"><b id="m2cost">0</b><span>Whole chain cost so far</span></div>
+          </div>
+        </div>
+        <div class="card"><span class="kicker">Orders along the chain</span><div style="position:relative;height:300px;margin-top:10px"><canvas id="m2chart"></canvas></div></div>
+      </div>
+      <div class="card" id="m2done" style="display:none;margin-top:18px"></div>
     </section>
 
-    <!-- 4 MISSION 3 -->
+    <!-- 4 MISSION 3: ROUND 3, FORECASTING AND POLICY -->
     <section class="panel" data-tab="m3" style="padding:0">
       <div class="mission-head"><div class="badge" style="background:rgba(245,183,46,.15);color:var(--gold);border:1px solid rgba(245,183,46,.45)">M3</div>
-      <div><span class="kicker">Mission 3 · Analytical · Analyze</span><h2 style="margin-top:6px">March 2020: the toilet paper panic</h2>
-      <p class="muted">Lockdown news triggers panic buying. Store demand triples for three weeks, then falls below normal as homes are full. The plant cannot keep up and starts rationing. Choose your ordering rule and defend it.</p></div></div>
-      <div class="card callout"><b>Built in the next step (pilot).</b> Panic demand, factory rationing and a choice of ordering policies with a side-by-side cost comparison.</div>
+      <div style="flex:1;min-width:240px"><span class="kicker">Mission 3 · Round 3: forecasting and policy · Analyze</span><h2 style="margin-top:6px">March 2020: the toilet paper panic</h2>
+      <p class="muted">You plan replenishment for a supermarket chain. Lockdown news triggers panic buying: demand jumps for three weeks, then drops below normal because homes are full. The plant cannot keep up. You do not order by gut feel this time. You set a <b style="color:var(--ink)">forecasting method and a safety stock level</b>, and the system orders every week using your rule. Try as many plans as you like, then lock in your best.</p></div></div>
+      <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px">
+        <div class="card">
+          <span class="kicker">Your replenishment plan</span>
+          <div class="field" style="margin-top:12px"><label class="tiny" for="m3method">Forecasting method</label>
+            <select id="m3method"><option value="ma">Moving average</option><option value="es">Exponential smoothing</option></select></div>
+          <div class="field" id="m3nBox"><label class="tiny" for="m3n">Weeks in the moving average: <b id="m3nV">4</b></label><input type="range" id="m3n" min="2" max="8" value="4"></div>
+          <div class="field" id="m3aBox" style="display:none"><label class="tiny" for="m3a">Smoothing weight alpha: <b id="m3aV">0.30</b></label><input type="range" id="m3a" min="0.1" max="0.9" step="0.05" value="0.3"></div>
+          <div class="field"><label class="tiny" for="m3z">Safety factor z: <b id="m3zV">1.00</b> (about <b id="m3sl">84</b>% cycle service)</label><input type="range" id="m3z" min="0" max="3" step="0.25" value="1"></div>
+          <div class="formula" style="font-size:.85rem">Target = Forecast × (L + R) + z × σ × √(L + R)<br>Order = Forecast + (Target - Inventory position) / 3<br>L + R = 4 weeks (3 weeks to arrive, 1 week between orders)</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <button class="btn btn-p" id="m3run">▶ Run the season</button>
+            <button class="btn btn-gold" id="m3lock" disabled>Lock in this plan</button>
+          </div>
+          <p class="tiny" id="m3tries" style="margin-top:10px">Plans tried: 0</p>
+        </div>
+        <div class="card">
+          <span class="kicker">Season result</span>
+          <div class="kpis" id="m3kpis" style="margin-top:12px"></div>
+          <div style="position:relative;height:280px;margin-top:14px"><canvas id="m3chart"></canvas></div>
+        </div>
+      </div>
+      <div class="card" id="m3done" style="display:none;margin-top:18px"></div>
     </section>
 
-    <!-- 5 CHALLENGE -->
+    <!-- 5 CHALLENGE: ROUND 4, AUTOPILOT AND OVERRIDE -->
     <section class="panel" data-tab="ch" style="padding:0">
       <div class="mission-head"><div class="badge" style="background:rgba(255,107,91,.15);color:var(--coral);border:1px solid rgba(255,107,91,.45)">⚑</div>
-      <div><span class="kicker">Challenge · Timed · Evaluate</span><h2 style="margin-top:6px">2021: the chip shortage</h2>
-      <p class="muted">You manage chip orders for an Indian carmaker as demand crashes and then rebounds. Your team code sets your own demand pattern. 15 minutes. Lowest chain cost wins. The score goes to your faculty.</p></div></div>
-      <div class="grid g3">
-        <div class="kpi"><b>15:00</b><span>Time limit</span></div>
-        <div class="kpi"><b id="chTeam">Not set</b><span>Your team code</span></div>
-        <div class="kpi"><b>100</b><span>Maximum score</span></div>
+      <div style="flex:1;min-width:240px"><span class="kicker">Challenge · Round 4: autopilot and human override · Evaluate</span><h2 style="margin-top:6px">2021: the chip shortage</h2>
+      <p class="muted">You buy chips for an Indian carmaker. Car demand crashes, then rebounds, and the foundry's capacity is tight. An autopilot recommends an order every week using an order-up-to rule. <b style="color:var(--ink)">Accept it or override it.</b> Your team code sets your own demand pattern. 24 weeks, 15 minutes. Your score goes to your faculty.</p></div></div>
+      <div class="kpis" style="margin-bottom:14px">
+        <div class="kpi"><b id="chTimer">15:00</b><span>Time left</span></div>
+        <div class="kpi"><b id="chWeek">-</b><span>Week</span></div>
+        <div class="kpi"><b id="chTeam">Not set</b><span>Team code</span></div>
+        <div class="kpi"><b id="chOv">0</b><span>Overrides so far</span></div>
       </div>
-      <div class="card callout" style="margin-top:16px"><b>Built in the next step (pilot).</b> Seeded demand per team, a timer, a score out of 100 against an optimal policy, and automatic submission to the Google Sheet.</div>
+      <div id="chStart" class="card" style="text-align:center;padding:34px">
+        <h3>Ready? The clock starts when you press start.</h3>
+        <p class="muted" style="margin:10px auto 18px;max-width:560px">Lost car production is costly: each chip short costs 2.0 per week, each chip held costs 0.5. Watch for the rebound and the foundry limit. Ask yourself each week: does the autopilot know something I do not, or do I know something it does not?</p>
+        <button class="btn btn-p" id="chGo">Start the Challenge</button>
+      </div>
+      <div id="chPlay" style="display:none">
+        <div class="chain" id="chChain"></div>
+        <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;margin-top:18px" id="chGrid">
+          <div class="card">
+            <span class="kicker">This week</span>
+            <div class="grid g2" style="margin:12px 0 10px">
+              <div><span class="tiny">Chips needed by the plant</span><div style="font-family:var(--display);font-size:2.2rem;font-weight:700;color:var(--gold)" id="chDem">-</div></div>
+              <div><span class="tiny">Autopilot recommends</span><div style="font-family:var(--display);font-size:2.2rem;font-weight:700;color:var(--teal)" id="chRec">-</div></div>
+            </div>
+            <div class="callout tiny" id="chNews" style="margin-bottom:12px">No news this week.</div>
+            <button class="btn btn-p" id="chAccept" style="width:100%;justify-content:center">Accept autopilot</button>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+              <div class="stepper"><button data-step="-1" data-for="chOrd" aria-label="less">−</button><input id="chOrd" type="number" min="0" value="10" inputmode="numeric"><button data-step="1" data-for="chOrd" aria-label="more">+</button></div>
+              <button class="btn btn-g" id="chOverride">Override with my order</button>
+            </div>
+            <div class="kpis" style="grid-template-columns:repeat(2,1fr);margin-top:14px">
+              <div class="kpi"><b id="chIpos">-</b><span>Your inventory position</span></div>
+              <div class="kpi"><b id="chCost">0</b><span>Whole chain cost so far</span></div>
+            </div>
+          </div>
+          <div class="card"><span class="kicker">Chip orders along the chain</span><div style="position:relative;height:300px;margin-top:10px"><canvas id="chChart"></canvas></div></div>
+        </div>
+      </div>
+      <div class="card" id="chDone" style="display:none;margin-top:18px"></div>
     </section>
 
     <!-- 6 REFLECT -->
     <section class="panel" data-tab="rf" style="padding:0">
       <div class="mission-head"><div class="badge" style="background:rgba(139,123,255,.15);color:var(--violet);border:1px solid rgba(139,123,255,.45)">✎</div>
-      <div><span class="kicker">Reflect · Evaluate and Create</span><h2 style="margin-top:6px">What would you change?</h2>
-      <p class="muted">Compare your play with the best strategy, then redesign an Indian FMCG chain so that P&amp;G&#39;s bullwhip does not happen there.</p></div></div>
-      <div class="card callout"><b>Built in the next step (pilot).</b> Best-strategy replay, three guided prompts, a 150 to 250 word reflection and a rubric, sent to the Sheet.</div>
+      <div><span class="kicker">Reflect · Evaluate and Create</span><h2 style="margin-top:6px">What did each round teach you?</h2>
+      <p class="muted">Compare your four rounds, then redesign an Indian FMCG chain so that P&amp;G&#39;s bullwhip does not happen there.</p></div></div>
+      <div class="card"><span class="kicker">Your four rounds</span><div class="kpis" id="rfScores" style="margin-top:12px"></div><p class="tiny" id="rfNote" style="margin-top:10px"></p></div>
+      <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px" id="rfGrid">
+        <div class="card">
+          <span class="kicker">Write your reflection (150 to 250 words)</span>
+          <ol style="margin:12px 0 12px 18px;color:var(--ink-2);display:grid;gap:6px;font-size:.95rem">
+            <li>Which round cost the chain the most, and what behaviour of yours caused it?</li>
+            <li>What changed when you could see real sales (Round 2), and when a rule ordered for you (Rounds 3 and 4)?</li>
+            <li>Redesign one Indian FMCG chain (plant, C&amp;F agent, stockist, kirana). Name two changes in information, policy or contracts, and say when a manager should override the system.</li>
+          </ol>
+          <div class="field"><textarea id="rfText" placeholder="Write in your own words. Your faculty will read this."></textarea></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="tiny" id="rfCount">0 words</span><button class="btn btn-p" id="rfSend" disabled>Submit reflection</button></div>
+        </div>
+        <div class="card">
+          <span class="kicker">How it is assessed (rubric)</span>
+          <div class="scroll" style="margin-top:10px"><table style="width:100%;border-collapse:collapse;font-size:.82rem" id="rubric"></table></div>
+          <div class="callout tiny" style="margin-top:14px">Next step after this game: continuous simulations such as Responsive Learning Technologies' Supply Chain Game add capacity, network and transport decisions over many simulated months.</div>
+        </div>
+      </div>
     </section>
   </div>
 </main>
 
 <script src="../../assets/js/lab.js"></script>
+<script src="../../assets/js/beer.js"></script>
 <script>
 LAB.header('scm'); LAB.footer();
 const SIM = 'scm-m1-beer';
 LAB.initSim({ simId: SIM, course: 'SCM 26MBADSE236', module: 'M1', co: 'CO1', sim: 'The Beer Game' });
 const TABS = [['concept', 'Concept Clarity'], ['m1', 'Mission 1'], ['m2', 'Mission 2'], ['m3', 'Mission 3'], ['ch', 'Challenge'], ['rf', 'Reflect']];
 const prog = LAB.progress(SIM);
+BEER.init({ SIM, show: (k) => show(k), drawTabs: (k) => drawTabs(k) });
 const unlocked = (k) => k === 'concept' || prog.done.concept;
 function drawTabs(active) {
   const bar = document.getElementById('tabbar'); bar.innerHTML = '';
@@ -253,6 +365,10 @@ function show(k) {
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.tab === k));
   drawTabs(k); window.scrollTo({ top: document.querySelector('.tabs').offsetTop - 62, behavior: 'smooth' });
   if (k === 'm1' && !window._m1) initM1();
+  if (k === 'm2' && !window._m2) BEER.m2();
+  if (k === 'm3' && !window._m3) BEER.m3();
+  if (k === 'ch' && !window._ch) BEER.ch();
+  if (k === 'rf' && !window._rf) BEER.rf();
 }
 document.getElementById('chTeam').textContent = LAB.state.profile.team || 'Not set';
 

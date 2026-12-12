@@ -118,34 +118,34 @@
   }
 
   const avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-  const pct = (r) => { const m = Number(r['Max Score']) || 100; return (Number(r['Score']) || 0) / m * 100; };
+  const pct = (r) => { if (r['Score'] === '' || r['Score'] == null || isNaN(Number(r['Score']))) return null; const m = Number(r['Max Score']) || 100; return Number(r['Score']) / m * 100; };
   const keyOf = (r) => String(r['Roll No'] || r['Name'] || '').trim().toUpperCase();
 
   function students(D) {
     const map = new Map();
     const get = (r) => { const k = keyOf(r); if (!k) return null; if (!map.has(k)) map.set(k, { roll: r['Roll No'] || '', name: r['Name'] || '', section: r['Section'] || '', sims: new Set(), done: 0, scores: [], secs: 0, last: '' }); return map.get(k); };
     D.events.forEach(r => { const s = get(r); if (!s) return; if (r['Simulation']) s.sims.add(r['Simulation']); if (r['Event'] === 'complete') s.done++; if (r['Event'] === 'leave') s.secs += Number(r['Seconds']) || 0; if (r['Timestamp'] > s.last) s.last = r['Timestamp']; });
-    D.scores.forEach(r => { const s = get(r); if (!s) return; s.scores.push(pct(r)); if (r['Simulation']) s.sims.add(r['Simulation']); if (r['Timestamp'] > s.last) s.last = r['Timestamp']; });
+    D.scores.forEach(r => { const s = get(r); if (!s) return; if (pct(r) != null) s.scores.push(pct(r)); if (r['Simulation']) s.sims.add(r['Simulation']); if (r['Timestamp'] > s.last) s.last = r['Timestamp']; });
     return [...map.values()].sort((a, b) => String(a.roll).localeCompare(String(b.roll)));
   }
 
   function coTable(D) {
     const pass = Number($('fPass').value) || 60, by = {};
-    D.scores.forEach(r => { const k = (r['Course'] || '') + ' · ' + (r['CO'] || '-'); (by[k] ||= []).push(pct(r)); });
+    D.scores.forEach(r => { const v = pct(r); if (v == null) return; const k = (r['Course'] || '') + ' · ' + (r['CO'] || '-'); (by[k] ||= []).push(v); });
     return Object.entries(by).sort().map(([k, v]) => ({ co: k, n: v.length, avg: avg(v), att: v.filter(x => x >= pass).length / v.length * 100 }));
   }
 
   function render() {
     const D = filtered(), S = students(D), when = (t) => t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     const opens = D.events.filter(r => r['Event'] === 'open').length, comps = D.events.filter(r => r['Event'] === 'complete').length;
-    const allPct = D.scores.map(pct);
+    const allPct = D.scores.map(pct).filter(v => v != null);
     $('kpis').innerHTML = [['Students active', S.length], ['Simulation opens', opens], ['Missions completed', comps], ['Scores submitted', D.scores.length], ['Average score', allPct.length ? avg(allPct).toFixed(0) + '%' : '-'], ['Total time', Math.round(S.reduce((a, s) => a + s.secs, 0) / 3600 * 10) / 10 + ' h']]
       .slice(0, 6).map(([a, b]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(a)}</span></div>`).join('');
     $('kpis').style.gridTemplateColumns = 'repeat(auto-fit,minmax(150px,1fr))';
 
     const sims = {};
     D.events.forEach(r => { if (!r['Simulation']) return; const o = (sims[r['Simulation']] ||= { st: new Set(), sc: [] }); const k = keyOf(r); if (k) o.st.add(k); });
-    D.scores.forEach(r => { if (!r['Simulation']) return; const o = (sims[r['Simulation']] ||= { st: new Set(), sc: [] }); o.sc.push(pct(r)); const k = keyOf(r); if (k) o.st.add(k); });
+    D.scores.forEach(r => { if (!r['Simulation']) return; const o = (sims[r['Simulation']] ||= { st: new Set(), sc: [] }); if (pct(r) != null) o.sc.push(pct(r)); const k = keyOf(r); if (k) o.st.add(k); });
     const max = Math.max(1, ...Object.values(sims).map(o => o.st.size));
     $('bySim').innerHTML = Object.entries(sims).sort((a, b) => b[1].st.size - a[1].st.size).map(([n, o]) =>
       `<div class="hrow"><span>${esc(n)}</span><span class="track"><i style="width:${o.st.size / max * 100}%"></i></span><b>${o.st.size}</b><span class="muted">${o.sc.length ? avg(o.sc).toFixed(0) + '%' : '-'}</span></div>`).join('') || '<p class="tiny">No activity yet.</p>';

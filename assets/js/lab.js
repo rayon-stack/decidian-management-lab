@@ -13,7 +13,7 @@
       tag: 'MBA 2026-28, Semester 3', hub: 'scm/',
       modules: [
         { n: 1, t: 'Supply Chain Management: An Overview', co: 'CO1', c: '#19c3b2', sims: [
-          S('scm-m1-beer', 'The Beer Game', '🍺', 'Run one stage of a four-stage chain and tame the bullwhip effect.', 'L2-L4', { status: 'preview', url: 'scm/beer-game/' }),
+          S('scm-m1-beer', 'The Beer Game', '🍺', 'Run one stage of a four-stage chain and tame the bullwhip effect.', 'L2-L4', { status: 'live', url: 'scm/beer-game/' }),
           S('scm-m1-fit', 'Strategic Fit Lab', '🎯', 'Match efficient or responsive chains to functional and innovative products.', 'L2-L4'),
           S('scm-m1-drivers', 'Six Drivers Mixer', '🎛️', 'Tune facilities, inventory, transport, information, sourcing and pricing.', 'L3-L4'),
           S('scm-m1-spice', 'Spice Route Trader', '🐪', 'IKS lens: caravans, hundi credit and shared risk on ancient routes.', 'L2-L4') ] },
@@ -72,7 +72,7 @@
   const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
   const state = load(); state.profile ||= {}; state.progress ||= {};
   const progress = (simId) => (state.progress[simId] ||= { done: {}, best: 0 });
-  const markDone = (simId, tab, score) => { const p = progress(simId); const first = !p.done[tab]; p.done[tab] = true; if (score != null) p.best = Math.max(p.best, score); save(state); if (first) track('complete', { tab, detail: score != null ? 'score ' + score : '' }); };
+  const markDone = (simId, tab, score) => { const p = progress(simId); const first = !p.done[tab]; p.done[tab] = true; if (score != null && score !== '') { p.best = Math.max(p.best, score); p.scores = p.scores || {}; p.scores[tab] = Math.max(p.scores[tab] == null ? 0 : p.scores[tab], score); } save(state); if (first) track('complete', { tab, detail: score != null ? 'score ' + score : '' }); };
   const simPct = (simId) => { const p = state.progress[simId]; if (!p) return 0; return Math.round(Object.keys(p.done).length / 6 * 100); };
   const coursePct = (key) => { const sims = COURSES[key].modules.flatMap(m => m.sims); return Math.round(sims.reduce((a, s) => a + simPct(s.id), 0) / sims.length); };
 
@@ -99,7 +99,7 @@
   }
   async function submit(rec) {
     const body = { type: 'score', course: META && META.course, module: META && META.module, co: META && META.co, sim: META && META.sim, minutes: Math.round(secs() / 6) / 10, ...who(), ...rec };
-    try { await post(body); toast('Score sent to your faculty'); track('submit', { tab: rec.mission || '', detail: 'score ' + rec.score }); return true; }
+    try { await post(body); toast('Sent to your faculty'); track('submit', { tab: rec.mission || '', detail: 'score ' + rec.score }); return true; }
     catch (e) { toast('Could not send. Check your connection and try again.'); return false; }
   }
   // call once on every simulation page
