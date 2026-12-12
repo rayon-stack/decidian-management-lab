@@ -18,7 +18,7 @@
       <div style="display:flex;gap:16px;align-items:center">
         <div class="badge" style="background:rgba(25,195,178,.15);border:1px solid rgba(25,195,178,.5);font-size:1.8rem">🍺</div>
         <div><span class="kicker">SCM · Module 1 · CO1</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:6px">The Beer Game</h1>
-        <p class="muted">Run one stage of a four-stage chain and tame the bullwhip effect.</p></div>
+        <p class="muted">Step into the real bullwhip stories of P&amp;G, Barilla and the 2021 chip shortage, then tame it yourself.</p></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">Bloom L2 to L4</span><span class="chip">About 60 min</span><span class="chip g">Design preview</span></div>
     </div>
@@ -34,7 +34,7 @@
         <div class="card">
           <span class="kicker">The idea in one minute</span>
           <h2 style="margin:10px 0 12px">Small ripples at the shop. A tidal wave at the factory.</h2>
-          <p class="muted">Customer demand at a retail shop moves a little. Each stage up the chain sees only the orders of the stage below. Each adds its own safety margin and delay. By the time the signal reaches the factory, a 10 percent change in sales can look like a 70 percent swing in orders. This amplification is the <b style="color:var(--ink)">bullwhip effect</b>.</p>
+          <p class="muted">Customer demand at a retail shop moves a little. Each stage up the chain sees only the orders of the stage below. Each adds its own safety margin and delay. By the time the signal reaches the factory, a 10 percent change in sales can look like a 70 percent swing in orders. This amplification is the <b style="color:var(--ink)">bullwhip effect</b>. Managers at Procter &amp; Gamble gave it that name when they saw it in their own diaper business.</p>
           <div style="margin:22px 0 8px">
             <svg viewBox="0 0 600 170" style="width:100%">
               <g font-family="Inter" font-size="12" fill="#a9b8d0">
@@ -70,8 +70,69 @@
             </div>
           </div>
           <div class="card">
-            <span class="kicker">Remedies</span>
-            <p class="muted" style="margin-top:10px">Share point-of-sale data, shorten lead times, order in smaller lots, keep prices stable, and allocate on past sales in a shortage.</p>
+            <span class="kicker">The order-up-to rule</span>
+            <div class="formula" style="margin-top:12px">Order = Demand + (Target position - Inventory position)</div>
+            <p class="tiny" style="margin-top:10px">Target position = demand x (lead time + review period) + safety stock. The rule works only if you count stock already on the way. Most people forget it.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <span class="kicker">It happened for real</span>
+        <h3 style="margin:8px 0 14px">Six real bullwhip stories every manager should know</h3>
+        <div class="grid g3">
+          <div class="term"><b>P&amp;G Pampers (early 1990s).</b> Babies use diapers at a steady rate, so retail sales were stable. Yet distributor orders to P&amp;G swung widely, and P&amp;G's own orders to its suppliers swung even more. This is where the name "bullwhip" became popular.</div>
+          <div class="term"><b>HP printers.</b> Hewlett-Packard found that orders from its resellers varied far more than the resellers' own sales of DeskJet printers. Its orders to its integrated-circuit division swung more still.</div>
+          <div class="term"><b>Barilla pasta, Italy.</b> Pasta demand is very stable, but Barilla's distributors ordered in big, irregular lots. Barilla answered with Just-in-Time Distribution, where Barilla itself decided shipments from the distributors' sales data.</div>
+          <div class="term"><b>Cisco, 2001.</b> During the dot-com boom, Cisco's partners placed duplicate orders to secure scarce parts. When demand fell, Cisco wrote down about USD 2.25 billion of excess inventory.</div>
+          <div class="term"><b>Toilet paper, 2020.</b> When COVID-19 lockdowns began, panic buying emptied store shelves in many countries. People were not using more. They were stocking up at home, and the false signal raced up the chain.</div>
+          <div class="term"><b>Chip shortage, 2021.</b> Carmakers cut chip orders when car sales fell in 2020. Chip makers moved capacity to laptops and phones. When car demand came back, chips were short. Maruti Suzuki and other Indian carmakers cut production, and Indian buyers waited months for new cars.</div>
+        </div>
+        <p class="tiny" style="margin-top:12px">Sources: Lee, Padmanabhan and Whang (1997); Hammond, Barilla SpA case, Harvard Business School (1994); Cisco annual report 2001; news coverage of 2020 and 2021 events. Game numbers are simplified for learning.</p>
+      </div>
+
+      <div class="grid g2" style="margin-top:18px">
+        <div class="card">
+          <span class="kicker">The chain in India</span>
+          <h3 style="margin:8px 0 12px">Your game roles, mapped to a real FMCG chain</h3>
+          <div style="display:grid;gap:8px">
+            <div class="term"><b>Factory</b> = the company plant, for example a detergent or biscuit plant.</div>
+            <div class="term"><b>Distributor</b> = the C&amp;F (carrying and forwarding) agent who holds stock for a state.</div>
+            <div class="term"><b>Wholesaler</b> = the stockist or distributor serving a town or city area.</div>
+            <div class="term"><b>Retailer</b> = the kirana store, supermarket or quick-commerce dark store.</div>
+          </div>
+          <p class="tiny" style="margin-top:10px">Each layer orders from the one above, usually weekly, and sees only the orders from the layer below. That is exactly the setting of the game.</p>
+        </div>
+        <div class="card">
+          <span class="kicker">Why smart people still do it</span>
+          <h3 style="margin:8px 0 12px">The behaviour behind the bullwhip</h3>
+          <div style="display:grid;gap:8px">
+            <div class="term"><b>Ignoring the supply line.</b> In MIT experiments, players forgot orders already on the way and ordered again (Sterman, 1989).</div>
+            <div class="term"><b>Panic and hoarding.</b> When stock runs low, people over-order to be safe, then cancel when goods arrive.</div>
+            <div class="term"><b>Local thinking.</b> Each stage protects its own fill rate. Nobody owns the cost of the whole chain.</div>
+            <div class="term"><b>Blame.</b> After the game, players often blame customer demand. In fact, demand barely moved.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-top:18px">
+        <div class="card">
+          <span class="kicker">Where the idea came from</span>
+          <div style="display:grid;gap:10px;margin-top:12px">
+            <div class="term"><b>1961.</b> Jay Forrester at MIT shows, in Industrial Dynamics, that delays and ordering rules amplify demand changes. Some still call it the Forrester effect.</div>
+            <div class="term"><b>1960s.</b> MIT's System Dynamics Group creates the Beer Distribution Game to let managers feel the effect.</div>
+            <div class="term"><b>1989.</b> John Sterman publishes Beer Game results in Management Science: players ignore the supply line.</div>
+            <div class="term"><b>1997.</b> Lee, Padmanabhan and Whang name the four causes and the cures, using the P&amp;G and HP cases.</div>
+          </div>
+        </div>
+        <div class="card">
+          <span class="kicker">How real companies tamed it</span>
+          <div style="display:grid;gap:10px;margin-top:12px">
+            <div class="term"><b>Share real sales.</b> Walmart's Retail Link system lets suppliers see store sales directly.</div>
+            <div class="term"><b>Let the supplier manage stock (VMI).</b> Barilla's Just-in-Time Distribution and P&amp;G's work with Walmart.</div>
+            <div class="term"><b>Plan together (CPFR).</b> The practice began with a Walmart and Warner-Lambert pilot on Listerine in the mid-1990s.</div>
+            <div class="term"><b>Keep prices stable.</b> P&amp;G cut trade promotions and moved to value pricing in the 1990s to stop forward buying.</div>
+            <div class="term"><b>Allocate fairly.</b> In shortages, allocate by past sales, not by order size, so gaming does not pay.</div>
           </div>
         </div>
       </div>
@@ -86,8 +147,8 @@
     <section class="panel" data-tab="m1" style="padding:0">
       <div class="mission-head">
         <div class="badge" style="background:rgba(90,169,255,.15);color:var(--sky);border:1px solid rgba(90,169,255,.45)">M1</div>
-        <div style="flex:1;min-width:240px"><span class="kicker">Mission 1 · Guided · Apply</span><h2 style="margin-top:6px">You run the retail shop</h2>
-          <p class="muted">Tulsi Home Care sells dishwash liquid through you. Each week, see customer demand, then place your order with the wholesaler. Orders take <b style="color:var(--ink)">2 weeks</b> to arrive. Keep costs low across 12 weeks.</p></div>
+        <div style="flex:1;min-width:240px"><span class="kicker">Mission 1 · Guided · Apply</span><h2 style="margin-top:6px">You run a supermarket selling Pampers</h2>
+          <p class="muted">This is the situation P&amp;G studied. Babies use diapers at a steady rate. In week 5 a new housing society opens nearby and weekly demand doubles, then stays there. Each week, see demand and order cases from your stockist. Orders take <b style="color:var(--ink)">2 weeks</b> to arrive. Keep the whole chain&#39;s cost low over 12 weeks.</p></div>
         <div class="card" style="padding:14px 18px"><span class="tiny">Week</span><div style="font-family:var(--display);font-size:2rem;font-weight:700" id="wk">1 / 12</div></div>
       </div>
 
@@ -100,7 +161,7 @@
             <div><span class="tiny">Customer demand this week</span><div style="font-family:var(--display);font-size:2.4rem;font-weight:700;color:var(--gold)" id="dem">4</div></div>
             <div><span class="tiny">Your inventory position</span><div style="font-family:var(--display);font-size:2.4rem;font-weight:700" id="ipos">20</div></div>
           </div>
-          <span class="tiny">Order from wholesaler (cases)</span>
+          <span class="tiny">Order from stockist (cases)</span>
           <div style="display:flex;gap:12px;align-items:center;margin:8px 0 14px;flex-wrap:wrap">
             <div class="stepper"><button id="minus" aria-label="less">−</button><input id="ord" type="number" min="0" value="4" inputmode="numeric"><button id="plus" aria-label="more">+</button></div>
             <button class="btn btn-p" id="ship">Place order →</button>
@@ -110,7 +171,7 @@
             <div class="kpi"><b id="kCost">0</b><span>Your cost so far (INR '000)</span></div>
             <div class="kpi"><b id="kChain">0</b><span>Whole chain cost (INR '000)</span></div>
           </div>
-          <p class="tiny" style="margin-top:10px">Holding cost 0.5 per case per week. Backlog cost 1.0 per case per week.</p>
+          <p class="tiny" style="margin-top:10px">Holding cost 0.5 per case per week. Backlog (unmet demand carried forward) cost 1.0 per case per week. Numbers are simplified for the game.</p>
         </div>
         <div class="card">
           <span class="kicker">Orders along the chain</span>
@@ -134,24 +195,24 @@
     <!-- 3 MISSION 2 -->
     <section class="panel" data-tab="m2" style="padding:0">
       <div class="mission-head"><div class="badge" style="background:rgba(90,169,255,.15);color:var(--sky);border:1px solid rgba(90,169,255,.45)">M2</div>
-      <div><span class="kicker">Mission 2 · Applied · Apply and Analyze</span><h2 style="margin-top:6px">Move upstream: you are the wholesaler</h2>
-      <p class="muted">You no longer see customer sales. You see only the retailer's orders. 20 weeks, fewer hints.</p></div></div>
-      <div class="card callout"><b>Built in the next step (pilot).</b> This tab will run the full 20-week game from the wholesaler seat, with a toggle for information sharing so you can compare both worlds.</div>
+      <div><span class="kicker">Mission 2 · Applied · Apply and Analyze</span><h2 style="margin-top:6px">Barilla: you are the distributor</h2>
+      <p class="muted">Pasta demand in Italian shops is steady, but you see only the lumpy orders of grocery chains. Play 20 weeks blind, then replay with Barilla&#39;s Just-in-Time Distribution, where real sales data is shared. Compare the two.</p></div></div>
+      <div class="card callout"><b>Built in the next step (pilot).</b> This tab will run the full 20-week game from the distributor seat, with a switch for information sharing (Barilla JITD) so you can compare both worlds.</div>
     </section>
 
     <!-- 4 MISSION 3 -->
     <section class="panel" data-tab="m3" style="padding:0">
       <div class="mission-head"><div class="badge" style="background:rgba(245,183,46,.15);color:var(--gold);border:1px solid rgba(245,183,46,.45)">M3</div>
-      <div><span class="kicker">Mission 3 · Analytical · Analyze</span><h2 style="margin-top:6px">A festival promotion hits</h2>
-      <p class="muted">A price promotion doubles demand for three weeks, then a shortage at the factory forces rationing. Choose your ordering rule and defend it.</p></div></div>
-      <div class="card callout"><b>Built in the next step (pilot).</b> Shock events, rationing and a choice of ordering policies with a side-by-side cost comparison.</div>
+      <div><span class="kicker">Mission 3 · Analytical · Analyze</span><h2 style="margin-top:6px">March 2020: the toilet paper panic</h2>
+      <p class="muted">Lockdown news triggers panic buying. Store demand triples for three weeks, then falls below normal as homes are full. The plant cannot keep up and starts rationing. Choose your ordering rule and defend it.</p></div></div>
+      <div class="card callout"><b>Built in the next step (pilot).</b> Panic demand, factory rationing and a choice of ordering policies with a side-by-side cost comparison.</div>
     </section>
 
     <!-- 5 CHALLENGE -->
     <section class="panel" data-tab="ch" style="padding:0">
       <div class="mission-head"><div class="badge" style="background:rgba(255,107,91,.15);color:var(--coral);border:1px solid rgba(255,107,91,.45)">⚑</div>
-      <div><span class="kicker">Challenge · Timed · Evaluate</span><h2 style="margin-top:6px">Beat the chain cost target</h2>
-      <p class="muted">Your team code sets your own demand pattern. 15 minutes. Lowest chain cost wins. The score goes to your faculty.</p></div></div>
+      <div><span class="kicker">Challenge · Timed · Evaluate</span><h2 style="margin-top:6px">2021: the chip shortage</h2>
+      <p class="muted">You manage chip orders for an Indian carmaker as demand crashes and then rebounds. Your team code sets your own demand pattern. 15 minutes. Lowest chain cost wins. The score goes to your faculty.</p></div></div>
       <div class="grid g3">
         <div class="kpi"><b>15:00</b><span>Time limit</span></div>
         <div class="kpi"><b id="chTeam">Not set</b><span>Your team code</span></div>
@@ -164,7 +225,7 @@
     <section class="panel" data-tab="rf" style="padding:0">
       <div class="mission-head"><div class="badge" style="background:rgba(139,123,255,.15);color:var(--violet);border:1px solid rgba(139,123,255,.45)">✎</div>
       <div><span class="kicker">Reflect · Evaluate and Create</span><h2 style="margin-top:6px">What would you change?</h2>
-      <p class="muted">Compare your play with the best strategy, then redesign the chain.</p></div></div>
+      <p class="muted">Compare your play with the best strategy, then redesign an Indian FMCG chain so that P&amp;G&#39;s bullwhip does not happen there.</p></div></div>
       <div class="card callout"><b>Built in the next step (pilot).</b> Best-strategy replay, three guided prompts, a 150 to 250 word reflection and a rubric, sent to the Sheet.</div>
     </section>
   </div>
@@ -220,7 +281,7 @@ Q.forEach((x, i) => {
 if (prog.done.concept) document.getElementById('qScore').textContent = 'Passed';
 
 // ---- Mission 1 engine ----
-const NAMES = [['Retailer (you)', '🛒'], ['Wholesaler', '🏬'], ['Distributor', '🚚'], ['Factory', '🏭']];
+const NAMES = [['Supermarket (you)', '🛒'], ['Stockist', '🏬'], ['C&F agent', '🚚'], ['P&G plant', '🏭']];
 const DEMAND = [4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8];
 let G, chart;
 function newGame() {
@@ -259,7 +320,7 @@ function renderChain() {
 function renderChart() {
   const labels = G.hist.d.map((_, i) => 'W' + (i + 1));
   const ds = [{ label: 'Customer demand', data: G.hist.d, borderColor: '#f5b72e', borderWidth: 3, borderDash: [6, 4] },
-    ...['Retailer', 'Wholesaler', 'Distributor', 'Factory'].map((n, s) => ({ label: n + ' orders', data: G.hist.o[s], borderColor: ['#19c3b2', '#5aa9ff', '#8b7bff', '#ff6b5b'][s], borderWidth: 2.5 }))];
+    ...['Supermarket', 'Stockist', 'C&F agent', 'Plant'].map((n, s) => ({ label: n + ' orders', data: G.hist.o[s], borderColor: ['#19c3b2', '#5aa9ff', '#8b7bff', '#ff6b5b'][s], borderWidth: 2.5 }))];
   if (!chart) {
     Chart.defaults.color = '#a9b8d0'; Chart.defaults.font.family = 'Inter';
     chart = new Chart(document.getElementById('chart'), { type: 'line', data: { labels, datasets: ds },
@@ -282,7 +343,7 @@ function finish() {
   window._m1res = { you: G.st[0].cost, chain: chainCost, br, bench, score };
   document.getElementById('debKpis').innerHTML = [['Your score (out of 100)', score], ['Chain cost (benchmark ' + bench.toFixed(0) + ')', chainCost.toFixed(1)], ['Bullwhip ratio at you', br[0].toFixed(1)], ['Bullwhip ratio at factory', br[3].toFixed(1)]]
     .map(([a, b]) => `<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
-  document.getElementById('debText').textContent = `Customer demand moved once, from 4 to 8 cases. The factory saw orders swing ${br[3] > br[0] * 1.5 ? 'far more' : 'more'} than you did: its bullwhip ratio is ${br[3].toFixed(1)} against your ${br[0].toFixed(1)}. Upstream stages ordered from what they saw, ignored stock already on the way, and overreacted. The benchmark retailer simply passed on what customers bought each week. That keeps the signal clean, so the whole chain costs less. In Mission 2 you take one of their seats.`;
+  document.getElementById('debText').textContent = `Customer demand moved once, from 4 to 8 cases, just as diaper use stayed steady in the P&G case. The plant saw orders swing ${br[3] > br[0] * 1.5 ? 'far more' : 'more'} than you did: its bullwhip ratio is ${br[3].toFixed(1)} against your ${br[0].toFixed(1)}. The stockist, C&F agent and plant ordered from what they saw, ignored stock already on the way, and overreacted. This is what P&G found in its own chain. The benchmark supermarket simply passed on what customers bought each week. That keeps the signal clean, so the whole chain costs less. In Mission 2 you take one of their seats.`;
   document.getElementById('m1done').style.display = 'block';
   document.getElementById('ship').disabled = true;
   LAB.markDone(SIM, 'm1', score); drawTabs('m1');

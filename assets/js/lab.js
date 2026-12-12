@@ -171,7 +171,7 @@
 
   function footer() {
     const f = document.createElement('footer');
-    f.innerHTML = `<div class="wrap"><span>LSCM&amp;SOM Lab · Decision Sciences, CMS Business School, JAIN (Deemed-to-be University), Bengaluru</span><span>Free for learning. Scenarios and companies are fictional. · <a href="${ROOT}faculty/" style="text-decoration:underline">Faculty</a></span></div>`;
+    f.innerHTML = `<div class="wrap"><span>LSCM&amp;SOM Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}faculty/" style="text-decoration:underline">Faculty</a></span></div>`;
     document.body.appendChild(f);
   }
 

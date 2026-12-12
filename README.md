@@ -1,6 +1,6 @@
 # LSCM&SOM Lab
 
-Free simulation lab for Supply Chain Management (26MBADSE236) and Digital Transformation in Systems and Operations Management (25MBADSE456), Decision Sciences, CMS Business School, JAIN (Deemed-to-be University), Bengaluru.
+Free simulation lab for Supply Chain Management (26MBADSE236) and Digital Transformation in Systems and Operations Management (25MBADSE456). Prepared by Dr Ravishankar S Ulle.
 
 Live site: https://rayon-stack.github.io/lscm-som-lab/
 
