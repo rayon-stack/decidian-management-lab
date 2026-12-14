@@ -1,4 +1,4 @@
-// @page dt-m1-sorter dt/digitize-digitalize-transform Digitize, Digitalize or Transform?
+// @page dt-m1-sorter som/digitize-digitalize-transform Digitize, Digitalize or Transform?
 (function () {
   const B = [{ id: 'z', label: 'Digitization' }, { id: 'l', label: 'Digitalization' }, { id: 't', label: 'Digital transformation' }];
   const ITEMS = [
@@ -20,7 +20,7 @@
     { t: 'Digital weighbridge readings saved to a shared drive', b: 'z', why: 'Data is captured digitally but not used to change the process.' }];
 
   SIMKIT.run({
-    id: 'dt-m1-sorter', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M1', co: 'CO1', icon: '🔀', bloom: 'L2 to L4', minutes: 40,
+    id: 'dt-m1-sorter', course: 'SOM', courseKey: 'som', module: 'M1', co: 'CO1', icon: '🔀', bloom: 'L2 to L4', minutes: 40,
     title: 'Digitize, Digitalize or Transform?', tagline: 'Learn to tell a scanned form from a changed business model, using real initiatives from Indian and global firms.',
     concept: {
       idea: { title: 'Three words that sound alike but mean very different things.', html: `<p class="muted"><b style="color:var(--ink)">Digitization</b> converts analog information into digital form: a scanned invoice, a barcode, a CAD drawing. <b style="color:var(--ink)">Digitalization</b> uses digital data and tools to change a process: a WMS that directs picking, sensors that trigger maintenance. <b style="color:var(--ink)">Digital transformation</b> changes how the whole organisation creates and captures value: new business models, new customers, new ways of working.</p>
@@ -80,7 +80,7 @@
       brief: 'Your team code draws a different set of 12 initiatives. Classify all of them within 8 minutes.',
       buckets: B, items: ITEMS,
       debrief: 'Being able to name the level of change helps you set the right budget, timeline and expectations.' },
-    reflect: { title: 'Where is your organisation on the ladder?', prompts: ['Which initiative in Mission 1 was hardest to classify, and why?', 'Why is calling every IT project "transformation" a risk?', 'Pick an Indian firm (or your SIP company). Give one example each of its digitization, digitalization and transformation, and say what should come next.'],
+    reflect: { title: 'Where is your organisation on the ladder?', prompts: ['Which initiative in Mission 1 was hardest to classify, and why?', 'Why is calling every IT project "transformation" a risk?', 'Pick a firm in India or your own country (or the company of your internship or job). Give one example each of its digitization, digitalization and transformation, and say what should come next.'],
       rubric: [['Concepts', 'Clear, correct distinction of the three levels', 'Mostly correct', 'Partly correct', 'Confused'], ['Examples', 'Specific, real examples', 'Some specific', 'Generic', 'Missing'], ['Analysis', 'Explains why sequence matters', 'Some reasoning', 'Little reasoning', 'None'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Maturity Diagnostic scores a plant on six dimensions.' }
   });

@@ -1,4 +1,4 @@
-// @page dt-m4-cyber dt/cyber-incident-response Cyber Incident Response
+// @page dt-m4-cyber som/cyber-incident-response Cyber Incident Response
 (function () {
   const CTRL = (r) => {
     const j = (v) => r ? Math.max(1, Math.round(v * (0.7 + r() * 0.6))) : v;
@@ -26,7 +26,7 @@
   }
 
   SIMKIT.run({
-    id: 'dt-m4-cyber', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M4', co: 'CO4', icon: '🛡️', bloom: 'L3 to L5', minutes: 50,
+    id: 'dt-m4-cyber', course: 'SOM', courseKey: 'som', module: 'M4', co: 'CO4', icon: '🛡️', bloom: 'L3 to L5', minutes: 50,
     title: 'Cyber Incident Response', tagline: 'Handle a 2 am ransomware alert at a connected Indian factory, then build the defences that make the next one less painful.',
     concept: {
       idea: { title: 'Connected operations are exposed operations.', html: `<p class="muted">As plants, warehouses and fleets connect to networks, cyber attacks can stop physical operations. <b style="color:var(--ink)">NotPetya</b> in 2017 disrupted Maersk\'s global shipping systems for days. A 2021 ransomware attack led <b style="color:var(--ink)">Colonial Pipeline</b> to shut a major US fuel pipeline. In India, a 2022 ransomware attack disrupted servers at <b style="color:var(--ink)">AIIMS Delhi</b>, forcing manual operations.</p>
@@ -93,7 +93,7 @@
       brief: 'Your team code changes the cost of each control. Build the best defence within 10 minutes.',
       items: (r) => CTRL(r), model,
       debrief: 'Prices vary, but a balanced mix of prevention and recovery almost always beats one expensive tool.' },
-    reflect: { title: 'How ready is your organisation?', prompts: ['What did you do first in the 2 am incident, and why?', 'Why do backups and segmentation matter even if prevention is strong?', 'Assess an Indian organisation you know (your college, a hospital, your SIP firm) against the six NIST functions. Name its weakest function and two actions.'],
+    reflect: { title: 'How ready is your organisation?', prompts: ['What did you do first in the 2 am incident, and why?', 'Why do backups and segmentation matter even if prevention is strong?', 'Assess an organisation you know, in India or your own country (your college, a hospital, your internship or workplace) against the six NIST functions. Name its weakest function and two actions.'],
       rubric: [['Cyber concepts', 'Correct use of NIST functions and risk', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Incident reasoning', 'Clear priorities: contain, report, communicate, recover', 'Mostly clear', 'Partly clear', 'Unclear'], ['Application', 'Specific organisation and actions', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Data Quality Clean-up fixes master data before go-live.' }
   });

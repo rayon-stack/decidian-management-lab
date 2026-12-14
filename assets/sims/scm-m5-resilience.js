@@ -25,7 +25,7 @@
   const BASE = { weeks: 8, p: 0.3, weekly: 6, hold: 0.35, premium: 3, flex: 4, note: 'Case: an Indian two-wheeler maker depends on one chip supplier. A disruption of about 8 weeks (it could be half or double that) has a 30 percent chance in the coming year, as in the 2021 chip shortage.' };
 
   SIMKIT.run({
-    id: 'scm-m5-resilience', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M5', co: 'CO5', icon: '🛡️', bloom: 'L4 to L5', minutes: 55,
+    id: 'scm-m5-resilience', course: 'SCM', courseKey: 'scm', module: 'M5', co: 'CO5', icon: '🛡️', bloom: 'L4 to L5', minutes: 55,
     title: 'Disruption and Resilience', tagline: 'Prepare a two-wheeler supply chain for the next chip shortage, then test your plan against the shocks India saw from 2020 to 2024.',
     concept: {
       idea: { title: 'Resilience is bought before the crisis.', html: `<p class="muted">Recent years tested supply chains hard: the <b style="color:var(--ink)">2020 lockdowns</b>, the <b style="color:var(--ink)">2021 chip shortage</b> that cut vehicle output in India and worldwide, the <b style="color:var(--ink)">Suez Canal blockage</b> by the Ever Given in March 2021, and <b style="color:var(--ink)">Red Sea shipping attacks</b> from late 2023 that forced long diversions around Africa.</p>
@@ -93,7 +93,7 @@
       controls, model,
       setup: (r) => ({ weeks: Math.round(4 + r() * 8), p: +(0.1 + r() * 0.4).toFixed(2), weekly: +(3 + r() * 6).toFixed(1), hold: +(0.2 + r() * 0.35).toFixed(2), premium: +(1.5 + r() * 3).toFixed(1), flex: +(2 + r() * 4).toFixed(1), note: 'Your disruption risk is different. With a low chance or short outage, less protection may be right.' }),
       debrief: 'The right amount of resilience depends on the risk. A rare, short disruption justifies less; a likely, long one justifies more layers.' },
-    reflect: { title: 'How much resilience is enough?', prompts: ['Describe your Mission 2 plan. Which lever cut the expected cost the most?', 'Why can too much resilience be as harmful as too little?', 'Pick a recent disruption that affected India (chip shortage, Red Sea, lockdowns, a cyclone). Use the Triple-A model to suggest what one Indian company should do differently.'],
+    reflect: { title: 'How much resilience is enough?', prompts: ['Describe your Mission 2 plan. Which lever cut the expected cost the most?', 'Why can too much resilience be as harmful as too little?', 'Pick a recent disruption that affected India (chip shortage, Red Sea, lockdowns, a cyclone). Use the Triple-A model to suggest what one company in India or your own country should do differently.'],
       rubric: [['Resilience concepts', 'Correct use of Triple-A, TTR and TTS or expected cost', 'Correct concepts', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific disruption and realistic actions', 'Realistic but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'You have completed the SCM lab. Revisit any simulation to raise your score.' }
   });

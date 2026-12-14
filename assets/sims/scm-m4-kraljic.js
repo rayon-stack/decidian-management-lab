@@ -29,7 +29,7 @@
       chart: { type: 'bar', labels: ['Leverage', 'Strategic', 'Non-critical', 'Bottleneck'], series: [{ name: 'Value created by your strategy', data: parts }] }, note: c.note };
   }
   SIMKIT.run({
-    id: 'scm-m4-kraljic', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M4', co: 'CO4', icon: '🧩', bloom: 'L2 to L4', minutes: 45,
+    id: 'scm-m4-kraljic', course: 'SCM', courseKey: 'scm', module: 'M4', co: 'CO4', icon: '🧩', bloom: 'L2 to L4', minutes: 45,
     title: 'Kraljic Sorter', tagline: 'Segment an Indian two-wheeler maker\'s buying portfolio by profit impact and supply risk, and pick the right strategy for each quadrant.',
     concept: {
       idea: { title: 'Not every purchase deserves the same strategy.', html: `<p class="muted">In 1983 Peter Kraljic argued in Harvard Business Review that purchasing must become supply management. His matrix sorts everything a firm buys on two axes: <b style="color:var(--ink)">profit impact</b> (how much it costs or how much it affects the product) and <b style="color:var(--ink)">supply risk</b> (how hard it is to buy, given few suppliers, scarce materials or long lead times).</p>
@@ -86,7 +86,7 @@
       brief: 'Your team code draws a different set of 12 items. Classify all of them within 8 minutes.',
       buckets: Q, items: ITEMS,
       debrief: 'Fast, accurate classification is the first skill of a category manager. The strategy follows from the quadrant.' },
-    reflect: { title: 'How would you buy differently?', prompts: ['Which item in Mission 1 was hardest to place, and why?', 'Explain why an e-auction can be right for steel but wrong for battery cells.', 'Pick an Indian manufacturer you know. Name one item in each quadrant of its matrix and the strategy you would use.'],
+    reflect: { title: 'How would you buy differently?', prompts: ['Which item in Mission 1 was hardest to place, and why?', 'Explain why an e-auction can be right for steel but wrong for battery cells.', 'Pick a manufacturer you know, in India or your own country. Name one item in each quadrant of its matrix and the strategy you would use.'],
       rubric: [['Matrix accuracy', 'All four quadrants correctly reasoned', 'Three correct', 'Two correct', 'One or none'], ['Strategy logic', 'Clear strategy per quadrant with reasons', 'Strategies without full reasons', 'Generic strategies', 'Missing'], ['Real-world link', 'Uses a real event such as chips or magnets', 'General example', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Total Landed Cost Challenge shows why the cheapest quote is often not the cheapest part.' }
   });

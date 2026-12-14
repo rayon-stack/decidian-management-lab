@@ -22,7 +22,7 @@
   const BASE = { cargo: 1000, price: 1, cost: 250, shift: 0, stormK: 1, ruin: 150, note: 'Pepper from Muziris to Red Sea ports. Sailing alone means a wreck could also ruin your credit with the hundi bankers.' };
 
   SIMKIT.run({
-    id: 'scm-m3-monsoon', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M3', co: 'CO3', icon: '⛵', bloom: 'L2 to L4', minutes: 45,
+    id: 'scm-m3-monsoon', course: 'SCM', courseKey: 'scm', module: 'M3', co: 'CO3', icon: '⛵', bloom: 'L2 to L4', minutes: 45,
     title: 'Monsoon Maritime Trade', tagline: 'Indian Knowledge System lens: plan voyages around the monsoon from Muziris and Tamralipti, and find the roots of transport scheduling and risk sharing.',
     concept: {
       idea: { title: 'The monsoon was ancient India\'s transport timetable.', html: `<p class="muted">Indian Ocean trade ran on a calendar set by the winds. In the north-east monsoon, roughly from November to February, winds blow from the north-east, so ships could sail west from India toward Arabia and the Red Sea. In the south-west monsoon, roughly from June to September, winds blow from the south-west and the west coast faces violent storms, so sailors timed the return trips around its safer edges.</p>

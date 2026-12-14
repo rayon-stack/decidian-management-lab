@@ -1,4 +1,4 @@
-// @page dt-m1-maturity dt/maturity-diagnostic Maturity Diagnostic
+// @page dt-m1-maturity som/maturity-diagnostic Maturity Diagnostic
 (function () {
   const DIMS = [['strat', 'Strategy and leadership'], ['people', 'People and skills'], ['proc', 'Process integration'], ['data', 'Data and analytics'], ['tech', 'Technology and automation'], ['cust', 'Customer and supplier connection']];
   const controls = DIMS.map(([id, l]) => ({ id, label: 'Levels to add: ' + l, min: 0, max: 3, step: 1, value: id === 'tech' ? 3 : id === 'cust' ? 2 : 0 }));
@@ -19,7 +19,7 @@
   const BASE = { cur: { strat: 2, people: 1, proc: 2, data: 1, tech: 3, cust: 2 }, w: { strat: 1, people: 1.5, proc: 2, data: 2, tech: 3, cust: 1.5 }, budget: 8, note: 'Plant: a Chennai auto-component maker. Levels run from 1 (basic) to 5 (leading), in the spirit of indices such as SIRI and acatech.' };
 
   SIMKIT.run({
-    id: 'dt-m1-maturity', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M1', co: 'CO1', icon: '📊', bloom: 'L3 to L4', minutes: 45,
+    id: 'dt-m1-maturity', course: 'SOM', courseKey: 'som', module: 'M1', co: 'CO1', icon: '📊', bloom: 'L3 to L4', minutes: 45,
     title: 'Maturity Diagnostic', tagline: 'Score a Chennai auto-component plant on six dimensions of digital maturity, then spend a limited budget where it pays.',
     concept: {
       idea: { title: 'A chain is only as strong as its weakest link, and so is digital maturity.', html: `<p class="muted">Maturity models help a firm see where it stands and what to do next. Well known ones include the <b style="color:var(--ink)">acatech Industrie 4.0 Maturity Index</b> from Germany and the <b style="color:var(--ink)">Smart Industry Readiness Index (SIRI)</b>, launched in Singapore and used by manufacturers in many countries. They rate dimensions such as strategy, people, processes, data and technology on a ladder from basic to leading.</p>
@@ -87,7 +87,7 @@
       controls, model,
       setup: (r) => { const cur = {}; DIMS.forEach(([k]) => cur[k] = 1 + Math.floor(r() * 3)); return { cur, w: BASE.w, budget: 6 + Math.floor(r() * 4), note: 'Your plant\'s profile is different. Read the chart before you spend.' }; },
       debrief: 'Different plants have different weak links, but the rule holds: lift what holds the rest back.' },
-    reflect: { title: 'What would you fix first?', prompts: ['Where did you spend your points in Mission 2, and why?', 'Explain the weakest-link idea in your own words with an example.', 'Assess an Indian firm you know (or your SIP company) on the six dimensions, from 1 to 5. Which two would you raise first and how?'],
+    reflect: { title: 'What would you fix first?', prompts: ['Where did you spend your points in Mission 2, and why?', 'Explain the weakest-link idea in your own words with an example.', 'Assess a firm you know (or the company of your internship or job) on the six dimensions, from 1 to 5. Which two would you raise first and how?'],
       rubric: [['Maturity concepts', 'Correct use of dimensions and weakest link', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own scores and results', 'Some numbers', 'General', 'None'], ['Application', 'Specific, realistic assessment and actions', 'Realistic but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Product to Service tests a pump-as-a-service business model.' }
   });

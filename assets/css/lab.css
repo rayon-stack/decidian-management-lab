@@ -202,4 +202,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .gbanner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;border-color:rgba(245,183,46,.4)}
 .modal .grid.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .modal input{width:100%;min-width:0;box-sizing:border-box}
-#pfSec,#pfCode,#pfTeam{text-transform:uppercase}
+#pfCode:not(:placeholder-shown),#pfTeam:not(:placeholder-shown){text-transform:uppercase}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:12px;padding:4px;margin:8px 0 14px}
+.seg button{border:0;background:transparent;color:var(--ink-2,#9fb0c8);padding:9px 8px;border-radius:9px;font:600 .86rem Inter,system-ui,sans-serif;cursor:pointer}
+.seg button.on{background:rgba(25,195,178,.18);color:var(--ink,#e9f0fb)}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:6px;line-height:1.45}
+.consent input{width:auto!important;margin-top:3px;flex:none}
+.consent a{color:var(--teal,#19c3b2)}
+.modal .card{max-height:calc(100vh - 32px);overflow:auto}
+.grid>*{min-width:0}
+.field input,.field select{width:100%;min-width:0;box-sizing:border-box}

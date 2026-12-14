@@ -1,4 +1,4 @@
-// @page dt-m2-oee dt/smart-factory-oee Smart Factory OEE
+// @page dt-m2-oee som/smart-factory-oee Smart Factory OEE
 (function () {
   const LOSS = { brk: 0.08, chg: 0.10, minor: 0.07, slow: 0.05, scrap: 0.03, rework: 0.02 };
   const PROJ = (r) => {
@@ -26,7 +26,7 @@
   }
 
   SIMKIT.run({
-    id: 'dt-m2-oee', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M2', co: 'CO2', icon: '📡', bloom: 'L3 to L4', minutes: 45,
+    id: 'dt-m2-oee', course: 'SOM', courseKey: 'som', module: 'M2', co: 'CO2', icon: '📡', bloom: 'L3 to L4', minutes: 45,
     title: 'Smart Factory OEE', tagline: 'Use IoT data to find where a Hosur machining line loses time and quality, then fund the fixes that lift OEE the most.',
     concept: {
       idea: { title: 'You cannot improve what you cannot see.', html: `<p class="muted"><b style="color:var(--ink)">Overall equipment effectiveness (OEE)</b> combines three ratios: <b style="color:var(--ink)">availability</b> (was the machine running when planned?), <b style="color:var(--ink)">performance</b> (did it run at rated speed?) and <b style="color:var(--ink)">quality</b> (were the parts good first time?). Nakajima\'s <b style="color:var(--ink)">six big losses</b> explain the gap: breakdowns, setups and changeovers, minor stops, reduced speed, startup rejects and production rejects.</p>

@@ -23,7 +23,7 @@
   }
 
   SIMKIT.run({
-    id: 'scm-m5-tower', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M5', co: 'CO5', icon: '📡', bloom: 'L3 to L5', minutes: 45,
+    id: 'scm-m5-tower', course: 'SCM', courseKey: 'scm', module: 'M5', co: 'CO5', icon: '📡', bloom: 'L3 to L5', minutes: 45,
     title: 'Control Tower Exceptions', tagline: 'Run a supply chain control tower for one shift: separate signal from noise and spend scarce team hours where they protect the most value.',
     concept: {
       idea: { title: 'Visibility is not the goal. Timely action is.', html: `<p class="muted">A <b style="color:var(--ink)">supply chain control tower</b> brings together live data from orders, warehouses, carriers, suppliers and weather into one view. Mature control towers move through three stages: <b style="color:var(--ink)">see</b> (visibility), <b style="color:var(--ink)">understand</b> (alerts and root causes) and <b style="color:var(--ink)">act</b> (playbooks, and sometimes automatic fixes).</p>
@@ -90,7 +90,7 @@
       brief: 'Your team code changes the money at risk on every alert. Rank by expected value per hour and choose within 10 minutes.',
       items: (r) => ALERTS(r).map(x => ({ ...x, d: x.d.split('.')[0] + ' · at risk INR ' + x.value + ' lakh · chance of loss ' + Math.round(x.p * 100) + '%' })), model,
       debrief: 'The values change but the method holds: expected value per hour, plus fixes that remove repeated alerts.' },
-    reflect: { title: 'What makes a control tower useful?', prompts: ['Which alerts did you choose in Mission 2 and why? What did you leave out?', 'Why can more data and more alerts make a supply chain slower to respond?', 'Pick an Indian firm you know (an e-commerce player, a pharma distributor, an FMCG company). Name three alerts its control tower should watch and the action for each.'],
+    reflect: { title: 'What makes a control tower useful?', prompts: ['Which alerts did you choose in Mission 2 and why? What did you leave out?', 'Why can more data and more alerts make a supply chain slower to respond?', 'Pick a firm you know (in India or elsewhere) (an e-commerce player, a pharma distributor, an FMCG company). Name three alerts its control tower should watch and the action for each.'],
       rubric: [['Prioritisation logic', 'Uses expected value per hour clearly', 'Uses value or probability', 'Mentions priority', 'No logic'], ['Alert design', 'Links thresholds to customer promises', 'Some link', 'Vague', 'Missing'], ['Application', 'Three specific alerts with actions', 'Two specific alerts', 'Generic', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Carbon Cut Planner asks which emissions cuts give the most per rupee.' }
   });

@@ -23,7 +23,7 @@
   const QC = { Rstar: 4.2, size: 420, margin: 0.42, costScale: 1.6, note: 'Quick commerce customers expect delivery in 10 to 20 minutes, so facilities, inventory and transport must sit close to them.' };
 
   SIMKIT.run({
-    id: 'scm-m1-drivers', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M1', co: 'CO1', icon: '🎛️', bloom: 'L3 to L4', minutes: 60,
+    id: 'scm-m1-drivers', course: 'SCM', courseKey: 'scm', module: 'M1', co: 'CO1', icon: '🎛️', bloom: 'L3 to L4', minutes: 60,
     title: 'Six Drivers Mixer', tagline: 'Tune facilities, inventory, transport, information, sourcing and pricing for Blinkit-style quick commerce and DMart-style value retail.',
     concept: {
       idea: { title: 'Six levers decide whether a chain is efficient or responsive.', html: `<p class="muted">Chopra and Meindl describe six drivers of supply chain performance. Three are logistical: <b style="color:var(--ink)">facilities, inventory and transportation</b>. Three are cross-functional: <b style="color:var(--ink)">information, sourcing and pricing</b>. Each driver can be set toward efficiency (low cost) or toward responsiveness (speed and flexibility). Strategy is the art of setting all six so that the chain gives customers exactly the responsiveness they will pay for, at the lowest cost.</p>
@@ -95,7 +95,7 @@
         { Rstar: 3.4 + r() * 0.4, size: 220, margin: 0.4, costScale: 1.3, note: 'You run an online fashion brand. Shoppers want variety and 2 to 3 day delivery, and returns are common.' },
         { Rstar: 3.9 + r() * 0.4, size: 360, margin: 0.32, costScale: 1.4, note: 'You run a pharmacy chain. Patients need the right medicine today, so availability is critical.' }][k]; },
       debrief: 'Different customers need different chains. The same six levers produce a lean cement network, a flexible fashion network or a high-availability pharmacy network.' },
-    reflect: { title: 'Which drivers matter most for your industry?', prompts: ['In Mission 2, which drivers did you push hardest, and which did you hold back? Why?', 'Why does information behave differently from the other five drivers?', 'Choose an Indian company you know (for example a retailer, food brand or e-commerce firm). Set its six drivers from 1 to 5 and explain whether they fit its customers.'],
+    reflect: { title: 'Which drivers matter most for your industry?', prompts: ['In Mission 2, which drivers did you push hardest, and which did you hold back? Why?', 'Why does information behave differently from the other five drivers?', 'Choose a company you know, in India or your own country (for example a retailer, food brand or e-commerce firm). Set its six drivers from 1 to 5 and explain whether they fit its customers.'],
       rubric: [['Driver logic', 'Explains each driver setting with the trade-off', 'Explains most settings', 'Lists settings without reasons', 'Missing'], ['Information insight', 'Explains why information helps cost and speed together', 'Partly explained', 'Mentioned only', 'Missing'], ['Company analysis', 'All six drivers scored with fit judgement', 'Four or five drivers', 'Two or three drivers', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Spice Route Trader looks at how Indian merchants managed the same drivers centuries ago.' }
   });

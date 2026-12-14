@@ -28,7 +28,7 @@
   const BASE = { bill: 60, margin: 0.06, base: 84, sla: 95, lateCost: 260, note: 'Case: an auto component maker near Pune outsources 6,500 tonnes a month of outbound transport to a 3PL. Monthly freight bill at market rates is about INR 60 lakh.' };
 
   SIMKIT.run({
-    id: 'scm-m3-3pl', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M3', co: 'CO3', icon: '🤝', bloom: 'L4 to L5', minutes: 55,
+    id: 'scm-m3-3pl', course: 'SCM', courseKey: 'scm', module: 'M3', co: 'CO3', icon: '🤝', bloom: 'L4 to L5', minutes: 55,
     title: '3PL Contract and SLA', tagline: 'Design a logistics outsourcing contract that a 3PL can deliver on, as Indian manufacturers do with partners such as TVS Supply Chain Solutions or Mahindra Logistics.',
     concept: {
       idea: { title: 'A 3PL contract is a relationship, not just a rate card.', html: `<p class="muted">A <b style="color:var(--ink)">third-party logistics provider (3PL)</b> runs transport, warehousing or both for a client. Firms outsource to gain scale, expertise and flexibility, and to focus on their core business. Many Indian manufacturers and retailers now work with large 3PLs.</p>
@@ -97,7 +97,7 @@
       controls, model,
       setup: (r) => ({ bill: Math.round(20 + r() * 100), margin: +(0.04 + r() * 0.08).toFixed(3), base: Math.round(78 + r() * 10), sla: 95, lateCost: Math.round(40 + r() * 200), note: 'Your contract has its own bill size, margin and late-delivery cost. Watch the 3PL margin and on-time result as you change terms.' }),
       debrief: 'When late deliveries are very costly, paying for a motivated, well-informed partner wins. When they are cheap, a tighter rate can work, but never one that leaves the provider at a loss.' },
-    reflect: { title: 'What makes outsourcing work?', prompts: ['How did your best contract in Mission 2 differ from the starting contract?', 'Why can heavy penalties fail to improve service?', 'Choose an Indian firm that outsources logistics (or could). Draft three SLA terms you would put in its contract and explain each.'],
+    reflect: { title: 'What makes outsourcing work?', prompts: ['How did your best contract in Mission 2 differ from the starting contract?', 'Why can heavy penalties fail to improve service?', 'Choose a firm in India or your own country that outsources logistics (or could). Draft three SLA terms you would put in its contract and explain each.'],
       rubric: [['Incentive reasoning', 'Explains margin, term, gain-share and data together', 'Explains two or three', 'One factor', 'Missing'], ['Evidence', 'Uses own mission numbers', 'One number', 'General', 'None'], ['SLA quality', 'Three measurable, fair terms', 'Two good terms', 'Vague terms', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Monsoon Maritime Trade looks at how ancient Indian sailors planned transport around nature.' }
   });

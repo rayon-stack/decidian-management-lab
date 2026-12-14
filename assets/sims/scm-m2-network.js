@@ -22,7 +22,7 @@
       note: open.length === 1 ? 'One central hub keeps fixed cost low but stretches delivery to the far corners.' : open.length > 4 ? 'Many warehouses mean fast delivery, but each one adds rent, staff and stock.' : 'A balanced network. Check whether each warehouse earns its fixed cost.' };
   }
   SIMKIT.run({
-    id: 'scm-m2-network', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M2', co: 'CO2', icon: '🗺️', bloom: 'L3 to L5', minutes: 60,
+    id: 'scm-m2-network', course: 'SCM', courseKey: 'scm', module: 'M2', co: 'CO2', icon: '🗺️', bloom: 'L3 to L5', minutes: 60,
     title: 'India Network Designer', tagline: 'Place warehouses on the map of India, the way FMCG and e-commerce firms rebuilt their networks after GST.',
     concept: {
       idea: { title: 'Where you put warehouses decides cost and speed for years.', html: `<p class="muted">Network design answers four questions: what role each facility plays, where it sits, how much capacity it has, and which markets it serves. These are strategic decisions. A warehouse lease, its automation and its staff lock in cost and service for five to ten years.</p>
@@ -90,7 +90,7 @@
       brief: 'Your team code changes demand in each city, the fixed cost of each site and the freight rate. Find the lowest-cost network within 12 minutes.',
       setup: (r) => build(r), model,
       debrief: 'The best network depends on where your demand really sits and what each site costs. The method stays the same: compare fixed cost against freight and service, one site at a time.' },
-    reflect: { title: 'How would you design an Indian network?', prompts: ['How many warehouses did your best network in Mission 2 use, and why that number?', 'What changes when a firm adds e-commerce with next-day delivery?', 'Pick a real Indian company (FMCG, pharma, e-commerce or auto parts). Propose where its main hubs should be and explain two locational determinants behind your choice.'],
+    reflect: { title: 'How would you design an Indian network?', prompts: ['How many warehouses did your best network in Mission 2 use, and why that number?', 'What changes when a firm adds e-commerce with next-day delivery?', 'Pick a real company in India or your own country (FMCG, pharma, e-commerce or auto parts). Propose where its main hubs should be and explain two locational determinants behind your choice.'],
       rubric: [['Trade-off reasoning', 'Explains fixed cost against freight and service with numbers', 'Explains the trade-off', 'Mentions it', 'Missing'], ['Use of determinants', 'Uses two or more determinants precisely', 'Uses one well', 'Lists without reasons', 'Missing'], ['Indian context', 'Specific, realistic locations and reasons', 'Realistic but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Centre of Gravity Lab shows how to find a good first site with simple maths.' }
   });

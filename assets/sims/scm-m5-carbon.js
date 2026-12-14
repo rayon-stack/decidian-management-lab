@@ -24,7 +24,7 @@
   }
 
   SIMKIT.run({
-    id: 'scm-m5-carbon', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M5', co: 'CO5', icon: '🌱', bloom: 'L3 to L5', minutes: 50,
+    id: 'scm-m5-carbon', course: 'SCM', courseKey: 'scm', module: 'M5', co: 'CO5', icon: '🌱', bloom: 'L3 to L5', minutes: 50,
     title: 'Carbon Cut Planner', tagline: 'Build a decarbonisation plan for an Indian FMCG supply chain with a fixed budget: rank levers by cost per tonne and take Scope 3 seriously.',
     concept: {
       idea: { title: 'Most supply chain emissions sit outside the company\'s walls.', html: `<p class="muted">The <b style="color:var(--ink)">GHG Protocol</b> groups emissions into three scopes. <b style="color:var(--ink)">Scope 1</b> is direct, such as fuel in your own trucks. <b style="color:var(--ink)">Scope 2</b> is purchased electricity. <b style="color:var(--ink)">Scope 3</b> covers the value chain: suppliers, outsourced transport, packaging and product use. For many consumer goods firms, Scope 3 is the largest share by far.</p>
@@ -91,7 +91,7 @@
       brief: 'Your team code changes the cost of every lever. Work out cost per tonne and build the best plan within 10 minutes.',
       items: (r) => LEVERS(r).map(x => ({ ...x, d: x.d.split('.')[0] + ' · ' + x.tco2.toLocaleString('en-IN') + ' tCO2e a year', tags: [x.offset ? 'Offset' : 'Scope ' + x.scope] })), model,
       debrief: 'Prices change; the method does not. Rank by cost per tonne, take negative-cost levers first, and count offsets last.' },
-    reflect: { title: 'Who owns supply chain carbon?', prompts: ['Which levers did you fund in Mission 2, and what was your cost per tonne for the most expensive one?', 'Why is Scope 3 the hardest and most important scope for supply chain managers?', 'Choose an Indian company and propose three supply chain levers it could use. Classify each by scope and say how you would measure it.'],
+    reflect: { title: 'Who owns supply chain carbon?', prompts: ['Which levers did you fund in Mission 2, and what was your cost per tonne for the most expensive one?', 'Why is Scope 3 the hardest and most important scope for supply chain managers?', 'Choose a company in India or your own country and propose three supply chain levers it could use. Classify each by scope and say how you would measure it.'],
       rubric: [['Carbon concepts', 'Correct scopes and cost per tonne', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Three specific levers with scope and metric', 'Two levers', 'Generic', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Disruption and Resilience tests your chain against a real shock.' }
   });

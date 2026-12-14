@@ -1,7 +1,7 @@
-// @page dt-m3-roadmap dt/roadmap-builder Roadmap Builder
+// @page dt-m3-roadmap som/roadmap-builder Roadmap Builder
 (function () {
   SIMKIT.run({
-    id: 'dt-m3-roadmap', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M3', co: 'CO3', icon: '🧭', bloom: 'L5 to L6', minutes: 45,
+    id: 'dt-m3-roadmap', course: 'SOM', courseKey: 'som', module: 'M3', co: 'CO3', icon: '🧭', bloom: 'L5 to L6', minutes: 45,
     title: 'Roadmap Builder', tagline: 'Sequence a three-year digital roadmap for an Indian manufacturer, respecting dependencies, capacity and the need for early wins.',
     concept: {
       idea: { title: 'Order matters as much as choice.', html: `<p class="muted">A <b style="color:var(--ink)">digital roadmap</b> turns a portfolio into a timeline. Good roadmaps respect three rules. <b style="color:var(--ink)">Dependencies</b>: foundations such as clean master data, connectivity and a data platform come before the projects that need them. <b style="color:var(--ink)">Capacity</b>: the organisation can only absorb so much change at once. <b style="color:var(--ink)">Momentum</b>: early, visible wins build support and funding for later waves.</p>
@@ -82,7 +82,7 @@
         { t: 'Bed and theatre scheduling with live data', why: 'Needs integrated systems.' },
         { t: 'AI triage and remote patient monitoring', why: 'Advanced uses on a mature base.' }],
       debrief: 'The same logic works in any sector: lead, build foundations, win early, pilot, scale, then advance.' },
-    reflect: { title: 'Design a roadmap', prompts: ['Which dependency in Mission 2 was easiest to get wrong, and why?', 'Why do quick wins matter for a long transformation?', 'Sketch a three-wave roadmap for an Indian organisation you know (your college, SIP firm or a family business). Name two items per wave and one dependency.'],
+    reflect: { title: 'Design a roadmap', prompts: ['Which dependency in Mission 2 was easiest to get wrong, and why?', 'Why do quick wins matter for a long transformation?', 'Sketch a three-wave roadmap for an organisation you know, in India or your own country (your college, internship firm, workplace or a family business). Name two items per wave and one dependency.'],
       rubric: [['Roadmap concepts', 'Correct use of dependencies, waves and capacity', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Logic of sequence', 'Clear, justified order', 'Mostly justified', 'Some gaps', 'No logic'], ['Application', 'Specific organisation and items', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Adoption Curve shows why people, not software, decide success.' }
   });

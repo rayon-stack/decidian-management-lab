@@ -1,4 +1,4 @@
-// @page dt-m3-portfolio dt/use-case-portfolio Use-case Portfolio
+// @page dt-m3-portfolio som/use-case-portfolio Use-case Portfolio
 (function () {
   const PROJ = (r) => {
     const j = (v) => r ? +(v * (0.7 + r() * 0.6)).toFixed(1) : v;
@@ -24,7 +24,7 @@
   }
 
   SIMKIT.run({
-    id: 'dt-m3-portfolio', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M3', co: 'CO3', icon: '🗂️', bloom: 'L4 to L5', minutes: 45,
+    id: 'dt-m3-portfolio', course: 'SOM', courseKey: 'som', module: 'M3', co: 'CO3', icon: '🗂️', bloom: 'L4 to L5', minutes: 45,
     title: 'Use-case Portfolio', tagline: 'Fund the right digital projects for a Rajasthan cement maker within INR 10 crore, balancing value, risk and dependencies.',
     concept: {
       idea: { title: 'Pick a portfolio, not a wish list.', html: `<p class="muted">Every digital team gets more ideas than budget. A <b style="color:var(--ink)">use-case portfolio</b> ranks ideas by value, cost, risk and fit with strategy. Three tools help. A <b style="color:var(--ink)">value versus effort</b> matrix finds quick wins and big bets. <b style="color:var(--ink)">Expected value</b> (value × chance of success) compares risky and safe projects fairly. A <b style="color:var(--ink)">dependency map</b> shows which foundations, such as a data platform, unlock other projects.</p>
@@ -91,7 +91,7 @@
       brief: 'Your team code changes the value estimates. Rebuild the best portfolio within 10 minutes.',
       items: (r) => PROJ(r).map(x => ({ ...x, d: x.d.split(';')[0] + ' · value INR ' + x.value + ' crore a year · success ' + Math.round(x.p * 100) + '%' })), model,
       debrief: 'When estimates change, the best portfolio can change too. Expected value and dependencies keep the choice disciplined.' },
-    reflect: { title: 'How would you choose digital projects?', prompts: ['Which projects did you fund in Mission 2 and why?', 'Why should a firm fund a foundation such as a data platform even though it shows little value alone?', 'Build a five-project digital portfolio for an Indian firm you know. Classify each project in the value versus effort matrix and name one dependency.'],
+    reflect: { title: 'How would you choose digital projects?', prompts: ['Which projects did you fund in Mission 2 and why?', 'Why should a firm fund a foundation such as a data platform even though it shows little value alone?', 'Build a five-project digital portfolio for a firm you know. Classify each project in the value versus effort matrix and name one dependency.'],
       rubric: [['Portfolio concepts', 'Correct use of expected value, dependencies and the matrix', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific, balanced portfolio', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Roadmap Builder sequences projects across three years.' }
   });

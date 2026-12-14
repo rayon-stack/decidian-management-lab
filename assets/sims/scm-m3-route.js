@@ -24,7 +24,7 @@
   const BASE = { stores: 24, suppliers: 4, weekly: 6, d: 60, hop: 9, sp: 30, value: 60, xdock: 0.12, minFreq: 4, fresh: 9, note: 'Case: a supermarket chain with 24 stores in one city, fed by four regional suppliers about 60 km away. Fresh and fast-moving goods suffer if stores get stock only once or twice a week.' };
 
   SIMKIT.run({
-    id: 'scm-m3-route', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M3', co: 'CO3', icon: '🛣️', bloom: 'L3 to L4', minutes: 50,
+    id: 'scm-m3-route', course: 'SCM', courseKey: 'scm', module: 'M3', co: 'CO3', icon: '🛣️', bloom: 'L3 to L4', minutes: 50,
     title: 'Route Builder', tagline: 'Direct shipping, milk runs or hub and spoke? Build delivery routes the way Toyota, FedEx and Indian express carriers do.',
     concept: {
       idea: { title: 'How goods travel between nodes is a design choice, not an accident.', html: `<p class="muted">Chopra and Meindl describe several transportation network designs. In <b style="color:var(--ink)">direct shipping</b>, each supplier sends trucks straight to each destination. It is simple and fast, but trucks often run part empty when loads are small. A <b style="color:var(--ink)">milk run</b> sends one truck to several suppliers or several stores in a loop, filling the truck with many small loads. In a <b style="color:var(--ink)">hub-and-spoke</b> or cross-dock network, goods flow into a hub, are sorted, and flow out in full trucks to each destination.</p>

@@ -26,7 +26,7 @@
   const BASE = { km: 1300, rateF: 1, value: 30000, wacc: 0.12, waterOk: 1, urgent: 0.2, urgPen: 6000, note: 'Lane: Haldia to Varanasi, 400,000 tonnes of fertiliser a year, worth about INR 30,000 per tonne. Rates are simplified for the game.' };
 
   SIMKIT.run({
-    id: 'scm-m3-mode', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M3', co: 'CO3', icon: '🚆', bloom: 'L3 to L4', minutes: 55,
+    id: 'scm-m3-mode', course: 'SCM', courseKey: 'scm', module: 'M3', co: 'CO3', icon: '🚆', bloom: 'L3 to L4', minutes: 55,
     title: 'Mode Choice Lane Game', tagline: 'Road, rail or the Ganga? Choose the mix for a real eastern India lane, with Dedicated Freight Corridors and National Waterway 1 on the table.',
     concept: {
       idea: { title: 'The cheapest freight rate is rarely the cheapest mode.', html: `<p class="muted">India moves most of its freight by road, even though rail and water are cheaper per tonne-km for heavy, long-distance cargo. The reason is that a manager does not pay only the freight rate. They also pay for <b style="color:var(--ink)">terminal handling and the first and last mile</b>, for <b style="color:var(--ink)">stock sitting in transit</b>, and for the <b style="color:var(--ink)">safety stock</b> needed when a slow mode is also unreliable.</p>
@@ -96,7 +96,7 @@
       controls, model,
       setup: (r) => { const value = Math.round(8000 + Math.pow(r(), 2) * 600000); return { urgent: +(0.1 + r() * 0.2).toFixed(2), urgPen: Math.round(3000 + r() * 5000), km: Math.round(600 + r() * 1200), rateF: +(0.8 + r() * 0.5).toFixed(2), value, wacc: +(0.09 + r() * 0.08).toFixed(2), waterOk: +(0.3 + r() * 0.7).toFixed(2), note: 'Your cargo is worth about INR ' + value.toLocaleString('en-IN') + ' per tonne. High-value cargo makes slow modes costlier because of stock in transit.' }; },
       debrief: 'High-value cargo pushes the mix toward faster modes, because stock in transit costs more. Cheap, heavy cargo pushes it toward rail and water.' },
-    reflect: { title: 'Which mode would you choose, and why?', prompts: ['What mix won in Mission 2, and how did the carbon price change it?', 'Why does the value of the cargo change the best mode?', 'Pick an Indian product moved over a long distance (for example cars, cement, fertiliser or FMCG). Recommend a mode mix and name one policy or project (DFC, Gati Shakti, a national waterway) that helps it.'],
+    reflect: { title: 'Which mode would you choose, and why?', prompts: ['What mix won in Mission 2, and how did the carbon price change it?', 'Why does the value of the cargo change the best mode?', 'Pick a product moved over a long distance (for example cars, cement, fertiliser or FMCG). Recommend a mode mix and name one policy or project (DFC, Gati Shakti, a national waterway) that helps it.'],
       rubric: [['Cost reasoning', 'Uses total landed cost, not just freight', 'Mentions inventory cost', 'Freight only', 'Missing'], ['Use of evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Indian infrastructure', 'Correct, relevant project or policy', 'Relevant but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Route Builder compares direct shipping, milk runs and hub-and-spoke networks.' }
   });

@@ -1,4 +1,4 @@
-// @page dt-m5-agent dt/human-or-ai-agent Human or AI Agent?
+// @page dt-m5-agent som/human-or-ai-agent Human or AI Agent?
 (function () {
   const DEC = [
     { id: 'reo', t: 'Reorder routine packaging below reorder point', n: 120, gain: 0.04, err: 0.02, harm: 0.3, rev: 1 },
@@ -29,7 +29,7 @@
   const BASE = { vol: 1, errK: 1, review: 0.012, note: 'Case: the supply chain control room of a Mumbai FMCG company is piloting an AI agent. Values are weekly and simplified for the game.' };
 
   SIMKIT.run({
-    id: 'dt-m5-agent', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M5', co: 'CO5', icon: '🧠', bloom: 'L4 to L5', minutes: 45,
+    id: 'dt-m5-agent', course: 'SOM', courseKey: 'som', module: 'M5', co: 'CO5', icon: '🧠', bloom: 'L4 to L5', minutes: 45,
     title: 'Human or AI Agent?', tagline: 'Decide which supply chain calls an AI agent may take alone, which need a human to approve, and which stay human.',
     concept: {
       idea: { title: 'Autonomy should match stakes and reversibility.', html: `<p class="muted"><b style="color:var(--ink)">AI agents</b> can now read data, plan steps and take actions in business systems, such as placing orders or rerouting shipments. That raises a design question: how much should the agent do on its own? Researchers describe <b style="color:var(--ink)">levels of automation</b> from full human control to full machine autonomy (Parasuraman, Sheridan and Wickens, 2000).</p>
@@ -97,7 +97,7 @@
       controls, model,
       setup: (r) => ({ vol: +(0.6 + r() * 0.9).toFixed(2), errK: +(0.5 + r() * 1.5).toFixed(2), review: +(0.006 + r() * 0.02).toFixed(3), note: 'Your agent and team differ. A more error-prone agent needs more human checks; costly reviewers push toward autonomy.' }),
       debrief: 'The right autonomy depends on the agent\'s accuracy, the stakes and the cost of oversight, and should be reviewed as the agent improves.' },
-    reflect: { title: 'Where should AI decide?', prompts: ['How did you set autonomy in Mission 2, and why?', 'Explain why reversibility matters when deciding what an AI agent may do alone.', 'Choose an Indian operation (a bank branch, a hospital pharmacy, an e-commerce warehouse). List three decisions and the autonomy level you would give an AI agent for each.'],
+    reflect: { title: 'Where should AI decide?', prompts: ['How did you set autonomy in Mission 2, and why?', 'Explain why reversibility matters when deciding what an AI agent may do alone.', 'Choose an operation in India or your own country (a bank branch, a hospital pharmacy, an e-commerce warehouse). List three decisions and the autonomy level you would give an AI agent for each.'],
       rubric: [['Concepts', 'Correct use of autonomy levels, guardrails and oversight', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific decisions with justified levels', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'You have completed the DT in SOM lab. Revisit any simulation to raise your score.' }
   });

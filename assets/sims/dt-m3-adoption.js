@@ -1,4 +1,4 @@
-// @page dt-m3-adoption dt/adoption-curve Adoption Curve
+// @page dt-m3-adoption som/adoption-curve Adoption Curve
 (function () {
   const controls = [
     { id: 'tr', label: 'Training', options: [['none', 'Email with a user manual'], ['class', 'One classroom session'], ['role', 'Role-based training plus floor support']], value: 'class' },
@@ -31,7 +31,7 @@
   const BASE = { users: 600, wk: 1000, champ: 0.3, dual: 6, peakRisk: 14, note: 'Case: a Kolkata FMCG distributor rolls out a mobile order-and-delivery app to 600 salespeople and drivers across 20 depots. Each active user saves about INR 1,000 a week in errors and time.' };
 
   SIMKIT.run({
-    id: 'dt-m3-adoption', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M3', co: 'CO3', icon: '📈', bloom: 'L3 to L4', minutes: 45,
+    id: 'dt-m3-adoption', course: 'SOM', courseKey: 'som', module: 'M3', co: 'CO3', icon: '📈', bloom: 'L3 to L4', minutes: 45,
     title: 'Adoption Curve', tagline: 'Training, champions, screen design and go-live timing decide who actually uses a new system. Shape the S-curve for a Kolkata distributor.',
     concept: {
       idea: { title: 'Software creates value only when people use it.', html: `<p class="muted">Adoption of a new system usually follows an <b style="color:var(--ink)">S-curve</b>. Rogers\' <b style="color:var(--ink)">diffusion of innovations</b> describes innovators, early adopters, the early and late majority and laggards. The <b style="color:var(--ink)">Bass model</b> captures two forces: <b style="color:var(--ink)">innovation</b> (people who start because of training and communication) and <b style="color:var(--ink)">imitation</b> (people who start because colleagues use it).</p>
@@ -99,7 +99,7 @@
       controls, model,
       setup: (r) => ({ users: Math.round(200 + r() * 800), wk: Math.round(400 + r() * 1400), champ: +(0.15 + r() * 0.65).toFixed(2), dual: +(2 + r() * 8).toFixed(1), peakRisk: +(4 + r() * 18).toFixed(1), note: 'Your organisation differs. With few users or small benefits, cheaper levers may be enough.' }),
       debrief: 'The best mix depends on scale and benefit per user, but adoption always responds to training, peers, ease of use, timing and a clear switch-off.' },
-    reflect: { title: 'Why do good systems go unused?', prompts: ['Describe your best rollout plan in Mission 2. Which lever changed the curve most?', 'Explain the innovation and imitation effects with an example.', 'Think of a system rolled out at your college or SIP company. Where did it stall on the S-curve, and what would you change?'],
+    reflect: { title: 'Why do good systems go unused?', prompts: ['Describe your best rollout plan in Mission 2. Which lever changed the curve most?', 'Explain the innovation and imitation effects with an example.', 'Think of a system rolled out at your college, internship or workplace. Where did it stall on the S-curve, and what would you change?'],
       rubric: [['Adoption concepts', 'Correct use of S-curve, Bass and TAM', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific system and realistic fixes', 'Realistic but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Module 4 starts with a 2 am ransomware alert.' }
   });

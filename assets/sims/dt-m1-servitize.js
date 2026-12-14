@@ -1,4 +1,4 @@
-// @page dt-m1-servitize dt/product-to-service Product to Service
+// @page dt-m1-servitize som/product-to-service Product to Service
 (function () {
   const controls = [
     { id: 'fee', label: 'Monthly fee per pump (INR)', min: 1200, max: 3200, step: 100, value: 1500 },
@@ -24,7 +24,7 @@
   const BASE = { capex: 52000, install: 7000, iot: 110, pen: 300, own: 2100, uptimeVal: 160, market: 4000, note: 'Case: a Coimbatore pump maker offers "water pumping as a service" to housing societies around Bengaluru. Owning a pump costs a society about INR 2,100 a month in capital, repairs and downtime.' };
 
   SIMKIT.run({
-    id: 'dt-m1-servitize', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M1', co: 'CO1', icon: '⚙️', bloom: 'L3 to L5', minutes: 50,
+    id: 'dt-m1-servitize', course: 'SOM', courseKey: 'som', module: 'M1', co: 'CO1', icon: '⚙️', bloom: 'L3 to L5', minutes: 50,
     title: 'Product to Service', tagline: 'Turn a pump into a monthly service: price it, set the uptime promise and choose the maintenance model that makes the promise pay.',
     concept: {
       idea: { title: 'Customers want outcomes, not machines.', html: `<p class="muted"><b style="color:var(--ink)">Servitization</b> means selling the outcome of a product (flying hours, compressed air, clean water, light) rather than the product itself. Well known examples include <b style="color:var(--ink)">Rolls-Royce TotalCare</b> for aircraft engines, <b style="color:var(--ink)">Kaeser</b> selling compressed air by volume, <b style="color:var(--ink)">Philips</b> providing light as a service at Schiphol Airport, and <b style="color:var(--ink)">Hilti</b> fleet management for power tools.</p>
@@ -92,7 +92,7 @@
       controls, model,
       setup: (r) => ({ capex: Math.round(40000 + r() * 25000), install: Math.round(5000 + r() * 4000), iot: Math.round(80 + r() * 80), pen: Math.round(200 + r() * 250), own: Math.round(1700 + r() * 900), uptimeVal: Math.round(80 + r() * 160), market: Math.round(3000 + r() * 2000), note: 'Your market has its own costs and customer values. Check the margin chart.' }),
       debrief: 'The right offer depends on what customers value and what your operations can deliver. Data and maintenance capability make the promise credible.' },
-    reflect: { title: 'Should this firm sell products or outcomes?', prompts: ['Describe your best offer in Mission 2. Why did it work?', 'What risks does a manufacturer take on when it sells outcomes instead of products?', 'Pick an Indian manufacturer (tractors, two-wheelers, ACs, medical equipment). Design a service offer for it and say what digital capability it needs.'],
+    reflect: { title: 'Should this firm sell products or outcomes?', prompts: ['Describe your best offer in Mission 2. Why did it work?', 'What risks does a manufacturer take on when it sells outcomes instead of products?', 'Pick a manufacturer in India or your own country (tractors, two-wheelers, ACs, medical equipment). Design a service offer for it and say what digital capability it needs.'],
       rubric: [['Servitization concepts', 'Correct use of levels, SLA and risk shift', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific, viable service design', 'Viable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Module 2 puts sensors on the shop floor. Where is OEE lost?' }
   });

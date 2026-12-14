@@ -223,14 +223,15 @@
     LAB.header(cfg.courseKey); LAB.footer();
     LAB.initSim({ simId: SIM, course: cfg.course, module: cfg.module, co: cfg.co, sim: cfg.title });
     const main = document.querySelector('main');
-    const hubName = cfg.courseKey === 'dt' ? 'DT in SOM' : 'SCM';
+    const hubName = cfg.courseKey === 'scm' ? 'Supply Chain Management' : 'Operations Management';
+    const modNo = (LAB.MODULE_OF[SIM] || cfg.module).replace('M', '');
     const C = cfg.concept;
     main.innerHTML = `
     <section class="sim-hero"><div class="wrap">
       <div class="crumb"><a href="../../">Home</a><span>/</span><a href="../">${hubName}</a><span>/</span><span>Module ${cfg.module.replace('M', '')}</span></div>
       <div class="sec-head" style="margin-bottom:0;align-items:center"><div style="display:flex;gap:16px;align-items:center">
         <div class="badge" style="background:rgba(25,195,178,.15);border:1px solid rgba(25,195,178,.5);font-size:1.8rem">${cfg.icon}</div>
-        <div><span class="kicker">${hubName} · Module ${cfg.module.replace('M', '')} · ${cfg.co}</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:6px">${esc(cfg.title)}</h1><p class="muted">${cfg.tagline}</p></div></div>
+        <div><span class="kicker">${hubName} · Module ${modNo}</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:6px">${esc(cfg.title)}</h1><p class="muted">${cfg.tagline}</p></div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">Bloom ${esc(cfg.bloom)}</span><span class="chip">About ${cfg.minutes || 60} min</span><span class="chip t">Live</span></div></div></div></section>
     <nav class="tabs"><div class="wrap tabbar"></div></nav>
     <div class="wrap" style="padding-top:26px">

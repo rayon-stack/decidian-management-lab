@@ -1,187 +1,306 @@
-// LSCM&SOM Lab data collector, version 4
-// Stores scores and usage events, checks student registration against the Roster and class codes,
-// and serves data to the faculty dashboard behind a PIN.
-const VERSION = 'v4';
-const PIN = 'CHANGE-THIS-PIN'; // set your own PIN here before deploying; never share it with students
+// LSCM&SOM Lab data collector, version 5
+// Open to learners from any university:
+//  - independent learners register with name, email and institution and get instant access
+//  - faculty request a class; the site owner approves it; the faculty member gets a class code and a dashboard PIN
+//  - class students register with the class code; classes can be Open (instant) or Roster (checked against the Roster tab)
+// Stores scores and usage, and serves each faculty member only their own classes.
+const VERSION = 'v5';
+const PIN = 'CHANGE-THIS-PIN'; // the site owner's admin PIN; set it before deploying and never share it
+const SITE = 'https://rayon-stack.github.io/lscm-som-lab/';
 
 const SCORE_HEAD = ['Timestamp','Course','Module','CO','Bloom','Simulation','Mission','Roll No','Name','Section',
-  'Team Code','Score','Max Score','Time (min)','Attempt','Reflection','Detail'];
+  'Team Code','Score','Max Score','Time (min)','Attempt','Reflection','Detail','Class Code','Institution'];
 const EVENT_HEAD = ['Timestamp','Event','Course','Module','Simulation','Tab','Roll No','Name','Section',
-  'Team Code','Seconds','Device','Detail'];
-const ROSTER_HEAD = ['Roll No','Name','Section','Course'];
-const SECTION_HEAD = ['Section','Class Code'];
-const REG_HEAD = ['Timestamp','Roll No','Name','Section','Status','Decided At'];
+  'Team Code','Seconds','Device','Detail','Class Code','Institution'];
+const ROSTER_HEAD = ['Roll No','Name','Section','Course','Class Code'];
+const CLASS_HEAD = ['Class Code','Class Name','Institution','Faculty Name','Faculty Email','Course','Faculty PIN',
+  'Approval','Status','Requested','Section'];
+const LEARNER_HEAD = ['Timestamp','Learner ID','Name','Email','Institution','Programme','Country','Class Code','Roll No','Status','Consent'];
+const REG_HEAD = ['Timestamp','Roll No','Name','Section','Status','Decided At','Class Code'];
+const REQ_HEAD = ['Timestamp','Type','Learner ID','Name','Detail','Status'];
 
+// ---------- helpers ----------
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 function tab_(name, head) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(name);
-  if (!sh) { sh = ss.insertSheet(name); }
-  if (sh.getLastRow() === 0) {
-    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-  }
+  let sh = ss_().getSheetByName(name);
+  if (!sh) sh = ss_().insertSheet(name);
+  if (sh.getLastRow() === 0) { sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); sh.setFrozenRows(1); }
   return sh;
 }
-
+// adds any missing columns at the end of an existing header row, keeping old data in place
+function ensureHead_(sh, head) {
+  const have = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);
+  const missing = head.filter(h => have.indexOf(h) < 0);
+  if (missing.length) sh.getRange(1, have.filter(String).length + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
+}
 function clip_(v, n) { v = (v === undefined || v === null) ? '' : String(v); return v.length > n ? v.slice(0, n) : v; }
 function norm_(v) { return String(v === undefined || v === null ? '' : v).trim().toUpperCase().replace(/\s+/g, ''); }
-
-// Finds a column by words in its header, so your own Roster headings still work
 function col_(head, words) {
   for (let i = 0; i < head.length; i++) { const h = String(head[i]).toLowerCase(); if (words.some(w => h.indexOf(w) >= 0)) return i; }
   return -1;
 }
+function table_(name) {
+  const sh = ss_().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return { sh, head: sh ? sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String) : [], rows: [] };
+  const all = sh.getDataRange().getValues();
+  return { sh, head: all.shift().map(String), rows: all };
+}
+function objs_(name, limit) {
+  const t = table_(name);
+  const body = limit && t.rows.length > limit ? t.rows.slice(t.rows.length - limit) : t.rows;
+  return body.map(r => { const o = {}; t.head.forEach((h, i) => { if (h) o[h] = r[i] instanceof Date ? r[i].toISOString() : r[i]; }); return o; });
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function lock_(fn) { const l = LockService.getScriptLock(); l.waitLock(10000); try { return fn(); } finally { l.releaseLock(); } }
+function rand_(chars, n) { let s = ''; for (let i = 0; i < n; i++) s += chars.charAt(Math.floor(Math.random() * chars.length)); return s; }
 
-// Roster as { ROLL: {roll, name, section} }, cached for 2 minutes
+// ---------- classes ----------
+function classes_() {
+  return objs_('Classes').map(c => ({ code: norm_(c['Class Code']), name: String(c['Class Name'] || ''), inst: String(c['Institution'] || ''),
+    faculty: String(c['Faculty Name'] || ''), email: String(c['Faculty Email'] || ''), course: String(c['Course'] || ''),
+    pin: String(c['Faculty PIN'] || ''), approval: String(c['Approval'] || 'Open'), status: String(c['Status'] || ''), section: String(c['Section'] || '') }));
+}
+function classByCode_(code) { code = norm_(code); return classes_().find(c => c.code === code && c.status === 'Approved'); }
+
+// ---------- membership: everyone allowed to send scores ----------
 function roster_(fresh) {
   const cache = CacheService.getScriptCache();
-  if (!fresh) { const c = cache.get('roster'); if (c) return JSON.parse(c); }
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Roster');
-  const map = {};
-  if (sh && sh.getLastRow() >= 2) {
-    const all = sh.getDataRange().getValues(); const head = all.shift();
-    const r = col_(head, ['roll', 'usn', 'reg']), n = col_(head, ['name']), s = col_(head, ['sec']);
-    all.forEach(row => { const k = norm_(row[r < 0 ? 0 : r]); if (k) map[k] = { roll: String(row[r < 0 ? 0 : r]).trim(), name: n < 0 ? '' : String(row[n]).trim(), section: s < 0 ? '' : String(row[s]).trim() }; });
-  }
-  try { cache.put('roster', JSON.stringify(map), 120); } catch (e) {}
+  if (!fresh) { const c = cache.get('roster5'); if (c) return JSON.parse(c); }
+  const t = table_('Roster'); const map = {};
+  const r = col_(t.head, ['roll', 'usn', 'reg']), n = col_(t.head, ['name']), s = col_(t.head, ['sec']), k = col_(t.head, ['class code']);
+  t.rows.forEach(row => { const id = norm_(row[r < 0 ? 0 : r]); if (id) map[id] = { roll: String(row[r < 0 ? 0 : r]).trim(), name: n < 0 ? '' : String(row[n]).trim(), section: s < 0 ? '' : String(row[s]).trim(), code: k < 0 ? '' : norm_(row[k]) }; });
+  try { cache.put('roster5', JSON.stringify(map), 120); } catch (e) {}
   return map;
 }
-
-// Class codes as { SECTION: CODE }
-function codes_() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sections');
+function learners_(fresh) {
+  const cache = CacheService.getScriptCache();
+  if (!fresh) { const c = cache.get('learners5'); if (c) return JSON.parse(c); }
   const map = {};
-  if (sh && sh.getLastRow() >= 2) sh.getDataRange().getValues().slice(1).forEach(row => { if (norm_(row[0])) map[norm_(row[0])] = norm_(row[1]); });
+  objs_('Learners').forEach(l => { if (String(l['Status']) === 'Approved') map[norm_(l['Learner ID'])] = 1; });
+  try { cache.put('learners5', JSON.stringify(map), 120); } catch (e) {}
   return map;
 }
+function member_(id) { id = norm_(id); return !!(id && (roster_()[id] || learners_()[id])); }
+function clearCache_() { CacheService.getScriptCache().removeAll(['roster5', 'learners5']); }
 
-function write_(d) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    if (d.type === 'event') {
-      tab_('Events', EVENT_HEAD).appendRow([new Date(), clip_(d.event, 30), clip_(d.course, 60), clip_(d.module, 20),
-        clip_(d.sim, 80), clip_(d.tab, 40), clip_(d.roll, 40), clip_(d.name, 80), clip_(d.section, 20),
-        clip_(d.team, 20), Number(d.seconds) || 0, clip_(d.device, 20), clip_(d.detail, 200)]);
-    } else {
-      tab_('Scores', SCORE_HEAD).appendRow([new Date(), clip_(d.course, 60), clip_(d.module, 20), clip_(d.co, 10),
-        clip_(d.bloom, 10), clip_(d.sim, 80), clip_(d.mission, 40), clip_(d.roll, 40), clip_(d.name, 80),
-        clip_(d.section, 20), clip_(d.team, 20), d.score === undefined ? '' : d.score, d.max === undefined ? '' : d.max,
-        d.minutes || '', d.attempt || '', clip_(d.reflection, 3000), clip_(d.detail, 300)]);
+function upsertLearner_(o) {
+  return lock_(() => {
+    const sh = tab_('Learners', LEARNER_HEAD);
+    const all = sh.getDataRange().getValues(); const id = norm_(o.id);
+    const row = [new Date(), o.id, o.name, o.email, o.inst, o.prog, o.country, o.code, o.roll, o.status, o.consent ? 'Yes' : 'No'];
+    for (let i = 1; i < all.length; i++) {
+      if (norm_(all[i][1]) === id) { row[0] = all[i][0]; sh.getRange(i + 1, 1, 1, row.length).setValues([row]); clearCache_(); return; }
     }
-  } finally {
-    lock.releaseLock();
+    sh.appendRow(row); clearCache_();
+  });
+}
+
+// ---------- student registration check ----------
+function check_(p) {
+  const name = clip_(String(p.name || '').trim(), 80);
+  if (!name) return { status: 'invalid' };
+  if (String(p.consent) !== '1' && String(p.consent) !== 'true') return { status: 'consent' };
+  if (p.mode === 'ind') {
+    const email = String(p.email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { status: 'invalid' };
+    upsertLearner_({ id: email, name: name, email: email, inst: clip_(p.inst, 120), prog: clip_(p.prog, 80), country: clip_(p.country, 60), code: '', roll: '', status: 'Approved', consent: true });
+    return { status: 'approved', id: email };
   }
+  const roll = norm_(p.roll);
+  if (!roll) return { status: 'invalid' };
+  const cls = classByCode_(p.code);
+  if (!cls) return { status: 'badcode' };
+  const section = cls.section || cls.name;
+  if (cls.approval !== 'Roster') {
+    upsertLearner_({ id: cls.code + ':' + roll, name: name, email: '', inst: cls.inst, prog: cls.course, country: '', code: cls.code, roll: String(p.roll).trim(), status: 'Approved', consent: true });
+    return { status: 'approved', section: section, cls: cls.name, inst: cls.inst };
+  }
+  const r = roster_()[roll];
+  if (r && (!r.code || r.code === cls.code) && (r.code || !cls.section || norm_(r.section) === norm_(cls.section)))
+    return { status: 'approved', name: r.name || name, section: section, cls: cls.name, inst: cls.inst };
+  return lock_(() => {
+    const sh = tab_('Registrations', REG_HEAD); ensureHead_(sh, REG_HEAD);
+    const all = sh.getDataRange().getValues();
+    for (let i = 1; i < all.length; i++) {
+      if (norm_(all[i][1]) === roll && norm_(all[i][6] || cls.code) === cls.code) return { status: String(all[i][4]) === 'Rejected' ? 'rejected' : 'pending' };
+    }
+    sh.appendRow([new Date(), clip_(p.roll, 40), name, section, 'Pending', '', cls.code]);
+    return { status: 'pending' };
+  });
+}
+
+// ---------- faculty: decide on a roster registration ----------
+function decideReg_(roll, approve, codes) {
+  roll = norm_(roll);
+  return lock_(() => {
+    const sh = tab_('Registrations', REG_HEAD); ensureHead_(sh, REG_HEAD);
+    const all = sh.getDataRange().getValues();
+    for (let i = 1; i < all.length; i++) {
+      if (norm_(all[i][1]) !== roll) continue;
+      const code = norm_(all[i][6]);
+      if (codes && codes.indexOf(code) < 0) continue;
+      sh.getRange(i + 1, 5, 1, 2).setValues([[approve ? 'Approved' : 'Rejected', new Date()]]);
+      if (approve && !roster_(true)[roll]) {
+        const rs = tab_('Roster', ROSTER_HEAD); ensureHead_(rs, ROSTER_HEAD);
+        const head = rs.getRange(1, 1, 1, rs.getLastColumn()).getValues()[0];
+        const row = head.map(() => '');
+        const put = (w, v) => { const c = col_(head, w); if (c >= 0) row[c] = v; };
+        put(['roll', 'usn', 'reg'], all[i][1]); put(['name'], all[i][2]); put(['sec'], all[i][3]); put(['class code'], code);
+        rs.appendRow(row);
+      }
+      clearCache_();
+      return { ok: true };
+    }
+    return { ok: false, error: 'Registration not found for your classes' };
+  });
+}
+
+// ---------- faculty class requests ----------
+function classRequest_(p) {
+  const name = clip_(String(p.fname || '').trim(), 80), email = String(p.femail || '').trim().toLowerCase();
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !String(p.inst || '').trim()) return { ok: false, error: 'Please fill in your name, a valid email and your institution.' };
+  return lock_(() => {
+    const sh = tab_('Classes', CLASS_HEAD); ensureHead_(sh, CLASS_HEAD);
+    const existing = classes_();
+    if (existing.some(c => c.email.toLowerCase() === email && c.name === String(p.cname || '').trim() && c.status === 'Pending')) return { ok: true, status: 'requested' };
+    let code; do { code = rand_('ABCDEFGHJKLMNPQRSTUVWXYZ', 3) + rand_('23456789', 4); } while (existing.some(c => c.code === code));
+    const samePin = existing.find(c => c.email.toLowerCase() === email && c.pin);
+    const pin = samePin ? samePin.pin : rand_('0123456789', 6);
+    sh.appendRow([code, clip_(p.cname, 80), clip_(p.inst, 120), name, email, clip_(p.course, 60), pin, p.approval === 'Roster' ? 'Roster' : 'Open', 'Pending', new Date(), '']);
+    return { ok: true, status: 'requested' };
+  });
+}
+function classDecide_(code, approve) {
+  code = norm_(code);
+  const res = lock_(() => {
+    const t = table_('Classes'); const ci = t.head.indexOf('Class Code'), si = t.head.indexOf('Status');
+    for (let i = 0; i < t.rows.length; i++) {
+      if (norm_(t.rows[i][ci]) !== code) continue;
+      t.sh.getRange(i + 2, si + 1).setValue(approve ? 'Approved' : 'Rejected');
+      const o = {}; t.head.forEach((h, k) => o[h] = t.rows[i][k]); return o;
+    }
+    return null;
+  });
+  if (!res) return { ok: false, error: 'Class not found' };
+  let mailed = false;
+  if (approve && res['Faculty Email']) {
+    try {
+      MailApp.sendEmail(String(res['Faculty Email']), 'Your LSCM&SOM Lab class is ready',
+        'Dear ' + res['Faculty Name'] + ',\n\nYour class "' + res['Class Name'] + '" on LSCM&SOM Lab is approved.\n\n' +
+        'Class code for your students: ' + res['Class Code'] + '\n' +
+        'Your faculty dashboard PIN: ' + res['Faculty PIN'] + '\n\n' +
+        'Students open ' + SITE + ', press Register, choose "I have a class code" and enter the code.\n' +
+        'Your dashboard: ' + SITE + 'faculty/ (enter your PIN). It shows only your own students.\n\n' +
+        'Please keep the PIN private.\n\nDr Ravishankar S Ulle\nLSCM&SOM Lab');
+      mailed = true;
+    } catch (e) { mailed = false; }
+  }
+  return { ok: true, mailed: mailed, code: res['Class Code'], pin: res['Faculty PIN'], email: res['Faculty Email'] };
+}
+
+// ---------- writes ----------
+function write_(d) {
+  lock_(() => {
+    if (d.type === 'event') {
+      const sh = tab_('Events', EVENT_HEAD);
+      sh.appendRow([new Date(), clip_(d.event, 30), clip_(d.course, 60), clip_(d.module, 20), clip_(d.sim, 80), clip_(d.tab, 40),
+        clip_(d.roll, 80), clip_(d.name, 80), clip_(d.section, 40), clip_(d.team, 20), Number(d.seconds) || 0, clip_(d.device, 20),
+        clip_(d.detail, 200), clip_(d.classCode, 20), clip_(d.institution, 120)]);
+    } else {
+      const sh = tab_('Scores', SCORE_HEAD);
+      sh.appendRow([new Date(), clip_(d.course, 60), clip_(d.module, 20), clip_(d.co, 10), clip_(d.bloom, 10), clip_(d.sim, 80),
+        clip_(d.mission, 40), clip_(d.roll, 80), clip_(d.name, 80), clip_(d.section, 40), clip_(d.team, 20),
+        d.score === undefined ? '' : d.score, d.max === undefined ? '' : d.max, d.minutes || '', d.attempt || '',
+        clip_(d.reflection, 3000), clip_(d.detail, 300), clip_(d.classCode, 20), clip_(d.institution, 120)]);
+    }
+  });
 }
 
 function doPost(e) {
   try {
     let d = {};
-    if (e && e.postData && e.postData.contents) {
-      try { d = JSON.parse(e.postData.contents); } catch (x) { d = e.parameter || {}; }
-    } else if (e && e.parameter) { d = e.parameter; }
-    // only students on the Roster are recorded
-    if (!roster_()[norm_(d.roll)]) return out_({ ok: false, version: VERSION, error: 'Not registered' });
+    if (e && e.postData && e.postData.contents) { try { d = JSON.parse(e.postData.contents); } catch (x) { d = e.parameter || {}; } }
+    else if (e && e.parameter) d = e.parameter;
+    if (!member_(d.roll) && !member_(norm_(d.classCode) + ':' + norm_(d.roll))) return out_({ ok: false, version: VERSION, error: 'Not registered' });
     write_(d);
     return out_({ ok: true, version: VERSION });
-  } catch (err) {
-    return out_({ ok: false, version: VERSION, error: String(err) });
-  }
+  } catch (err) { return out_({ ok: false, version: VERSION, error: String(err) }); }
 }
 
-// Student registration check: approved, pending, badcode, rejected or invalid
-function check_(p) {
-  const roll = norm_(p.roll), name = clip_(String(p.name || '').trim(), 80), sec = norm_(p.section), code = norm_(p.code);
-  if (!roll || !name) return { status: 'invalid' };
-  const r = roster_()[roll];
-  const codes = codes_();
-  const secKey = r && r.section ? norm_(r.section) : sec;
-  if (!code || !codes[secKey] || codes[secKey] !== code) return { status: 'badcode' };
-  if (r) return { status: 'approved', name: r.name || name, section: r.section || p.section };
-  const lock = LockService.getScriptLock(); lock.waitLock(10000);
-  try {
-    const sh = tab_('Registrations', REG_HEAD);
-    const all = sh.getDataRange().getValues();
-    for (let i = 1; i < all.length; i++) {
-      if (norm_(all[i][1]) === roll) {
-        const st = String(all[i][4]);
-        if (st === 'Rejected') return { status: 'rejected' };
-        return { status: 'pending' };
-      }
-    }
-    sh.appendRow([new Date(), clip_(p.roll, 40), name, clip_(p.section, 20), 'Pending', '']);
-    return { status: 'pending' };
-  } finally { lock.releaseLock(); }
+// ---------- reads ----------
+function who_(pin) {
+  pin = String(pin || '');
+  if (!pin) return null;
+  if (pin === PIN && PIN !== 'CHANGE-THIS-PIN') return { admin: true, codes: null };
+  const mine = classes_().filter(c => c.status === 'Approved' && c.pin && c.pin === pin);
+  if (!mine.length) return null;
+  return { admin: false, codes: mine.map(c => c.code), sections: mine.map(c => norm_(c.section)).filter(String), classes: mine };
 }
-
-// Faculty decision on a registration: Approve adds the student to the Roster
-function decide_(roll, approve) {
-  roll = norm_(roll);
-  const lock = LockService.getScriptLock(); lock.waitLock(10000);
-  try {
-    const sh = tab_('Registrations', REG_HEAD);
-    const all = sh.getDataRange().getValues();
-    for (let i = 1; i < all.length; i++) {
-      if (norm_(all[i][1]) !== roll) continue;
-      sh.getRange(i + 1, 5, 1, 2).setValues([[approve ? 'Approved' : 'Rejected', new Date()]]);
-      if (approve && !roster_(true)[roll]) {
-        const rs = tab_('Roster', ROSTER_HEAD);
-        const head = rs.getRange(1, 1, 1, Math.max(1, rs.getLastColumn())).getValues()[0];
-        const row = head.map(() => '');
-        const put = (words, v) => { const c = col_(head, words); if (c >= 0) row[c] = v; };
-        put(['roll', 'usn', 'reg'], all[i][1]); put(['name'], all[i][2]); put(['sec'], all[i][3]);
-        rs.appendRow(row);
-      }
-      CacheService.getScriptCache().remove('roster');
-      return { ok: true };
-    }
-    return { ok: false, error: 'Roll number not found in Registrations' };
-  } finally { lock.releaseLock(); }
-}
-
-function rows_(name, limit) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
-  if (!sh || sh.getLastRow() < 2) return [];
-  const all = sh.getDataRange().getValues();
-  const head = all.shift().map(String);
-  const body = limit && all.length > limit ? all.slice(all.length - limit) : all;
-  return body.map(r => { const o = {}; head.forEach((h, i) => { o[h] = r[i] instanceof Date ? r[i].toISOString() : r[i]; }); return o; });
+function dataFor_(w) {
+  const inScope = (r) => {
+    if (w.admin) return true;
+    const code = norm_(r['Class Code']);
+    if (code) return w.codes.indexOf(code) >= 0;
+    return w.sections.length && w.sections.indexOf(norm_(r['Section'])) >= 0;   // rows saved before v5 carry only the section
+  };
+  const ros = roster_(true);
+  const roster = Object.keys(ros).map(k => ({ 'Roll No': ros[k].roll, 'Name': ros[k].name, 'Section': ros[k].section, 'Class Code': ros[k].code }));
+  const cls = classes_().filter(c => w.admin || w.codes.indexOf(c.code) >= 0)
+    .map(c => ({ 'Class Code': c.code, 'Class Name': c.name, 'Institution': c.inst, 'Faculty Name': c.faculty, 'Faculty Email': c.email, 'Course': c.course,
+      'Approval': c.approval, 'Status': c.status, 'Section': c.section, 'Faculty PIN': w.admin ? c.pin : '' }));
+  const learners = objs_('Learners').filter(inScope);
+  return {
+    ok: true, version: VERSION, admin: w.admin,
+    scores: objs_('Scores', 20000).filter(inScope), events: objs_('Events', 30000).filter(inScope),
+    roster: roster.filter(inScope), registrations: objs_('Registrations').filter(inScope),
+    classes: cls, learners: w.admin ? learners : learners.map(l => { const o = Object.assign({}, l); delete o['Email']; return o; }),
+    requests: w.admin ? objs_('Requests') : []
+  };
 }
 
 function doGet(e) {
   try {
     const p = (e && e.parameter) || {};
     if (p.test === '1') {
-      write_({ type: 'score', course: 'TEST', sim: 'Connection test', mission: 'Test row', name: 'Professor Rayon', score: 100, max: 100 });
+      write_({ type: 'score', course: 'TEST', sim: 'Connection test', mission: 'Test row', name: 'Site owner', score: 100, max: 100 });
       return out_({ ok: true, version: VERSION, msg: 'Test row added to the Scores tab' });
     }
     if (p.action === 'check') return out_(Object.assign({ ok: true, version: VERSION }, check_(p)));
-    const faculty = String(p.pin || '') === PIN && PIN !== 'CHANGE-THIS-PIN';
-    if (p.action === 'data' || p.action === 'approve' || p.action === 'reject') {
-      if (!faculty) return out_({ ok: false, version: VERSION, error: 'Wrong PIN' });
-      if (p.action !== 'data') return out_(Object.assign({ version: VERSION }, decide_(p.roll, p.action === 'approve')));
-      const ros = roster_(true);
-      return out_({ ok: true, version: VERSION, scores: rows_('Scores', 20000), events: rows_('Events', 30000),
-        roster: Object.keys(ros).map(k => ({ 'Roll No': ros[k].roll, 'Name': ros[k].name, 'Section': ros[k].section })),
-        registrations: rows_('Registrations'), sections: rows_('Sections') });
+    if (p.action === 'classreq') return out_(Object.assign({ version: VERSION }, classRequest_(p)));
+    if (p.action === 'delreq') {
+      if (!String(p.id || '').trim()) return out_({ ok: false, version: VERSION, error: 'Missing ID' });
+      lock_(() => tab_('Requests', REQ_HEAD).appendRow([new Date(), 'Deletion', clip_(p.id, 120), clip_(p.name, 80), clip_(p.detail, 300), 'Open']));
+      return out_({ ok: true, version: VERSION });
+    }
+    const w = who_(p.pin);
+    if (['data', 'approve', 'reject', 'classapprove', 'classreject'].indexOf(p.action) >= 0) {
+      if (!w) return out_({ ok: false, version: VERSION, error: 'Wrong PIN' });
+      if (p.action === 'data') return out_(dataFor_(w));
+      if (p.action === 'approve' || p.action === 'reject') return out_(Object.assign({ version: VERSION }, decideReg_(p.roll, p.action === 'approve', w.admin ? null : w.codes)));
+      if (!w.admin) return out_({ ok: false, version: VERSION, error: 'Only the site owner can approve classes' });
+      return out_(Object.assign({ version: VERSION }, classDecide_(p.code, p.action === 'classapprove')));
     }
     return out_({ ok: true, version: VERSION, msg: 'LSCM&SOM Lab endpoint is running' });
-  } catch (err) {
-    return out_({ ok: false, version: VERSION, error: String(err) });
-  }
+  } catch (err) { return out_({ ok: false, version: VERSION, error: String(err) }); }
 }
 
-// Run once from the editor: creates any missing tabs (Scores, Events, Roster, Sections, Registrations)
+// Run once from the editor after pasting this version.
+// Adds new tabs and columns, and turns each row of the old Sections tab into an approved Roster class owned by the site owner.
 function setup() {
-  tab_('Scores', SCORE_HEAD);
-  tab_('Events', EVENT_HEAD);
-  tab_('Roster', ROSTER_HEAD);
-  tab_('Sections', SECTION_HEAD);
-  tab_('Registrations', REG_HEAD);
-  CacheService.getScriptCache().remove('roster');
-  Logger.log('Tabs ready');
-}
-
-function out_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  ensureHead_(tab_('Scores', SCORE_HEAD), SCORE_HEAD);
+  ensureHead_(tab_('Events', EVENT_HEAD), EVENT_HEAD);
+  ensureHead_(tab_('Roster', ROSTER_HEAD), ROSTER_HEAD);
+  ensureHead_(tab_('Registrations', REG_HEAD), REG_HEAD);
+  const cs = tab_('Classes', CLASS_HEAD); ensureHead_(cs, CLASS_HEAD);
+  tab_('Learners', LEARNER_HEAD); tab_('Requests', REQ_HEAD);
+  const have = classes_().map(c => c.code);
+  const sec = ss_().getSheetByName('Sections');
+  if (sec && sec.getLastRow() >= 2) {
+    sec.getDataRange().getValues().slice(1).forEach(r => {
+      const code = norm_(r[1]); if (!code || have.indexOf(code) >= 0) return;
+      cs.appendRow([code, String(r[0]), 'Own classes', 'Site owner', '', '', '', 'Roster', 'Approved', new Date(), String(r[0])]);
+    });
+  }
+  clearCache_();
+  Logger.log('Ready. Classes: ' + classes_().length);
 }

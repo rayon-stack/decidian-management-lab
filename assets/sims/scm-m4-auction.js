@@ -23,7 +23,7 @@
   const BASE = { S: mkSup(null), qualK: 5, delK: 4, esgK: 3, note: 'Contract: wiring harnesses for a car maker, about INR 1 crore a year at the lowest bid.' };
 
   SIMKIT.run({
-    id: 'scm-m4-auction', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M4', co: 'CO4', icon: '🔨', bloom: 'L3 to L5', minutes: 50,
+    id: 'scm-m4-auction', course: 'SCM', courseKey: 'scm', module: 'M4', co: 'CO4', icon: '🔨', bloom: 'L3 to L5', minutes: 50,
     title: 'Reverse Auction and Scorecard', tagline: 'Run online sourcing like GeM and large corporate buyers, then choose suppliers on a weighted scorecard instead of price alone.',
     concept: {
       idea: { title: 'Price is one criterion. A scorecard holds the others.', html: `<p class="muted">In a <b style="color:var(--ink)">reverse auction</b>, pre-qualified suppliers bid prices down online in real time. It works well for standard, well-specified items with many capable suppliers, the leverage items of the Kraljic matrix. India's <b style="color:var(--ink)">Government e-Marketplace (GeM)</b> uses online bidding and reverse auctions for many public purchases.</p>

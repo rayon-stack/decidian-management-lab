@@ -1,4 +1,4 @@
-// @page dt-m2-twin dt/digital-twin-what-if Digital Twin What-if
+// @page dt-m2-twin som/digital-twin-what-if Digital Twin What-if
 (function () {
   const controls = [
     { id: 's', label: 'Filler speed (bottles a minute)', min: 80, max: 140, step: 5, value: 135 },
@@ -21,7 +21,7 @@
   const BASE = { cap: 120, lab: 104, shift: 450, chg: 22, skus: 4, mixPen: 12000, margin: 3.2, wage: 900, bufCost: 25, note: 'Twin of a syrup bottling line at a pharma plant in Baddi, Himachal Pradesh. Four products must all be made every shift. Every run here is on the twin, so you can try as many plans as you like.' };
 
   SIMKIT.run({
-    id: 'dt-m2-twin', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M2', co: 'CO2', icon: '🪞', bloom: 'L3 to L4', minutes: 45,
+    id: 'dt-m2-twin', course: 'SOM', courseKey: 'som', module: 'M2', co: 'CO2', icon: '🪞', bloom: 'L3 to L4', minutes: 45,
     title: 'Digital Twin What-if', tagline: 'Test speed, buffer, staffing and changeover plans on a digital twin of a Baddi pharma bottling line before touching the real one.',
     concept: {
       idea: { title: 'Try it on the twin, not on the floor.', html: `<p class="muted">A <b style="color:var(--ink)">digital twin</b> is a virtual model of a physical asset, line or network that is kept in step with real data. Michael Grieves introduced the concept in the early 2000s, and NASA used similar ideas for spacecraft. Today twins model machines, factories, warehouses, ports and whole supply chains.</p>
@@ -89,7 +89,7 @@
       controls, model,
       setup: (r) => ({ cap: Math.round(105 + r() * 25), lab: Math.round(90 + r() * 25), shift: 450, chg: Math.round(15 + r() * 20), skus: 2 + Math.floor(r() * 4), mixPen: Math.round(9000 + r() * 8000), margin: +(2.5 + r() * 1.5).toFixed(2), wage: Math.round(800 + r() * 300), bufCost: Math.round(18 + r() * 15), note: 'Your line is different. Find the slowest machine first.' }),
       debrief: 'Every line has its own bottleneck and economics. The twin lets you find them without risking a single batch.' },
-    reflect: { title: 'Where would a twin help?', prompts: ['Which settings gave your best result in Mission 2, and why?', 'Why must a twin be calibrated and validated before it is trusted?', 'Suggest a digital twin for an Indian operation (a metro depot, a port terminal, a hospital OPD, a warehouse). What would you test on it first?'],
+    reflect: { title: 'Where would a twin help?', prompts: ['Which settings gave your best result in Mission 2, and why?', 'Why must a twin be calibrated and validated before it is trusted?', 'Suggest a digital twin for an operation in India or your own country (a metro depot, a port terminal, a hospital OPD, a warehouse). What would you test on it first?'],
       rubric: [['Twin concepts', 'Correct use of model, shadow, twin and fidelity', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific twin and realistic what-if', 'Realistic but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: AI Forecast Duel compares a learning model with a simple forecast.' }
   });

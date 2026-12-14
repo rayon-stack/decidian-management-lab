@@ -27,7 +27,7 @@
   const BASE = { orders: 60000, aov: 1150, gm: 0.38, cDc: 148, cSt: 121, cDk: 134, dkFixed: 9, note: 'Base case: an Indian beauty retailer with stores in 40 cities and a fast-growing app.' };
 
   SIMKIT.run({
-    id: 'scm-m2-omni', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M2', co: 'CO2', icon: '🛍️', bloom: 'L3 to L4', minutes: 50,
+    id: 'scm-m2-omni', course: 'SCM', courseKey: 'scm', module: 'M2', co: 'CO2', icon: '🛍️', bloom: 'L3 to L4', minutes: 50,
     title: 'Omni-channel Order Router', tagline: 'Decide which node fills each online order: warehouse, store or dark store, as Indian retailers with stores and apps must do every day.',
     concept: {
       idea: { title: 'One customer, many channels, one stock pool.', html: `<p class="muted">An <b style="color:var(--ink)">omni-channel</b> retailer lets customers browse, buy, collect and return across stores, websites and apps. Behind the scenes, every online order must be routed to a node: a central warehouse, a store, or a small urban dark store. Each node has a different cost, speed and risk.</p>
@@ -95,7 +95,7 @@
       controls, model,
       setup: (r) => ({ orders: Math.round(30000 + r() * 70000), aov: Math.round(600 + r() * 1200), gm: +(0.25 + r() * 0.2).toFixed(2), cDc: Math.round(110 + r() * 70), cSt: Math.round(95 + r() * 60), cDk: Math.round(105 + r() * 60), dkFixed: Math.round(5 + r() * 10), note: 'Your retailer has its own costs this time. Check cost per order and profit as you change the mix.' }),
       debrief: 'The right mix depends on basket value, node costs and density. A single view of stock helps in almost every case.' },
-    reflect: { title: 'How should Indian retailers route orders?', prompts: ['What routing mix won in Mission 2, and why?', 'Why does a single view of inventory change the value of ship-from-store?', 'Pick an Indian retailer you use (for example a fashion, beauty, grocery or electronics brand). How should it route online orders, and what one risk should it manage?'],
+    reflect: { title: 'How should Indian retailers route orders?', prompts: ['What routing mix won in Mission 2, and why?', 'Why does a single view of inventory change the value of ship-from-store?', 'Pick a retailer you use (for example a fashion, beauty, grocery or electronics brand). How should it route online orders, and what one risk should it manage?'],
       rubric: [['Routing logic', 'Explains node choice by cost, speed and stock', 'Explains two of the three', 'Lists choices only', 'Missing'], ['Inventory visibility', 'Explains its effect with evidence', 'Explains its effect', 'Mentions it', 'Missing'], ['Company application', 'Specific and realistic', 'Realistic but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Module 3 moves to transportation. Road, rail or waterway?' }
   });

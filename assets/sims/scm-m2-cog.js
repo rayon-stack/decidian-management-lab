@@ -20,7 +20,7 @@
     return { metric: tot, kpis: [['Total yearly cost (INR crore)', tot.toFixed(2)], ['Freight', t.toFixed(2)], ['Land, rent and cross-dock', fixed.toFixed(2)], ['Network', s[1].split(' (')[0] + cd]], chart: plot(c.M, s[2], s[3]), note: 'Real sites must sit on a highway with land you can buy or lease. A cross-dock handles goods without storing them, so it is cheap to run.' };
   }
   SIMKIT.run({
-    id: 'scm-m2-cog', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M2', co: 'CO2', icon: '📍', bloom: 'L3 to L5', minutes: 50,
+    id: 'scm-m2-cog', course: 'SCM', courseKey: 'scm', module: 'M2', co: 'CO2', icon: '📍', bloom: 'L3 to L5', minutes: 50,
     title: 'Centre of Gravity Lab', tagline: 'Find the best spot for a Karnataka distribution centre with the centre of gravity method, then test it against real sites on NH-48.',
     concept: {
       idea: { title: 'A simple formula gives a strong first answer to "where?".', html: `<p class="muted">The <b style="color:var(--ink)">centre of gravity method</b> finds a location that keeps the weighted distance to all markets low. Put each market on a grid, weight it by the volume you ship there, and take the weighted average of the coordinates. Big markets pull the point toward them.</p>

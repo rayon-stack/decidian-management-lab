@@ -29,7 +29,7 @@
   const BASE = { S: mkS(null), demand: 600000, sigmaWk: 3500, rate: 0.14, defCost: 600, note: 'Part: a BLDC fan motor, 600,000 units a year. Duty rates, freight and defect costs are simplified assumptions for the game, not official tariffs.' };
 
   SIMKIT.run({
-    id: 'scm-m4-tlc', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M4', co: 'CO4', icon: '🧮', bloom: 'L3 to L5', minutes: 55,
+    id: 'scm-m4-tlc', course: 'SCM', courseKey: 'scm', module: 'M4', co: 'CO4', icon: '🧮', bloom: 'L3 to L5', minutes: 55,
     title: 'Total Landed Cost Challenge', tagline: 'Three quotes for a fan motor from India, China and Vietnam. Find the true cost, the way buyers weighed China plus one and the PLI schemes.',
     concept: {
       idea: { title: 'The quote is where the cost begins, not where it ends.', html: `<p class="muted"><b style="color:var(--ink)">Total landed cost (TLC)</b> is the full cost of getting a part to your plant and keeping it ready for use. It adds freight, insurance, customs duty, port and clearing charges, the cost of money tied up in stock in transit and in safety stock, ordering costs, the cost of defects, and a premium for risks such as delays and currency swings.</p>
@@ -98,7 +98,7 @@
       controls, model,
       setup: (r) => ({ S: mkS(r), demand: Math.round(200000 + r() * 800000), sigmaWk: Math.round(1500 + r() * 4000), rate: +(0.1 + r() * 0.1).toFixed(2), defCost: Math.round(300 + r() * 700), note: 'Your quotes, duties and defect rates are different this time. Compare all three suppliers before you lock in.' }),
       debrief: 'Landed cost changes with every input. Professional buyers rebuild the TLC model for each decision instead of trusting the quote.' },
-    reflect: { title: 'What is the true cost of a part?', prompts: ['Which hidden cost changed your Mission 2 decision the most?', 'When can the cheaper overseas quote still be the right choice?', 'Choose a product an Indian firm imports today. List its landed cost elements and say whether local sourcing could win.'],
+    reflect: { title: 'What is the true cost of a part?', prompts: ['Which hidden cost changed your Mission 2 decision the most?', 'When can the cheaper overseas quote still be the right choice?', 'Choose a product a firm in India or your own country imports today. List its landed cost elements and say whether local sourcing could win.'],
       rubric: [['TLC elements', 'Names and explains all major elements', 'Most elements', 'A few elements', 'Quote only'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Judgement', 'Balances cost with risk and relationships', 'Cost with risk', 'Cost only', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Reverse Auction and Scorecard shows how to choose suppliers on more than price.' }
   });

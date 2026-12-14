@@ -1,4 +1,4 @@
-// @page dt-m2-ai dt/ai-forecast-duel AI Forecast Duel
+// @page dt-m2-ai som/ai-forecast-duel AI Forecast Duel
 (function () {
   const TRAIN = 104, TEST = 26, N = TRAIN + TEST;
   function mul(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -53,7 +53,7 @@
   const BASE = { seed: 20261, base: 1000, trend: 2, heat: 45, festLift: 320, promoLift: 260, promoRate: 0.12, noise: 55, festWeeks: [2, 11, 33, 44], note: 'Data: weekly demand for a soft drink at a Hyderabad distributor, two years of history and the next 26 weeks to forecast. Demand rises with heat, festivals (Sankranti, Holi, Ganesh Chaturthi, Diwali) and promotions. Numbers are generated for the game.' };
 
   SIMKIT.run({
-    id: 'dt-m2-ai', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M2', co: 'CO2', icon: '🤖', bloom: 'L3 to L4', minutes: 45,
+    id: 'dt-m2-ai', course: 'SOM', courseKey: 'som', module: 'M2', co: 'CO2', icon: '🤖', bloom: 'L3 to L4', minutes: 45,
     title: 'AI Forecast Duel', tagline: 'Pit a machine learning model against naive and smoothing forecasts on two years of real-world-style soft drink demand.',
     concept: {
       idea: { title: 'AI beats simple methods only when it learns the real drivers.', html: `<p class="muted">Forecasting methods range from <b style="color:var(--ink)">naive</b> (next week equals this week) and <b style="color:var(--ink)">moving averages</b> to <b style="color:var(--ink)">exponential smoothing</b> and <b style="color:var(--ink)">machine learning</b>. The large M4 and M5 forecasting competitions (Makridakis and colleagues; the M5 used Walmart sales data) found that well-built ML and combined methods can win, but simple methods are hard to beat when data is short or drivers are missing.</p>

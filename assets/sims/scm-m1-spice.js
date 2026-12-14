@@ -27,7 +27,7 @@
       note: kinds < 3 ? 'Few kinds of goods: one bad market price hurts the whole trip.' : 'A spread of goods protects you if one market price falls, the way caravans shared risk.' };
   }
   SIMKIT.run({
-    id: 'scm-m1-spice', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M1', co: 'CO1', icon: '🐪', bloom: 'L2 to L4', minutes: 50,
+    id: 'scm-m1-spice', course: 'SCM', courseKey: 'scm', module: 'M1', co: 'CO1', icon: '🐪', bloom: 'L2 to L4', minutes: 50,
     title: 'Spice Route Trader', tagline: 'Indian Knowledge System lens: run a caravan and a monsoon voyage the way Indian merchants did, and find modern supply chain ideas inside them.',
     concept: {
       idea: { title: 'India ran long supply chains two thousand years ago.', html: `<p class="muted">Long before containers and ERP, Indian merchants moved pepper, cotton, indigo and gems across continents. Pepper from the Malabar coast reached Rome. Cotton cloth from Gujarat reached the Gulf and East Africa. Caravans crossed the Deccan and the Silk Route, and ships used the <b style="color:var(--ink)">monsoon winds</b> to cross the Arabian Sea.</p>

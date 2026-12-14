@@ -1,4 +1,4 @@
-// @page dt-m4-legacy dt/legacy-integration Legacy Integration
+// @page dt-m4-legacy som/legacy-integration Legacy Integration
 (function () {
   const controls = [
     { id: 'mach', label: 'The 30 old machines (15 to 25 years old)', options: [['manual', 'Leave them; operators type data into tablets'], ['retro', 'Retrofit IoT gateways and sensors'], ['replace', 'Replace them with new connected machines']], value: 'replace' },
@@ -21,7 +21,7 @@
   const BASE = { retro: 75, replace: 900, mw: 60, p2pRun: 38, bigRisk: 4, dayCost: 22, value: 190, note: 'Case: a Ludhiana bicycle and auto-parts maker connects its machines, MES and a new ERP. Each day of plant stoppage costs about INR 22 lakh. Numbers are simplified for the game.' };
 
   SIMKIT.run({
-    id: 'dt-m4-legacy', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M4', co: 'CO4', icon: '🔌', bloom: 'L4', minutes: 45,
+    id: 'dt-m4-legacy', course: 'SOM', courseKey: 'som', module: 'M4', co: 'CO4', icon: '🔌', bloom: 'L4', minutes: 45,
     title: 'Legacy Integration', tagline: 'Connect 20-year-old machines and a new ERP at a Ludhiana plant without stopping production or building a tangle of interfaces.',
     concept: {
       idea: { title: 'Most factories are a museum of technology.', html: `<p class="muted">Indian plants often run machines from many decades side by side, plus spreadsheets, an older MES and a new ERP. Replacing everything is costly and stops production. The practical path is usually <b style="color:var(--ink)">retrofit and integrate</b>: add sensors and gateways to old machines, and connect systems through a common layer.</p>
@@ -89,7 +89,7 @@
       controls, model,
       setup: (r) => ({ retro: Math.round(50 + r() * 70), replace: Math.round(500 + r() * 700), mw: Math.round(40 + r() * 60), p2pRun: Math.round(20 + r() * 35), bigRisk: +(2 + r() * 5).toFixed(1), dayCost: Math.round(12 + r() * 25), value: Math.round(140 + r() * 200), note: 'Your plant differs. Check each cost before you decide, and watch the downtime bar.' }),
       debrief: 'There is no universal answer, but the costs of downtime, upkeep and lock-in must always be in the calculation.' },
-    reflect: { title: 'Replace or connect?', prompts: ['Describe your best plan in Mission 2 and why it beat the default.', 'Explain the "spaghetti" problem of point-to-point integration with numbers.', 'Pick an Indian organisation with old systems (a railway workshop, a PSU, a hospital). Suggest how to connect them without stopping work.'],
+    reflect: { title: 'Replace or connect?', prompts: ['Describe your best plan in Mission 2 and why it beat the default.', 'Explain the "spaghetti" problem of point-to-point integration with numbers.', 'Pick an organisation in India or your own country with old systems (a railway workshop, a PSU, a hospital). Suggest how to connect them without stopping work.'],
       rubric: [['Integration concepts', 'Correct use of ISA-95, OPC UA and integration layers', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific, realistic approach', 'Realistic but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Reskilling Planner closes the skills gap with a fixed budget.' }
   });

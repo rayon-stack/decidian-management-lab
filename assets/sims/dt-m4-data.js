@@ -1,4 +1,4 @@
-// @page dt-m4-data dt/data-quality-cleanup Data Quality Clean-up
+// @page dt-m4-data som/data-quality-cleanup Data Quality Clean-up
 (function () {
   const TASKS = (r) => {
     const j = (v) => r ? +(v * (0.65 + r() * 0.7)).toFixed(1) : v;
@@ -21,7 +21,7 @@
   }
 
   SIMKIT.run({
-    id: 'dt-m4-data', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M4', co: 'CO4', icon: '🧹', bloom: 'L3', minutes: 40,
+    id: 'dt-m4-data', course: 'SOM', courseKey: 'som', module: 'M4', co: 'CO4', icon: '🧹', bloom: 'L3', minutes: 40,
     title: 'Data Quality Clean-up', tagline: 'A Delhi distributor goes live on a new ERP in eight weeks. Spend 25 person-weeks of clean-up where bad data costs the most.',
     concept: {
       idea: { title: 'Garbage in, garbage out, at digital speed.', html: `<p class="muted">Every digital system runs on <b style="color:var(--ink)">master data</b>: items, customers, vendors, prices, units, tax codes and locations. Errors that people once fixed by hand now flow automatically into orders, invoices and plans. Gartner has estimated that poor data quality costs organisations millions of dollars a year on average.</p>
@@ -88,7 +88,7 @@
       brief: 'Your team code changes how much each error costs. Rebuild the clean-up plan within 8 minutes.',
       items: (r) => TASKS(r).map(x => ({ ...x, d: x.d.split(';')[0] + ' · avoids INR ' + x.value + ' lakh a year' })), model,
       debrief: 'Different firms bleed from different errors. Rank by loss per week of effort and always fix the source.' },
-    reflect: { title: 'What does bad data cost?', prompts: ['Which tasks did you fund in Mission 2, and which did you skip?', 'Why does clean-up without governance fail?', 'Give two examples of bad data you have seen (in a college system, an app or your SIP firm). Name the dimension and the likely cost.'],
+    reflect: { title: 'What does bad data cost?', prompts: ['Which tasks did you fund in Mission 2, and which did you skip?', 'Why does clean-up without governance fail?', 'Give two examples of bad data you have seen (in a college system, an app or your internship or workplace). Name the dimension and the likely cost.'],
       rubric: [['Data quality concepts', 'Correct dimensions, Pareto and governance', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own choices and numbers', 'Some numbers', 'General', 'None'], ['Application', 'Specific examples with cost', 'Examples without cost', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Legacy Integration connects old machines without stopping the plant.' }
   });

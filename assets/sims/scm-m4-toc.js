@@ -23,7 +23,7 @@
   const BASE = { cap: { cut: 120, weld: 80, paint: 100, asm: 110 }, demand: 105, margin: 1.2, invCost: 14, wipCost: 1.1, note: 'Plant: a two-wheeler frame line in Pune. Customers would buy about 105 frames an hour.' };
 
   SIMKIT.run({
-    id: 'scm-m4-toc', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M4', co: 'CO4', icon: '🏭', bloom: 'L3 to L4', minutes: 50,
+    id: 'scm-m4-toc', course: 'SCM', courseKey: 'scm', module: 'M4', co: 'CO4', icon: '🏭', bloom: 'L3 to L4', minutes: 50,
     title: 'Bottleneck Factory', tagline: 'Find the constraint, protect it and lift plant output, using Goldratt\'s Theory of Constraints on a two-wheeler frame line.',
     concept: {
       idea: { title: 'A plant can only go as fast as its slowest step.', html: `<p class="muted">In <b style="color:var(--ink)">The Goal</b> (1984), Eliyahu Goldratt argued that every system has a <b style="color:var(--ink)">constraint</b>, the step that limits total output. An hour lost at the bottleneck is an hour lost for the whole plant. An hour saved at a non-bottleneck is a mirage: it only builds more work in process.</p>
@@ -91,7 +91,7 @@
       controls, model,
       setup: (r) => { const k = ['cut', 'weld', 'paint', 'asm'][Math.floor(r() * 4)]; const cap = { cut: 105 + r() * 30, weld: 105 + r() * 30, paint: 105 + r() * 30, asm: 105 + r() * 30 }; cap[k] = 70 + r() * 15; return { cap, demand: Math.round(95 + r() * 20), margin: +(0.9 + r() * 0.6).toFixed(2), invCost: Math.round(10 + r() * 8), wipCost: +(0.8 + r() * 0.6).toFixed(2), note: 'Your plant has a different bottleneck this time. Check the chart first.' }; },
       debrief: 'The method works anywhere: identify, exploit, subordinate, elevate, repeat. Only the location of the constraint changes.' },
-    reflect: { title: 'Where is the constraint in your world?', prompts: ['Where did you invest in Mission 2, and what happened to the bottleneck afterwards?', 'Why can rewarding every station for utilisation hurt the plant?', 'Name a bottleneck in an Indian operation you know (a plant, hospital, bank branch, port or college office). Apply the five focusing steps to it.'],
+    reflect: { title: 'Where is the constraint in your world?', prompts: ['Where did you invest in Mission 2, and what happened to the bottleneck afterwards?', 'Why can rewarding every station for utilisation hurt the plant?', 'Name a bottleneck in an operation you know, in India or your own country (a plant, hospital, bank branch, port or college office). Apply the five focusing steps to it.'],
       rubric: [['TOC concepts', 'Correct use of the five steps and drum-buffer-rope', 'Correct use of the steps', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific bottleneck and realistic actions', 'Realistic but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Module 5 moves to IT and strategic challenges. Should you buy that system?' }
   });

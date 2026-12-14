@@ -28,13 +28,30 @@
 </head>
 <body>
 <main class="wrap">
-  <div id="lock" class="lock card">
-    <span class="kicker">Faculty only</span>
-    <h2 style="margin:8px 0 6px">Faculty dashboard</h2>
-    <p class="tiny" style="margin-bottom:16px">Enter the PIN you set in your Google Apps Script. The PIN is checked by Google, not stored in this website.</p>
-    <div class="field"><label class="tiny" for="pin">PIN</label><input id="pin" type="password" autocomplete="current-password"></div>
-    <button class="btn btn-p" id="go" style="width:100%;justify-content:center">Open dashboard</button>
-    <p class="tiny" id="msg" style="margin-top:12px"></p>
+  <div id="lock" style="padding:40px 0">
+    <div class="two" style="align-items:start">
+      <div class="card">
+        <span class="kicker">For faculty</span>
+        <h2 style="margin:8px 0 6px">Faculty dashboard</h2>
+        <p class="tiny" style="margin-bottom:16px">Enter the dashboard PIN you received when your class was approved. You will see only your own classes. The PIN is checked by Google, not stored in this website.</p>
+        <div class="field"><label class="tiny" for="pin">PIN</label><input id="pin" type="password" autocomplete="current-password"></div>
+        <button class="btn btn-p" id="go" style="width:100%;justify-content:center">Open dashboard</button>
+        <p class="tiny" id="msg" style="margin-top:12px"></p>
+      </div>
+      <div class="card">
+        <span class="kicker">Use the lab with your class</span>
+        <h2 style="margin:8px 0 6px">Request a free class</h2>
+        <p class="tiny" style="margin-bottom:14px">Teach supply chain management, logistics or operations in any university? Request a class. Once approved, you receive a class code for your students and a dashboard PIN by email. Students who join with your code appear on your dashboard with their scores and reflections.</p>
+        <div class="field"><label class="tiny" for="rqName">Your name</label><input id="rqName" autocomplete="name"></div>
+        <div class="field"><label class="tiny" for="rqEmail">Official email</label><input id="rqEmail" type="email" autocomplete="email"></div>
+        <div class="field"><label class="tiny" for="rqInst">University or institution</label><input id="rqInst" autocomplete="organization"></div>
+        <div class="grid g2"><div class="field"><label class="tiny" for="rqCourse">Course</label><select id="rqCourse"><option>Supply Chain Management</option><option>Systems and Operations Management</option><option>Both</option></select></div>
+        <div class="field"><label class="tiny" for="rqClass">Class name</label><input id="rqClass" placeholder="e.g. MBA 2026 Section B"></div></div>
+        <div class="field"><label class="tiny" for="rqAppr">Who can join</label><select id="rqAppr"><option value="Open">Anyone with the class code (instant)</option><option value="Roster">Only students I approve or list on a roster</option></select></div>
+        <button class="btn btn-g" id="rqGo" style="width:100%;justify-content:center">Send request</button>
+        <p class="tiny" id="rqMsg" style="margin-top:12px"></p>
+      </div>
+    </div>
   </div>
 
   <div id="dash" style="display:none;padding:30px 0">
@@ -54,13 +71,19 @@
     <div class="kpis" id="kpis" style="margin-bottom:18px"></div>
 
     <div class="two" style="margin-bottom:18px">
-      <div class="card"><h3>Registrations</h3><p class="tiny" id="regNote" style="margin:4px 0 10px"></p><div class="scroll"><table id="regs"></table></div></div>
-      <div class="card"><h3>Class codes</h3><p class="tiny" style="margin:4px 0 10px">Set these in the Sections tab of the Sheet (Section, Class Code). Students need their section's code to register. Change a code any time; students already registered are not affected.</p><div class="scroll"><table id="codes"></table></div></div>
+      <div class="card"><h3>Student registrations</h3><p class="tiny" id="regNote" style="margin:4px 0 10px"></p><div class="scroll"><table id="regs"></table></div></div>
+      <div class="card"><h3 id="clsTitle">Your classes</h3><p class="tiny" id="clsNote" style="margin:4px 0 10px"></p><div class="scroll"><table id="codes"></table></div></div>
+    </div>
+    <div id="ownerOnly" style="display:none">
+    <div class="two" style="margin-bottom:18px">
+      <div class="card"><h3>Learners by institution</h3><p class="tiny" style="margin:4px 0 10px">Independent learners and class students who registered on the site.</p><div class="scroll"><table id="insts"></table></div></div>
+      <div class="card"><h3>Deletion requests</h3><p class="tiny" style="margin:4px 0 10px">Delete the person's rows in Learners, Scores and Events, then mark the request Done in the Requests tab. Act within 30 days.</p><div class="scroll"><table id="dels"></table></div></div>
+    </div>
     </div>
 
     <div class="two">
       <div class="card"><h3>Use by simulation</h3><p class="tiny" style="margin:4px 0 14px">Bar = students who opened it. Columns: students, average score.</p><div class="rows" id="bySim"></div></div>
-      <div class="card"><h3>CO attainment</h3><p class="tiny" style="margin:4px 0 14px">Average score and share of submissions at or above the attainment mark.</p><div class="scroll"><table id="byCo"></table></div></div>
+      <div class="card"><h3 id="coTitle">CO attainment</h3><p class="tiny" style="margin:4px 0 14px">Average score and share of submissions at or above the attainment mark.</p><div class="scroll"><table id="byCo"></table></div></div>
     </div>
 
     <div class="two" style="margin-top:18px">
@@ -100,11 +123,13 @@
       const r = await fetch(URL + '?action=data&pin=' + encodeURIComponent(pin));
       const d = await r.json();
       if (!d.ok) { $('msg').textContent = d.error === 'Wrong PIN' ? 'Wrong PIN. If you have not set one yet, change PIN in the Apps Script and redeploy.' : 'Error: ' + (d.error || 'unknown'); return false; }
-      if (d.version !== 'v4') { $('msg').textContent = 'Your Apps Script is ' + d.version + '. Please update it to v4 (see the setup steps).'; return false; }
+      if (d.version !== 'v5') { $('msg').textContent = 'The Apps Script is ' + d.version + '. The site owner needs to update it to v5.'; return false; }
+      const cn = (c) => /^SCM/.test(String(c)) ? 'SCM' : /^(DT|SOM)/.test(String(c)) ? 'SOM' : c;
+      [...d.scores, ...d.events].forEach(r => r['Course'] = cn(r['Course']));
       RAW = d; try { sessionStorage.setItem('lab.pin', pin); } catch (e) {}
       $('lock').style.display = 'none'; $('dash').style.display = 'block';
       $('stamp').textContent = 'Data as of ' + new Date().toLocaleString('en-IN') + ' · ' + d.scores.length + ' score rows · ' + d.events.length + ' usage events';
-      fillFilters(); render(); regsPanel(); return true;
+      fillFilters(); render(); regsPanel(); $('coTitle').textContent = d.admin ? 'CO attainment' : 'Attainment by module'; return true;
     } catch (e) { $('msg').textContent = 'Could not reach the Google Sheet. Check your connection.'; return false; }
   }
 
@@ -136,7 +161,7 @@
 
   function coTable(D) {
     const pass = Number($('fPass').value) || 60, by = {};
-    D.scores.forEach(r => { const v = pct(r); if (v == null) return; const k = (r['Course'] || '') + ' · ' + (r['CO'] || '-'); (by[k] ||= []).push(v); });
+    D.scores.forEach(r => { const v = pct(r); if (v == null) return; const k = (r['Course'] || '') + ' · ' + (RAW.admin ? (r['CO'] || '-') : (r['Module'] || '-')); (by[k] ||= []).push(v); });
     return Object.entries(by).sort().map(([k, v]) => ({ co: k, n: v.length, avg: avg(v), att: v.filter(x => x >= pass).length / v.length * 100 }));
   }
 
@@ -156,7 +181,7 @@
       `<div class="hrow"><span>${esc(n)}</span><span class="track"><i style="width:${o.st.size / max * 100}%"></i></span><b>${o.st.size}</b><span class="muted">${o.sc.length ? avg(o.sc).toFixed(0) + '%' : '-'}</span></div>`).join('') || '<p class="tiny">No activity yet.</p>';
 
     const co = coTable(D);
-    $('byCo').innerHTML = '<tr><th>Course · CO</th><th>Submissions</th><th>Average</th><th>Attainment</th></tr>' + (co.map(r => `<tr><td>${esc(r.co)}</td><td>${r.n}</td><td>${r.avg.toFixed(0)}%</td><td><b style="color:${r.att >= 60 ? 'var(--teal)' : 'var(--gold)'}">${r.att.toFixed(0)}%</b></td></tr>`).join('') || '<tr><td colspan="4" class="tiny">No scores yet.</td></tr>');
+    $('byCo').innerHTML = '<tr><th>' + (RAW.admin ? 'Course · CO' : 'Course · Module') + '</th><th>Submissions</th><th>Average</th><th>Attainment</th></tr>' + (co.map(r => `<tr><td>${esc(r.co)}</td><td>${r.n}</td><td>${r.avg.toFixed(0)}%</td><td><b style="color:${r.att >= 60 ? 'var(--teal)' : 'var(--gold)'}">${r.att.toFixed(0)}%</b></td></tr>`).join('') || '<tr><td colspan="4" class="tiny">No scores yet.</td></tr>');
 
     const bySec = {};
     S.forEach(s => { const o = (bySec[s.section || '-'] ||= { n: 0, sc: [], last: '' }); o.n++; o.sc.push(...s.scores); if (s.last > o.last) o.last = s.last; });
@@ -183,11 +208,21 @@
     $('feed').innerHTML = feed.map(x => `<li><span>${esc(x.txt)}</span><span class="tiny">${esc(when(x.t))}</span></li>`).join('') || '<li class="tiny">No activity yet.</li>';
   }
 
+  $('rqGo').onclick = async () => {
+    const v = (id) => $(id).value.trim(), m = $('rqMsg');
+    const q = { action: 'classreq', fname: v('rqName'), femail: v('rqEmail'), inst: v('rqInst'), course: v('rqCourse'), cname: v('rqClass'), approval: v('rqAppr') };
+    if (!q.fname || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q.femail) || !q.inst || !q.cname) { m.textContent = 'Please fill in every field with a valid email.'; return; }
+    m.textContent = 'Sending...';
+    try { const r = await fetch(URL + '?' + new URLSearchParams(q)); const d = await r.json();
+      m.textContent = d.ok ? 'Request received. You will get your class code and dashboard PIN by email once it is approved.' : (d.error || 'Could not send. Please try again.');
+    } catch (e) { m.textContent = 'Could not reach the server. Please try again.'; }
+  };
+
   function regsPanel() {
     const when = (t) => t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     const R = (RAW.registrations || []).slice().sort((a, b) => String(b['Timestamp']).localeCompare(String(a['Timestamp'])));
     const pend = R.filter(r => r['Status'] === 'Pending');
-    $('regNote').textContent = pend.length ? pend.length + ' waiting for your approval. Approving adds the student to the Roster.' : 'No registrations waiting. Students on the Roster are approved automatically.';
+    $('regNote').textContent = pend.length ? pend.length + ' waiting for your approval. Approving adds the student to your class roster.' : 'No registrations waiting. Students on your roster, or in classes open to anyone with the code, join automatically.';
     $('regs').innerHTML = R.length ? '<tr><th>Roll No</th><th>Name</th><th>Section</th><th>Requested</th><th>Status</th></tr>' + R.slice(0, 60).map(r => `<tr><td>${esc(r['Roll No'])}</td><td>${esc(r['Name'])}</td><td>${esc(r['Section'])}</td><td class="tiny">${esc(when(r['Timestamp']))}</td><td>${r['Status'] === 'Pending'
       ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p" style="padding:6px 12px" data-ap="${esc(r['Roll No'])}">Approve</button><button class="btn btn-g" style="padding:6px 12px" data-rj="${esc(r['Roll No'])}">Reject</button></div>`
       : `<span class="chip${r['Status'] === 'Approved' ? ' t' : ''}">${esc(r['Status'])}</span>`}</td></tr>`).join('') : '';
@@ -201,9 +236,34 @@
     const alertMsg = (t) => { $('regNote').textContent = t; };
     document.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => decide(b.dataset.ap, 'approve', b));
     document.querySelectorAll('[data-rj]').forEach(b => b.onclick = () => decide(b.dataset.rj, 'reject', b));
-    const C = RAW.sections || [];
-    $('codes').innerHTML = C.length ? '<tr><th>Section</th><th>Class code</th><th>On roster</th></tr>' + C.map(c => `<tr><td>${esc(c['Section'])}</td><td><code>${esc(c['Class Code'])}</code></td><td>${(RAW.roster || []).filter(r => String(r['Section']).trim().toUpperCase() === String(c['Section']).trim().toUpperCase()).length}</td></tr>`).join('')
-      : '<tr><td class="tiny" style="color:var(--coral)">No class codes yet. Until you add them, no student can register.</td></tr>';
+    const C = RAW.classes || [];
+    const onRoster = (c) => (RAW.roster || []).filter(r => String(r['Class Code'] || '').toUpperCase() === c['Class Code'] || (c['Section'] && String(r['Section']).trim().toUpperCase() === String(c['Section']).trim().toUpperCase())).length;
+    const joined = (c) => (RAW.learners || []).filter(l => String(l['Class Code']).toUpperCase() === c['Class Code']).length;
+    $('clsTitle').textContent = RAW.admin ? 'Classes (all faculty)' : 'Your classes';
+    $('clsNote').textContent = RAW.admin ? 'Approve new class requests here. Approving emails the class code and PIN to the faculty member; they are also shown here in case the email fails.' : 'Share the class code with your students. They press Register on the site and choose "I have a class code".';
+    const cpend = C.filter(c => c['Status'] === 'Pending'), rest = C.filter(c => c['Status'] !== 'Pending');
+    const rowC = (c) => `<tr><td><code>${esc(c['Class Code'])}</code></td><td>${esc(c['Class Name'])}${RAW.admin ? '<br><span class="tiny">' + esc(c['Institution']) + ' · ' + esc(c['Faculty Name']) + ' · ' + esc(c['Faculty Email']) + '</span>' : ''}</td><td>${esc(c['Approval'])}</td><td>${c['Approval'] === 'Roster' ? onRoster(c) + ' on roster' : joined(c) + ' joined'}</td><td>${c['Status'] === 'Pending' && RAW.admin
+      ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p" style="padding:6px 12px" data-cap="${esc(c['Class Code'])}">Approve</button><button class="btn btn-g" style="padding:6px 12px" data-crj="${esc(c['Class Code'])}">Reject</button></div>`
+      : `<span class="chip${c['Status'] === 'Approved' ? ' t' : ''}">${esc(c['Status'])}</span>${RAW.admin && c['Faculty PIN'] && c['Status'] === 'Approved' ? '<br><span class="tiny">PIN ' + esc(c['Faculty PIN']) + '</span>' : ''}`}</td></tr>`;
+    $('codes').innerHTML = C.length ? '<tr><th>Code</th><th>Class</th><th>Joining</th><th>Students</th><th>Status</th></tr>' + [...cpend, ...rest].map(rowC).join('') : '<tr><td class="tiny">No classes yet.</td></tr>';
+    const cdecide = async (code, act, btn) => {
+      btn.disabled = true; btn.textContent = '...';
+      try { const r = await fetch(URL + '?action=' + act + '&pin=' + encodeURIComponent(sessionStorage.getItem('lab.pin') || '') + '&code=' + encodeURIComponent(code)); const d = await r.json();
+        if (!d.ok) { $('clsNote').textContent = d.error || 'Could not update'; btn.disabled = false; return; }
+        LAB.toast(act === 'classapprove' ? (d.mailed ? 'Approved. Code and PIN emailed to ' + d.email : 'Approved. Email could not be sent: share code ' + d.code + ' and PIN ' + d.pin + ' yourself') : 'Request rejected');
+        load(sessionStorage.getItem('lab.pin') || '');
+      } catch (e) { $('clsNote').textContent = 'Could not reach the Google Sheet.'; btn.disabled = false; }
+    };
+    document.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => cdecide(b.dataset.cap, 'classapprove', b));
+    document.querySelectorAll('[data-crj]').forEach(b => b.onclick = () => cdecide(b.dataset.crj, 'classreject', b));
+    $('ownerOnly').style.display = RAW.admin ? '' : 'none';
+    if (RAW.admin) {
+      const byI = {}; (RAW.learners || []).forEach(l => { const k = String(l['Institution'] || 'Not given').trim() || 'Not given'; byI[k] ||= { n: 0, ind: 0 }; byI[k].n++; if (!l['Class Code']) byI[k].ind++; });
+      const I = Object.entries(byI).sort((a, b) => b[1].n - a[1].n);
+      $('insts').innerHTML = I.length ? '<tr><th>Institution</th><th>Learners</th><th>Independent</th></tr>' + I.slice(0, 80).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.ind}</td></tr>`).join('') : '<tr><td class="tiny">No learners yet.</td></tr>';
+      const Q = (RAW.requests || []).filter(q => q['Status'] !== 'Done');
+      $('dels').innerHTML = Q.length ? '<tr><th>Requested</th><th>Who</th><th>Status</th></tr>' + Q.map(q => `<tr><td class="tiny">${esc(String(q['Timestamp']).slice(0, 10))}</td><td>${esc(q['Learner ID'])}<br><span class="tiny">${esc(q['Name'])}</span></td><td>${esc(q['Status'])}</td></tr>`).join('') : '<tr><td class="tiny">No open requests.</td></tr>';
+    }
   }
 
   function csv(rows, cols) {

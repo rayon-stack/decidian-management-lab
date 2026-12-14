@@ -33,7 +33,7 @@
   const base = { bv: 900000, bp: 450, bcv: 0.12, fv: 160000, fp: 2200, fcv: 0.6 };
 
   SIMKIT.run({
-    id: 'scm-m1-fit', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M1', co: 'CO1', icon: '🎯', bloom: 'L2 to L4', minutes: 60,
+    id: 'scm-m1-fit', course: 'SCM', courseKey: 'scm', module: 'M1', co: 'CO1', icon: '🎯', bloom: 'L2 to L4', minutes: 60,
     title: 'Strategic Fit Lab', tagline: 'Match an efficient or a responsive chain to each product, the way Zara, Walmart and Dell did.',
     concept: {
       idea: { title: 'There is no single best supply chain. There is only the right chain for a product.', html: `<p class="muted">In 1997 Marshall Fisher asked a simple question in Harvard Business Review: what is the right supply chain for your product? He split products into two kinds. <b style="color:var(--ink)">Functional products</b> such as toothpaste, rice or cement have steady, predictable demand, long life cycles and thin margins. <b style="color:var(--ink)">Innovative products</b> such as new phones, fashion or festive gifts have uncertain demand, short lives and high margins.</p>
@@ -108,7 +108,7 @@
       setup: (r) => ({ bv: Math.round(600000 + r() * 600000), bp: Math.round(300 + r() * 300), bcv: +(0.08 + r() * 0.15).toFixed(2), fv: Math.round(80000 + r() * 160000), fp: Math.round(1200 + r() * 2000), fcv: +(0.3 + r() * 0.5).toFixed(2) }),
       formula: 'Your numbers appear in the result notes after the first run.',
       debrief: 'Strategic fit is not about choosing the cheapest or the fastest chain. It is about matching the chain to how uncertain each product really is. When your festive demand was only mildly uncertain, the efficient chain could win even there. Fit follows the numbers, not the label.' },
-    reflect: { title: 'Where is your fit, and where is it missing?', prompts: ['Which product in Mission 1 surprised you, and why?', 'In Mission 2, what did your best design do differently for the two lines?', 'Pick a real Indian company that sells both functional and innovative products (for example a fashion, FMCG or electronics brand). Where might it have a fit mismatch, and what one change would fix it?'],
+    reflect: { title: 'Where is your fit, and where is it missing?', prompts: ['Which product in Mission 1 surprised you, and why?', 'In Mission 2, what did your best design do differently for the two lines?', 'Pick a real company in India or your own country that sells both functional and innovative products (for example a fashion, FMCG or electronics brand). Where might it have a fit mismatch, and what one change would fix it?'],
       rubric: [['Use of the framework', 'Applies Fisher\'s criteria (demand, life cycle, margin) precisely', 'Applies two criteria', 'Names the framework only', 'Missing'], ['Evidence', 'Uses own mission numbers', 'Uses one number', 'General statements', 'None'], ['Real company insight', 'Specific, realistic mismatch and fix', 'Realistic but general', 'Vague example', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Six Drivers Mixer shows how facilities, inventory, transport, information, sourcing and pricing move a chain toward efficiency or responsiveness.' }
   });

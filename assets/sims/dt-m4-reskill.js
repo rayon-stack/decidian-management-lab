@@ -1,4 +1,4 @@
-// @page dt-m4-reskill dt/reskilling-planner Reskilling Planner
+// @page dt-m4-reskill som/reskilling-planner Reskilling Planner
 (function () {
   const ROLES = [['op', 'Machine operators (240 people)'], ['mt', 'Maintenance technicians (40)'], ['pl', 'Planners and supervisors (30)'], ['mg', 'Managers (15)'], ['hire', 'Hire external data specialists']];
   const controls = ROLES.map(([id, l]) => ({ id, label: 'INR lakh for: ' + l, min: 0, max: 30, step: 5, value: id === 'hire' ? 30 : id === 'mg' ? 10 : 0 }));
@@ -17,7 +17,7 @@
   const BASE = { budget: 50, k: { op: 0.07, mt: 0.11, pl: 0.12, mg: 0.15 }, w: { op: 30, mt: 25, pl: 22, mg: 8, hire: 28 }, hireCost: 15, note: 'Case: a Sriperumbudur electronics plant is connecting its lines and adding analytics. Capability weights reflect how much each group affects results.' };
 
   SIMKIT.run({
-    id: 'dt-m4-reskill', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M4', co: 'CO4', icon: '🎓', bloom: 'L4 to L5', minutes: 45,
+    id: 'dt-m4-reskill', course: 'SOM', courseKey: 'som', module: 'M4', co: 'CO4', icon: '🎓', bloom: 'L4 to L5', minutes: 45,
     title: 'Reskilling Planner', tagline: 'Close the digital skills gap at a Sriperumbudur electronics plant with INR 50 lakh: train, hire or both?',
     concept: {
       idea: { title: 'Technology moves only as fast as people learn.', html: `<p class="muted">Digital operations need new skills: operators who read dashboards, technicians who work with sensors and PLC data, planners who use analytics, and managers who decide with data. The World Economic Forum\'s <b style="color:var(--ink)">Future of Jobs</b> reports have repeatedly found that employers expect a large share of workers to need reskilling within a few years.</p>
@@ -85,7 +85,7 @@
       controls, model,
       setup: (r) => ({ budget: 35 + 5 * Math.floor(r() * 6), k: { op: +(0.04 + r() * 0.06).toFixed(3), mt: +(0.07 + r() * 0.08).toFixed(3), pl: +(0.08 + r() * 0.08).toFixed(3), mg: +(0.1 + r() * 0.1).toFixed(3) }, w: { op: Math.round(18 + r() * 20), mt: Math.round(15 + r() * 20), pl: Math.round(12 + r() * 20), mg: Math.round(5 + r() * 10), hire: Math.round(18 + r() * 22) }, hireCost: Math.round(10 + r() * 10), note: 'Your plant\'s gaps differ. Watch the chart and the budget line.' }),
       debrief: 'Spend where the gap is widest and most valuable, and make sure people can use what specialists produce.' },
-    reflect: { title: 'Who needs to learn what?', prompts: ['How did you split the budget in Mission 2, and why?', 'Explain why hiring specialists without training others can disappoint.', 'For an Indian organisation you know, list three roles, the digital skill each needs, and whether you would build, buy or borrow it.'],
+    reflect: { title: 'Who needs to learn what?', prompts: ['How did you split the budget in Mission 2, and why?', 'Explain why hiring specialists without training others can disappoint.', 'For an organisation you know, in India or your own country, list three roles, the digital skill each needs, and whether you would build, buy or borrow it.'],
       rubric: [['Skills concepts', 'Correct use of build/buy/borrow, 70-20-10, absorptive capacity', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific roles and choices', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Module 5 looks ahead to Industry 5.0 and AI agents.' }
   });

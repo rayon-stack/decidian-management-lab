@@ -21,7 +21,7 @@
   const BASE = { base: 1.9, run: 0.35, benefit: 2.1, r: 0.12, shock: 1.2, note: 'Case: a pharma distributor in Hyderabad with six warehouses is buying a warehouse management system linked to its ERP.' };
 
   SIMKIT.run({
-    id: 'scm-m5-case', course: 'SCM 26MBADSE236', courseKey: 'scm', module: 'M5', co: 'CO5', icon: '💻', bloom: 'L3 to L5', minutes: 55,
+    id: 'scm-m5-case', course: 'SCM', courseKey: 'scm', module: 'M5', co: 'CO5', icon: '💻', bloom: 'L3 to L5', minutes: 55,
     title: 'Tech Business Case', tagline: 'Build the NPV case for a warehouse system, then learn from Hershey, Nike and FoxMeyer why adoption decides whether it pays.',
     concept: {
       idea: { title: 'Software pays only when people use it well.', html: `<p class="muted">Supply chain systems such as <b style="color:var(--ink)">ERP, WMS and TMS</b> promise fewer errors, lower stock and better service. A business case compares the up-front investment with yearly net benefits over several years using <b style="color:var(--ink)">net present value (NPV)</b> and <b style="color:var(--ink)">payback</b>.</p>
@@ -89,7 +89,7 @@
       controls, model,
       setup: (r) => ({ base: +(1 + r() * 2).toFixed(2), run: +(0.2 + r() * 0.3).toFixed(2), benefit: +(1.2 + r() * 2).toFixed(2), r: +(0.1 + r() * 0.06).toFixed(2), shock: +(0.5 + r() * 1.5).toFixed(2), note: 'Your project has its own costs and benefits. Watch adoption and payback as well as NPV.' }),
       debrief: 'Across very different projects, the choices that raise adoption usually raise NPV. Technology value is realised by people.' },
-    reflect: { title: 'When does technology pay?', prompts: ['Which choice changed your NPV the most in Mission 2, and why?', 'Why is adoption the most important number in a technology business case?', 'Pick a system an Indian company you know uses (ERP, WMS, TMS or a planning tool). Name two risks to its benefits and how you would manage them.'],
+    reflect: { title: 'When does technology pay?', prompts: ['Which choice changed your NPV the most in Mission 2, and why?', 'Why is adoption the most important number in a technology business case?', 'Pick a system a company you know, in India or your own country uses (ERP, WMS, TMS or a planning tool). Name two risks to its benefits and how you would manage them.'],
       rubric: [['Financial reasoning', 'Correct use of NPV and payback with own numbers', 'Correct concepts', 'Partly correct', 'Incorrect'], ['Adoption insight', 'Links adoption to people, process and data', 'Links to one or two', 'Mentions adoption', 'Missing'], ['Risk management', 'Two specific risks with actions', 'One specific risk', 'Generic risks', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: the Control Tower shows how live data helps managers act on exceptions.' }
   });

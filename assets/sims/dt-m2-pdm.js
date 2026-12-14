@@ -1,4 +1,4 @@
-// @page dt-m2-pdm dt/predictive-maintenance Predictive Maintenance
+// @page dt-m2-pdm som/predictive-maintenance Predictive Maintenance
 (function () {
   const controls = [
     { id: 'th', label: 'Alert threshold on the health score (1 = very sensitive, 9 = alert only when nearly failed)', min: 1, max: 9, step: 0.5, value: 2 },
@@ -24,7 +24,7 @@
   const BASE = { fa: 60, fails: 8, faCost: 0.8, plan: 1.5, unplan: 11, multi: 4, spareCost: 2.5, note: 'Case: 12 cooling-water pumps at a steel plant in Karnataka. About 8 bearing or seal failures happen a year. A surprise failure stops a rolling mill line.' };
 
   SIMKIT.run({
-    id: 'dt-m2-pdm', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M2', co: 'CO2', icon: '🔧', bloom: 'L3 to L5', minutes: 45,
+    id: 'dt-m2-pdm', course: 'SOM', courseKey: 'som', module: 'M2', co: 'CO2', icon: '🔧', bloom: 'L3 to L5', minutes: 45,
     title: 'Predictive Maintenance', tagline: 'Set the alert threshold, choose the sensors and decide on spares for critical pumps at a Karnataka steel plant.',
     concept: {
       idea: { title: 'Fix it just before it breaks.', html: `<p class="muted">Maintenance has evolved from <b style="color:var(--ink)">reactive</b> (run to failure) to <b style="color:var(--ink)">preventive</b> (fixed schedules) to <b style="color:var(--ink)">predictive</b> (act on the machine\'s condition). Sensors for vibration, temperature, current and oil quality feed a health score. When the score crosses a threshold, the team plans a repair before the machine fails.</p>
@@ -92,7 +92,7 @@
       controls, model,
       setup: (r) => ({ fa: Math.round(40 + r() * 50), fails: Math.round(4 + r() * 8), faCost: +(0.4 + r() * 1).toFixed(1), plan: +(1 + r() * 1.5).toFixed(1), unplan: +(6 + r() * 12).toFixed(1), multi: +(2 + r() * 5).toFixed(1), spareCost: +(1.5 + r() * 3).toFixed(1), note: 'Your plant\'s costs differ. When surprise failures are very costly, a more sensitive threshold pays.' }),
       debrief: 'The best threshold depends on the ratio of failure cost to false alarm cost. Know your costs before you tune the model.' },
-    reflect: { title: 'When is predictive maintenance worth it?', prompts: ['What threshold and setup did you choose in Mission 2, and why?', 'Explain the trade-off between false alarms and missed failures.', 'Pick an asset in an Indian firm (a metro train, a hospital MRI, a cold room). Would you use reactive, preventive or predictive maintenance? Justify with costs.'],
+    reflect: { title: 'When is predictive maintenance worth it?', prompts: ['What threshold and setup did you choose in Mission 2, and why?', 'Explain the trade-off between false alarms and missed failures.', 'Pick an asset in a firm in India or your own country (a metro train, a hospital MRI, a cold room). Would you use reactive, preventive or predictive maintenance? Justify with costs.'],
       rubric: [['Maintenance concepts', 'Correct use of strategies, threshold and P-F', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Specific asset with justified choice', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Digital Twin What-if tests a line change before touching the floor.' }
   });

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy notice | LSCM&amp;SOM Lab</title><meta name="theme-color" content="#060f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/lab.css"></head>
+<body><main>
+<section style="padding-top:110px"><div class="wrap" style="max-width:820px">
+  <span class="kicker">LSCM&amp;SOM Lab</span>
+  <h1 style="font-size:clamp(1.8rem,4.5vw,2.8rem);margin:10px 0 18px">Privacy notice</h1>
+  <div class="card">
+    <p class="muted">LSCM&amp;SOM Lab is a free learning website prepared by Dr Ravishankar S Ulle. This notice explains what we collect when you register, why, and what you can do about it. It is written to follow India's Digital Personal Data Protection Act, 2023.</p>
+    <h3 style="margin-top:20px">What we collect</h3>
+    <ul class="muted" style="margin:8px 0 0 18px;line-height:1.7">
+      <li>Independent learners: name, email, university or institution, programme and country.</li>
+      <li>Class students: name, roll or registration number and the class code from your faculty.</li>
+      <li>For everyone who registers: simulation scores, reflections you write, the time spent and the type of device (phone or computer).</li>
+      <li>Guests: nothing is sent. Progress stays only in your own browser.</li>
+    </ul>
+    <h3 style="margin-top:20px">Why we collect it</h3>
+    <p class="muted">To open all modules for you, to keep your scores, and to show your faculty how their class is learning. We also look at overall use to improve the simulations. We do not sell your data, show advertising or use it for anything else.</p>
+    <h3 style="margin-top:20px">Who can see it</h3>
+    <ul class="muted" style="margin:8px 0 0 18px;line-height:1.7">
+      <li>If you joined a class, your faculty sees your name, roll number, scores and reflections for that class only. Faculty do not see your email.</li>
+      <li>The site owner can see all records in order to run the site.</li>
+      <li>Records are stored in a Google Sheet owned by the site owner, so Google's security applies.</li>
+    </ul>
+    <h3 style="margin-top:20px">How long we keep it</h3>
+    <p class="muted">For as long as the site runs, or until you ask us to delete it. Records with no activity for three years are removed.</p>
+    <h3 style="margin-top:20px">Your choices</h3>
+    <p class="muted">You can play Module 1 as a guest without giving any details. You can ask to see, correct or delete your data at any time with the form below. We act on requests within 30 days.</p>
+  </div>
+  <div class="card" style="margin-top:18px" id="del">
+    <h3>Request deletion of my data</h3>
+    <p class="tiny" style="margin:6px 0 12px">Enter the email you registered with (independent learners) or your class code and roll number (class students).</p>
+    <div class="field"><label class="tiny" for="dName">Name</label><input id="dName"></div>
+    <div class="field"><label class="tiny" for="dId">Email, or class code and roll number</label><input id="dId" placeholder="e.g. you@example.com or ABC1234 25MBA001"></div>
+    <button class="btn btn-p" id="dGo">Send deletion request</button>
+    <p class="tiny" id="dMsg" style="margin-top:10px"></p>
+  </div>
+</div></section>
+</main>
+<script src="../assets/js/lab.js"></script>
+<script>
+  LAB.header(''); LAB.footer();
+  const p = LAB.state.profile;
+  document.getElementById('dName').value = p.name || '';
+  document.getElementById('dId').value = p.mode === 'ind' ? (p.email || '') : (p.code ? p.code + ' ' + (p.roll || '') : '');
+  document.getElementById('dGo').onclick = async () => {
+    const id = document.getElementById('dId').value.trim(), name = document.getElementById('dName').value.trim(), msg = document.getElementById('dMsg');
+    if (!id) { msg.textContent = 'Please enter your email or class code and roll number.'; return; }
+    msg.textContent = 'Sending...';
+    try { const r = await fetch(LAB.SCORE_URL + '?' + new URLSearchParams({ action: 'delreq', id, name, detail: 'Requested from the privacy page' })); const d = await r.json();
+      msg.textContent = d.ok ? 'Request received. Your data will be deleted within 30 days.' : 'Could not send the request. Please try again.';
+    } catch (e) { msg.textContent = 'Could not reach the server. Please try again.'; }
+  };
+</script>
+</body></html>

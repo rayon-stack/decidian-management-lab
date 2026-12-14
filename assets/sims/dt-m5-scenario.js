@@ -1,4 +1,4 @@
-// @page dt-m5-scenario dt/industry-5-scenarios Industry 5.0 Scenarios
+// @page dt-m5-scenario som/industry-5-scenarios Industry 5.0 Scenarios
 (function () {
   const SC = [['boom', 'Tech boom'], ['climate', 'Climate shock'], ['split', 'Geopolitical split']];
   const controls = [
@@ -27,7 +27,7 @@
   const BASE = { p: [0.4, 0.3, 0.3], note: 'Case: a Pune EV component maker designs its 2030 plant. Three futures are plausible. The robustness score rewards a plan that does well on average and avoids a bad outcome in any future.' };
 
   SIMKIT.run({
-    id: 'dt-m5-scenario', course: 'DT 25MBADSE456', courseKey: 'dt', module: 'M5', co: 'CO5', icon: '🔭', bloom: 'L4 to L6', minutes: 50,
+    id: 'dt-m5-scenario', course: 'SOM', courseKey: 'som', module: 'M5', co: 'CO5', icon: '🔭', bloom: 'L4 to L6', minutes: 50,
     title: 'Industry 5.0 Scenarios', tagline: 'Design a 2030 EV component plant that holds up in a tech boom, a climate shock and a geopolitical split.',
     concept: {
       idea: { title: 'Industry 5.0 puts people, planet and resilience next to productivity.', html: `<p class="muted"><b style="color:var(--ink)">Industry 4.0</b> focused on connecting machines and data for efficiency. In 2021 the European Commission described <b style="color:var(--ink)">Industry 5.0</b> as adding three values: <b style="color:var(--ink)">human-centric</b> work (technology that supports workers, such as cobots), <b style="color:var(--ink)">sustainable</b> operations (renewable energy, circularity) and <b style="color:var(--ink)">resilient</b> supply chains that can absorb shocks.</p>
@@ -95,7 +95,7 @@
       controls, model,
       setup: (r) => { const a = 0.15 + r() * 0.6, b = (1 - a) * (0.2 + r() * 0.6); return { p: [+a.toFixed(2), +b.toFixed(2), +(1 - a - b).toFixed(2)], note: 'Your board weighs the futures differently. The worst case still counts for 40 percent.' }; },
       debrief: 'Different beliefs shift the best design, but robust plans change less than you might expect.' },
-    reflect: { title: 'Which future are you ready for?', prompts: ['Describe your robust design in Mission 2. What did you give up for robustness?', 'Explain the difference between Industry 4.0 and Industry 5.0 with an Indian example.', 'Write three short scenarios for an Indian industry you know (pharma, textiles, IT services, food) and one robust move that works in all three.'],
+    reflect: { title: 'Which future are you ready for?', prompts: ['Describe your robust design in Mission 2. What did you give up for robustness?', 'Explain the difference between Industry 4.0 and Industry 5.0 with a example.', 'Write three short scenarios for an industry you know, in India or your own country (pharma, textiles, IT services, food) and one robust move that works in all three.'],
       rubric: [['Concepts', 'Correct use of Industry 5.0 and scenario planning', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own scenario scores', 'Some numbers', 'General', 'None'], ['Creativity and rigour', 'Distinct, plausible scenarios and a truly robust move', 'Plausible scenarios', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
       next: 'Next: Human or AI Agent? Decide which control-room calls an AI agent can take.' }
   });
