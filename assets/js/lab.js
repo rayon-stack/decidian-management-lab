@@ -6,7 +6,7 @@
   const KEY = 'lscmsom.v1';
 
   // ---------- catalogue ----------
-  const LIVE = {"scm-m1-drivers": "scm/six-drivers/", "scm-m1-fit": "scm/strategic-fit/", "scm-m1-spice": "scm/spice-route/", "scm-m2-cog": "scm/centre-of-gravity/", "scm-m2-network": "scm/network-designer/", "scm-m2-omni": "scm/omni-channel/", "scm-m3-3pl": "scm/3pl-contract/", "scm-m3-mode": "scm/mode-choice/", "scm-m3-monsoon": "scm/monsoon-trade/", "scm-m3-route": "scm/route-builder/"};
+  const LIVE = {"scm-m1-drivers": "scm/six-drivers/", "scm-m1-fit": "scm/strategic-fit/", "scm-m1-spice": "scm/spice-route/", "scm-m2-cog": "scm/centre-of-gravity/", "scm-m2-network": "scm/network-designer/", "scm-m2-omni": "scm/omni-channel/", "scm-m3-3pl": "scm/3pl-contract/", "scm-m3-mode": "scm/mode-choice/", "scm-m3-monsoon": "scm/monsoon-trade/", "scm-m3-route": "scm/route-builder/", "scm-m4-auction": "scm/auction-scorecard/", "scm-m4-kraljic": "scm/kraljic-sorter/", "scm-m4-tlc": "scm/landed-cost/", "scm-m4-toc": "scm/bottleneck-factory/"};
   const S = (id, t, ico, blurb, bloom, extra = {}) => ({ id, t, ico, blurb, bloom, status: LIVE[id] ? 'live' : 'soon', url: LIVE[id], ...extra });
   const COURSES = {
     scm: {
