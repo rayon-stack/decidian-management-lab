@@ -20,7 +20,7 @@
       type, data: { labels: c.labels, datasets: c.series.map((s, i) => ({ label: s.name, data: s.data, borderColor: s.color || COLORS[i % 6], backgroundColor: type === 'line' ? 'transparent' : (s.color || COLORS[i % 6]) + 'cc', borderWidth: type === 'line' ? 2.4 : 0, borderDash: s.dash || [], borderRadius: 6, tension: .3, pointRadius: s.r || (type === 'line' ? 2 : type === 'scatter' ? 6 : 0), pointStyle: s.shape || 'circle', showLine: type !== 'scatter', stack: s.stack })) },
       options: { responsive: true, maintainAspectRatio: false, animation: { duration: 450 }, indexAxis: c.horizontal ? 'y' : 'x',
         plugins: { legend: { display: c.series.length > 1, position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } } },
-        scales: { x: { type: type === 'scatter' ? 'linear' : undefined, min: c.xmin, max: c.xmax, stacked: !!c.stacked, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.x, text: c.x } }, y: { min: c.ymin, max: c.ymax, stacked: !!c.stacked, beginAtZero: true, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.y, text: c.y } } } }
+        scales: { x: { ...(type === 'scatter' ? { type: 'linear' } : c.horizontal ? { type: 'linear', beginAtZero: true } : {}), min: c.xmin, max: c.xmax, stacked: !!c.stacked, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.x, text: c.x } }, y: { ...(c.horizontal ? { type: 'category' } : { beginAtZero: true }), min: c.ymin, max: c.ymax, stacked: !!c.stacked, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.y, text: c.y } } } }
     });
   }
 
