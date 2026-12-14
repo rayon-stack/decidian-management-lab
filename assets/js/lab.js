@@ -6,7 +6,8 @@
   const KEY = 'lscmsom.v1';
 
   // ---------- catalogue ----------
-  const S = (id, t, ico, blurb, bloom, extra = {}) => ({ id, t, ico, blurb, bloom, status: 'soon', ...extra });
+  const LIVE = {"scm-m1-fit": "scm/strategic-fit/"};
+  const S = (id, t, ico, blurb, bloom, extra = {}) => ({ id, t, ico, blurb, bloom, status: LIVE[id] ? 'live' : 'soon', url: LIVE[id], ...extra });
   const COURSES = {
     scm: {
       code: '26MBADSE236', title: 'Supply Chain Management', short: 'SCM', color: '#19c3b2', glow: '#19c3b2',
