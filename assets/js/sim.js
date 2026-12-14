@@ -17,10 +17,10 @@
     Chart.defaults.color = '#a9b8d0'; Chart.defaults.font.family = 'Inter';
     const type = c.type || 'line';
     canvas._c = new Chart(canvas, {
-      type, data: { labels: c.labels, datasets: c.series.map((s, i) => ({ label: s.name, data: s.data, borderColor: s.color || COLORS[i % 6], backgroundColor: type === 'line' ? 'transparent' : (s.color || COLORS[i % 6]) + 'cc', borderWidth: type === 'line' ? 2.4 : 0, borderDash: s.dash || [], borderRadius: 6, tension: .3, pointRadius: type === 'line' ? 2 : 0, stack: s.stack })) },
+      type, data: { labels: c.labels, datasets: c.series.map((s, i) => ({ label: s.name, data: s.data, borderColor: s.color || COLORS[i % 6], backgroundColor: type === 'line' ? 'transparent' : (s.color || COLORS[i % 6]) + 'cc', borderWidth: type === 'line' ? 2.4 : 0, borderDash: s.dash || [], borderRadius: 6, tension: .3, pointRadius: s.r || (type === 'line' ? 2 : type === 'scatter' ? 6 : 0), pointStyle: s.shape || 'circle', showLine: type !== 'scatter', stack: s.stack })) },
       options: { responsive: true, maintainAspectRatio: false, animation: { duration: 450 }, indexAxis: c.horizontal ? 'y' : 'x',
         plugins: { legend: { display: c.series.length > 1, position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } } },
-        scales: { x: { stacked: !!c.stacked, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.x, text: c.x } }, y: { stacked: !!c.stacked, beginAtZero: true, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.y, text: c.y } } } }
+        scales: { x: { type: type === 'scatter' ? 'linear' : undefined, min: c.xmin, max: c.xmax, stacked: !!c.stacked, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.x, text: c.x } }, y: { min: c.ymin, max: c.ymax, stacked: !!c.stacked, beginAtZero: true, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.y, text: c.y } } } }
     });
   }
 
@@ -63,7 +63,7 @@
     const finish = () => {
       if (!last) run();
       const r = last.r; if (r.valid === false) return api.done(0, 'invalid plan', '<p class="muted">Your plan broke a constraint, so it scores 0.</p>');
-      const fl = sp.floor || 0; const score = sp.goal === 'max' ? clamp(Math.round(100 * (r.metric - fl) / Math.max(best - fl, 1e-9)), 0, 100) : clamp(Math.round(100 * best / Math.max(r.metric, 1e-9)), 0, 100);
+      const fl = sp.floorRatio ? best * sp.floorRatio : (sp.floor || 0); const score = sp.goal === 'max' ? clamp(Math.round(100 * (r.metric - fl) / Math.max(best - fl, 1e-9)), 0, 100) : clamp(Math.round(100 * best / Math.max(r.metric, 1e-9)), 0, 100);
       const detail = sp.controls.map(c => c.id + '=' + last.v[c.id]).join(', ') + '; ' + (sp.metricName || 'metric') + ' ' + fmt(r.metric, 1) + ' vs best ' + fmt(best, 1) + '; tries ' + tries;
       api.done(score, detail, kpiHTML([['Your score', score + ' / 100'], ['Your ' + (sp.metricName || 'result'), fmt(r.metric, sp.metricDp || 0)], ['Best possible', fmt(best, sp.metricDp || 0)], ['Plans tried', tries]]));
     };
