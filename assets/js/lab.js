@@ -6,7 +6,7 @@
   const KEY = 'lscmsom.v1';
 
   // ---------- catalogue ----------
-  const LIVE = {"scm-m1-fit": "scm/strategic-fit/"};
+  const LIVE = {"scm-m1-drivers": "scm/six-drivers/", "scm-m1-fit": "scm/strategic-fit/", "scm-m1-spice": "scm/spice-route/"};
   const S = (id, t, ico, blurb, bloom, extra = {}) => ({ id, t, ico, blurb, bloom, status: LIVE[id] ? 'live' : 'soon', url: LIVE[id], ...extra });
   const COURSES = {
     scm: {

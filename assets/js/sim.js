@@ -63,7 +63,7 @@
     const finish = () => {
       if (!last) run();
       const r = last.r; if (r.valid === false) return api.done(0, 'invalid plan', '<p class="muted">Your plan broke a constraint, so it scores 0.</p>');
-      const score = sp.goal === 'max' ? clamp(Math.round(100 * r.metric / Math.max(best, 1e-9)), 0, 100) : clamp(Math.round(100 * best / Math.max(r.metric, 1e-9)), 0, 100);
+      const fl = sp.floor || 0; const score = sp.goal === 'max' ? clamp(Math.round(100 * (r.metric - fl) / Math.max(best - fl, 1e-9)), 0, 100) : clamp(Math.round(100 * best / Math.max(r.metric, 1e-9)), 0, 100);
       const detail = sp.controls.map(c => c.id + '=' + last.v[c.id]).join(', ') + '; ' + (sp.metricName || 'metric') + ' ' + fmt(r.metric, 1) + ' vs best ' + fmt(best, 1) + '; tries ' + tries;
       api.done(score, detail, kpiHTML([['Your score', score + ' / 100'], ['Your ' + (sp.metricName || 'result'), fmt(r.metric, sp.metricDp || 0)], ['Best possible', fmt(best, sp.metricDp || 0)], ['Plans tried', tries]]));
     };
