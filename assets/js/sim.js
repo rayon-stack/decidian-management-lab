@@ -252,7 +252,7 @@
           <div class="mission-head"><div class="badge" style="background:rgba(${rgb},.15);color:${col};border:1px solid rgba(${rgb},.45)">${b}</div>
           <div style="flex:1;min-width:240px"><span class="kicker">${k === 'ch' ? 'Challenge' : 'Mission ' + (i + 1)} · ${esc(X.level)}</span><h2 style="margin-top:6px">${esc(X.title)}</h2><p class="muted">${X.brief}</p></div></div>
           ${k === 'ch' ? `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><b class="tmr">${X.minutes || 15}:00</b><span>Time left</span></div><div class="kpi"><b>${esc(LAB.state.profile.team || 'Not set')}</b><span>Team code (sets your own numbers)</span></div><div class="kpi"><b class="att">${(prog.att || {}).ch || 0}</b><span>Attempts so far</span></div><div class="kpi"><b>100</b><span>Maximum score</span></div></div>
-            <div class="card start" style="text-align:center;padding:30px"><h3>The clock starts when you press start.</h3><p class="muted" style="margin:10px auto 16px;max-width:560px">Your team code gives you your own numbers. Your score goes to your faculty automatically. You may try again; each attempt is recorded.</p><button class="btn btn-p go">Start the Challenge</button></div>` : ''}
+            <div class="card start" style="text-align:center;padding:30px"><h3>The clock starts when you press start.</h3><p class="muted" style="margin:10px auto 16px;max-width:560px">Your team code gives you your own numbers. Your score is saved automatically (and shared with your faculty if you joined a class). You may try again; each attempt is recorded.</p><button class="btn btn-p go">Start the Challenge</button></div>` : ''}
           ${X.hint ? `<div class="hint" style="margin-bottom:14px">${X.hint}</div>` : ''}
           <div class="body"></div><div class="card dn" style="display:none;margin-top:18px"></div></section>`; }).join('')}
       <section class="panel" data-tab="rf" style="padding:0">
@@ -262,7 +262,7 @@
         <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px">
           <div class="card"><span class="kicker">Write your reflection (150 to 250 words)</span>
             <ol style="margin:12px 0 12px 18px;color:var(--ink-2);display:grid;gap:6px;font-size:.95rem">${cfg.reflect.prompts.map(p => `<li>${p}</li>`).join('')}</ol>
-            <div class="field"><textarea class="rft" placeholder="Write in your own words. Your faculty will read this."></textarea></div>
+            <div class="field"><textarea class="rft" placeholder="Write in your own words. If you joined a class, your faculty will read this."></textarea></div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="tiny rfc">0 words</span><button class="btn btn-p rfsend" disabled>Submit reflection</button></div></div>
           <div class="card"><span class="kicker">How it is assessed (rubric)</span><div class="scroll" style="margin-top:10px"><table style="width:100%;border-collapse:collapse;font-size:.82rem" class="rub"></table></div>
             ${cfg.reflect.next ? `<div class="callout tiny" style="margin-top:14px">${cfg.reflect.next}</div>` : ''}</div></div>
@@ -294,7 +294,7 @@
         const box = $('.dn', P); box.style.display = 'block';
         box.innerHTML = `<span class="kicker">${esc('Mission ' + (i + 1))} debrief</span><h2 style="margin:8px 0 14px">${esc(X.debriefTitle || 'What this mission showed')}</h2><div class="kpis">${html}</div>
           <p class="muted" style="margin-top:14px">${X.debrief || ''}</p>
-          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-gold snd">Send result to faculty</button><button class="btn btn-p nxt">Go to ${NEXTL[NEXT[k]]} →</button></div>`;
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-gold snd">Save my result</button><button class="btn btn-p nxt">Go to ${NEXTL[NEXT[k]]} →</button></div>`;
         $('.snd', box).onclick = (e) => { e.target.disabled = true; LAB.submit({ bloom: X.bloom || cfg.bloom, mission: 'Mission ' + (i + 1), score, max: 100, attempt: 1, detail }); };
         $('.nxt', box).onclick = () => show(NEXT[k]);
         box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -316,7 +316,7 @@
           LAB.submit({ bloom: X.bloom || 'L5', mission: 'Challenge', score, max: 100, attempt: att + 1, minutes: mins, detail });
           const box = $('.dn', P); box.style.display = 'block';
           box.innerHTML = `<span class="kicker">Challenge result</span><h2 style="margin:8px 0 14px">Score ${score} / 100</h2><div class="kpis">${html}</div>
-            <p class="muted" style="margin-top:14px">${X.debrief || ''}</p><p class="tiny" style="margin-top:8px">Your score has been sent to your faculty. Time used: ${mins} min.</p>
+            <p class="muted" style="margin-top:14px">${X.debrief || ''}</p><p class="tiny" style="margin-top:8px">Your score is saved to your record. Time used: ${mins} min.</p>
             <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-g again">Try again with new numbers</button><button class="btn btn-p nxt">Go to Reflect →</button></div>`;
           $('.again', box).onclick = () => { $('.body', P).innerHTML = ''; box.style.display = 'none'; $('.start', P).style.display = ''; $('.tmr', P).textContent = (X.minutes || 15) + ':00'; };
           $('.nxt', box).onclick = () => show('rf');

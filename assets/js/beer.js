@@ -145,7 +145,7 @@ const ipos = (G, s) => { const x = G.st[s]; return x.inv + x.onOrder - x.back; }
         <div class="kpis">${kpi([['Chain cost, blind', A.cost.toFixed(0)], ['Chain cost, visible', B.cost.toFixed(0)], ['Plant bullwhip, blind', A.bw.toFixed(1)], ['Plant bullwhip, visible', B.bw.toFixed(1)]])}</div>
         <p class="muted" style="margin-top:14px">Sharing real sales ${cut > 0 ? 'cut the chain cost by about ' + cut + ' percent' : 'did not cut cost this time, which usually means orders still overreacted'}. This is the logic behind Barilla's JITD, Walmart's Retail Link and every ERP control tower. Visibility removes the delay in information. It does not remove human overreaction, which is why Round 3 hands ordering to a rule.</p>
         <div class="kpis" style="margin-top:12px;grid-template-columns:repeat(2,1fr)">${kpi([['Your Mission 2 score', score + ' / 100'], ['Benchmark chain cost (visible)', B.bench.toFixed(0)]])}</div>
-        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-gold" id="m2send">Send result to faculty</button><button class="btn btn-p" id="m2next">Go to Mission 3 →</button></div>`;
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-gold" id="m2send">Save my result</button><button class="btn btn-p" id="m2next">Go to Mission 3 →</button></div>`;
       $('m2send').onclick = () => LAB.submit({ bloom: 'L4', mission: 'Mission 2', score, max: 100, attempt: 1, detail: 'blind ' + A.cost.toFixed(0) + ', visible ' + B.cost.toFixed(0) + ', benchmark ' + B.bench.toFixed(0) });
       $('m2next').onclick = () => CTX.show('m3');
     }
@@ -197,7 +197,7 @@ const ipos = (G, s) => { const x = G.st[s]; return x.inv + x.onOrder - x.back; }
       box.innerHTML = `<span class="kicker">Mission 3 debrief</span><h2 style="margin:8px 0 14px">Your plan: ${plan}, z = ${L.z.toFixed(2)}</h2>
         <div class="kpis">${kpi([['Your score', score + ' / 100'], ['Your chain cost', L.cost.toFixed(0)], ['Best possible plan', M3.best.toFixed(0)], ['Plans tried', M3.tries]])}</div>
         <p class="muted" style="margin-top:14px">A fast-reacting forecast (short average or high alpha) chases the panic up and then overshoots when homes are full. A slow forecast misses the spike. Safety stock buys service, but every unit of z costs holding. In March 2020 retailers faced exactly this trade-off, and the mills could not add capacity fast. A rule does not panic, but it is only as good as the forecast and the limits you give it.</p>
-        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-gold" id="m3send">Send result to faculty</button><button class="btn btn-p" id="m3next">Go to the Challenge →</button></div>`;
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-gold" id="m3send">Save my result</button><button class="btn btn-p" id="m3next">Go to the Challenge →</button></div>`;
       $('m3send').onclick = () => LAB.submit({ bloom: 'L4', mission: 'Mission 3', score, max: 100, attempt: M3.tries, detail: plan + ', z ' + L.z + ', chain cost ' + L.cost.toFixed(0) + ' vs best ' + M3.best.toFixed(0) + ', fill ' + Math.round(L.fill * 100) + '%, MAPE ' + L.mape.toFixed(0) + '%' });
       $('m3next').onclick = () => CTX.show('ch');
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -272,7 +272,7 @@ const ipos = (G, s) => { const x = G.st[s]; return x.inv + x.onOrder - x.back; }
     box.innerHTML = `<span class="kicker">Challenge result${timeout ? ' (time ran out, autopilot finished the weeks)' : ''}</span><h2 style="margin:8px 0 14px">Score ${score} / 100</h2>
       <div class="kpis">${kpi([['Your chain cost', cost.toFixed(0)], ['Autopilot alone', CH.autoCost.toFixed(0)], ['Your overrides', CH.ov], ['Time used', mins + ' min']])}</div>
       <p class="muted" style="margin-top:14px">Following the autopilot every week scores 80. Beating it scores more, and overriding badly scores less. In 2021 many buyers placed extra orders during the shortage. When capacity returned, those phantom orders became excess stock. Good overrides use information the rule cannot see, such as the foundry warning. Bad overrides are panic.</p>
-      <p class="tiny" style="margin-top:8px">Your score has been sent to your faculty. You may try again; each attempt gets a new demand pattern and is recorded.</p>
+      <p class="tiny" style="margin-top:8px">Your score is saved to your record. You may try again; each attempt gets a new demand pattern and is recorded.</p>
       <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-g" id="chAgain">Try again</button><button class="btn btn-p" id="chNext">Go to Reflect →</button></div>`;
     LAB.submit({ bloom: 'L5', mission: 'Challenge', score, max: 100, attempt: p.chAttempts, minutes: mins, detail: 'chain cost ' + cost.toFixed(0) + ' vs autopilot ' + CH.autoCost.toFixed(0) + ', overrides ' + CH.ov + (timeout ? ', timed out' : '') });
     $('chAgain').onclick = () => { box.style.display = 'none'; $('chPlay').style.display = 'none'; $('chStart').style.display = 'block'; $('chTimer').textContent = '15:00'; $('chWeek').textContent = '-'; };
