@@ -11,22 +11,23 @@ function renderHub(key) {
       <div><span class="kicker">${c.code} · ${c.tag}</span><h1 style="font-size:clamp(1.8rem,4.5vw,3rem);margin-top:10px;max-width:800px">${c.title}</h1>
       <p class="muted" style="margin-top:12px">${c.modules.length} modules · ${n} simulations · each with Concept Clarity, three Missions, a Challenge and Reflect</p></div>
       <div class="ring" style="--p:${LAB.coursePct(key)};width:84px;height:84px"><span style="width:70px;height:70px;font-size:1rem">${LAB.coursePct(key)}%</span></div>
-    </div></div></section>
+    </div>${LAB.isMember() ? '' : `<div class="card gbanner"><div><span class="kicker">${LAB.state.profile.status === 'pending' ? 'Registration pending' : 'Guest mode'}</span><p class="muted" style="margin-top:6px">Module 1 is open to everyone. Modules 2 to 5 are for registered students. ${LAB.MSG}</p></div><button class="btn btn-p" id="hubReg">Register</button></div>`}</div></section>
   <section style="padding-top:20px"><div class="wrap" id="mods"></div></section>`;
   const box = main.querySelector('#mods');
   c.modules.forEach((m, i) => {
     const el = document.createElement('div'); el.className = 'card mod reveal' + (i === 0 ? ' open' : '');
     el.innerHTML = `<div class="mod-h"><div class="num" style="background:${m.c}22;color:${m.c};border:1px solid ${m.c}55">M${m.n}</div>
-      <div class="meta"><h3>${m.t}</h3><span class="tiny">${m.co} · ${m.sims.length} simulations</span></div><span class="arrow">▾</span></div>
+      <div class="meta"><h3>${m.t}</h3><span class="tiny">${m.co} · ${m.sims.length} simulations${LAB.open('M' + m.n) ? '' : ' · 🔒 Registered students'}</span></div><span class="arrow">▾</span></div>
       <div class="mod-b"><div><div class="sims">${m.sims.map(s => simCard(s, m)).join('')}</div></div></div>`;
     el.querySelector('.mod-h').onclick = () => el.classList.toggle('open');
     box.appendChild(el);
   });
+  const hr = main.querySelector('#hubReg'); if (hr) hr.onclick = () => LAB.profileModal();
   LAB.footer(); LAB.reveal();
 }
 function simCard(s, m) {
   const live = s.status !== 'soon', pct = LAB.simPct(s.id), done = Math.round(pct / 100 * 6);
-  const tag = s.status === 'preview' ? '<span class="chip g">Design preview</span>' : s.status === 'live' ? '<span class="chip t">Live</span>' : '<span class="chip">Coming soon</span>';
+  const tag = !LAB.open('M' + m.n) ? '<span class="chip">🔒 Locked</span>' : s.status === 'preview' ? '<span class="chip g">Design preview</span>' : s.status === 'live' ? '<span class="chip t">Live</span>' : '<span class="chip">Coming soon</span>';
   const inner = `<div style="display:flex;justify-content:space-between;align-items:center"><div class="ico" style="background:${m.c}22">${s.ico}</div>${tag}</div>
     <h3 style="font-size:1.02rem">${s.t}</h3><p class="tiny" style="color:var(--ink-2)">${s.blurb}</p>
     <div class="dots">${Array.from({ length: 6 }, (_, k) => `<i class="${k < done ? 'd' : ''}"></i>`).join('')}</div>

@@ -93,12 +93,42 @@
       return fetch(SCORE_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: data });
     } catch (e) { return false; }
   }
-  // usage event: open, complete, leave. Sent only when the student has signed in.
+  // ---------- registration and access ----------
+  const isMember = () => state.profile.status === 'approved' && !!state.profile.roll;
+  const open = (mod) => isMember() || String(mod || '').toUpperCase() === 'M1';     // guests get Module 1 of each course
+  const MSG = 'Contact the faculty for registration.';
+  async function verify() {
+    const p = state.profile;
+    const q = new URLSearchParams({ action: 'check', roll: p.roll || '', name: p.name || '', section: p.section || '', code: p.code || '' });
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+    try { const r = await fetch(SCORE_URL + '?' + q, { signal: ctl.signal }); const d = await r.json(); clearTimeout(t); return d && d.status ? d : null; }
+    catch (e) { clearTimeout(t); return null; }
+  }
+  function apply(d) {
+    const p = state.profile; p.checkedAt = Date.now();
+    if (d.status === 'approved') { p.status = 'approved'; if (d.section) p.section = String(d.section).toUpperCase(); }
+    else p.status = d.status;
+    save(state);
+  }
+  // quiet re-check: pending students every 5 minutes, approved students once a day
+  async function recheck() {
+    const p = state.profile; if (!p.roll || !p.code) return;
+    const age = Date.now() - (p.checkedAt || 0);
+    if (p.status === 'pending' ? age < 5 * 60e3 : p.status === 'approved' ? age < 24 * 3600e3 : true) return;
+    const was = p.status, d = await verify(); if (!d) return;
+    if (was === 'approved' && d.status === 'badcode') { p.checkedAt = Date.now(); save(state); return; }   // class code changed later: registered students keep access
+    apply(d);
+    if (was !== 'approved' && p.status === 'approved') { toast('Your registration is approved. All modules are open.'); setTimeout(() => location.reload(), 1400); }
+    else if (was === 'approved' && p.status !== 'approved') location.reload();
+  }
+
+  // usage event: open, complete, leave. Sent only for registered students.
   function track(event, extra = {}, beacon) {
-    if (!META || !state.profile.name) return;
+    if (!META || !isMember()) return;
     post({ type: 'event', event, course: META.course, module: META.module, sim: META.sim, tab: '', seconds: secs(), device: device(), detail: '', ...who(), ...extra }, beacon);
   }
   async function submit(rec) {
+    if (!isMember()) { toast('Guest mode: not recorded. ' + MSG); return false; }
     const body = { type: 'score', course: META && META.course, module: META && META.module, co: META && META.co, sim: META && META.sim, minutes: Math.round(secs() / 6) / 10, ...who(), ...rec };
     try { await post(body); toast('Sent to your faculty'); track('submit', { tab: rec.mission || '', detail: 'score ' + rec.score }); return true; }
     catch (e) { toast('Could not send. Check your connection and try again.'); return false; }
@@ -114,11 +144,24 @@
       addEventListener('pagehide', leave);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); else sentLeave = false; });
     };
-    if (!state.profile.name) profileModal(start, true); else start();
+    if (!open(meta.module)) { gate(); return; }
+    if (isMember()) start();
+    else { let seen = false; try { seen = sessionStorage.getItem('lab.guest') === '1'; } catch (e) {}
+      if (!seen) profileModal(() => { if (isMember()) start(); }, true); }
+  }
+  function gate() {
+    const g = document.createElement('div'); g.className = 'gate';
+    g.innerHTML = `<div class="card"><div style="font-size:2rem">🔒</div><span class="kicker" style="margin-top:8px">Registered students only</span>
+      <h2 style="margin:8px 0 8px">${MSG}</h2>
+      <p class="muted">Guests can play Module 1 of each course. If you are in a registered section, register with the class code your faculty gave you.${state.profile.status === 'pending' ? '<br><b style="color:var(--gold)">Your registration is waiting for faculty approval.</b>' : ''}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px"><button class="btn btn-p" id="gReg">Register</button><a class="btn btn-g" href="${ROOT}${META && /^DT/.test(META.course) ? 'dt/' : 'scm/'}">Back to the course</a></div></div>`;
+    document.body.appendChild(g); document.documentElement.style.overflow = 'hidden';
+    g.querySelector('#gReg').onclick = () => profileModal();
   }
 
   // ---------- UI helpers ----------
   function toast(msg) { let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+  const whoLabel = () => { const p = state.profile; return isMember() ? p.name.split(' ')[0] : p.status === 'pending' ? 'Pending' : 'Register'; };
   const initials = (n) => (n || 'Guest').split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
 
   function header(active) {
@@ -132,10 +175,11 @@
         <a href="${ROOT}dt/" class="${active === 'dt' ? 'on' : ''}">Digital Transformation</a>
       </nav>
       <button class="btn btn-g install" id="instBtn" style="display:none;padding:8px 12px;font-size:.82rem">⬇ Install app</button>
-      <button class="who" id="whoBtn"><span class="av">${initials(p.name)}</span><span class="nm">${p.name ? p.name.split(' ')[0] : 'Sign in'}</span></button>
+      <button class="who" id="whoBtn"><span class="av">${initials(p.name)}</span><span class="nm">${whoLabel()}</span></button>
     </div>`;
     document.body.prepend(h);
     h.querySelector('#whoBtn').onclick = () => profileModal();
+    recheck();
     const ib = h.querySelector('#instBtn');
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     if (!standalone && /iPhone|iPad/i.test(navigator.userAgent)) { ib.style.display = ''; ib.onclick = () => toast('On iPhone: tap Share, then Add to Home Screen'); }
@@ -147,26 +191,43 @@
     if (!m) {
       m = document.createElement('div'); m.className = 'modal'; m.id = 'profModal';
       m.innerHTML = `<div class="card"><span class="kicker">Your lab identity</span><h3 style="margin:8px 0 6px">Who is playing?</h3>
-        <p class="tiny" style="margin-bottom:16px">Your name, roll number, section and team code are sent with your progress and scores, so your faculty can see who used the lab. Nothing else is collected.</p>
-        <div class="field"><label class="tiny">Full name</label><input id="pfName" autocomplete="name"></div>
-        <div class="field"><label class="tiny">Roll number</label><input id="pfRoll"></div>
-        <div class="grid g2"><div class="field"><label class="tiny">Section</label><input id="pfSec" placeholder="e.g. A"></div>
-        <div class="field"><label class="tiny">Team code (from faculty)</label><input id="pfTeam" placeholder="e.g. T07"></div></div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px"><button class="btn btn-g" id="pfX">Later</button><button class="btn btn-p" id="pfOk">Save</button></div></div>`;
+        <p class="tiny" style="margin-bottom:14px">Register with the class code your faculty gave you. Your name, roll number, section and team code are sent with your scores so your faculty can see who used the lab. Nothing else is collected.</p>
+        <div class="field"><label class="tiny" for="pfName">Full name</label><input id="pfName" autocomplete="name"></div>
+        <div class="grid g2"><div class="field"><label class="tiny" for="pfRoll">Roll number</label><input id="pfRoll"></div>
+        <div class="field"><label class="tiny" for="pfSec">Section</label><input id="pfSec" placeholder="e.g. A"></div></div>
+        <div class="grid g2"><div class="field"><label class="tiny" for="pfCode">Class code (from faculty)</label><input id="pfCode" autocomplete="off"></div>
+        <div class="field"><label class="tiny" for="pfTeam">Team code (optional)</label><input id="pfTeam" placeholder="e.g. T07"></div></div>
+        <p class="tiny" id="pfMsg" style="min-height:1.2em;margin:4px 0 10px"></p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn btn-g" id="pfX">Later</button><button class="btn btn-p" id="pfOk">Register</button></div></div>`;
       document.body.appendChild(m);
     }
-    const p = state.profile;
-    m.querySelector('#pfName').value = p.name || ''; m.querySelector('#pfRoll').value = p.roll || '';
-    m.querySelector('#pfSec').value = p.section || ''; m.querySelector('#pfTeam').value = p.team || '';
+    const p = state.profile, $m = (id) => m.querySelector(id);
+    $m('#pfName').value = p.name || ''; $m('#pfRoll').value = p.roll || ''; $m('#pfSec').value = p.section || '';
+    $m('#pfCode').value = p.code || ''; $m('#pfTeam').value = p.team || '';
+    const msg = $m('#pfMsg');
+    const say = (t, c) => { msg.innerHTML = t; msg.style.color = c || 'var(--ink-2)'; };
+    say(isMember() ? '<b style="color:var(--teal)">Registered.</b> All modules are open. You can update your team code here.' : p.status === 'pending' ? '<b style="color:var(--gold)">Registration sent.</b> Contact the faculty for approval. Module 1 of each course is open meanwhile.' : p.status === 'badcode' || p.status === 'rejected' ? MSG : '');
+    $m('#pfOk').textContent = isMember() ? 'Save' : p.status === 'pending' ? 'Check again' : 'Register';
     m.classList.add('on');
-    const x = m.querySelector('#pfX'); x.textContent = required ? 'Play as guest (not recorded)' : 'Later';
-    x.onclick = () => m.classList.remove('on');
-    m.querySelector('#pfOk').onclick = () => {
-      p.name = m.querySelector('#pfName').value.trim(); if (!p.name || !m.querySelector('#pfRoll').value.trim()) { toast('Please enter your name and roll number'); return; } p.roll = m.querySelector('#pfRoll').value.trim();
-      p.section = m.querySelector('#pfSec').value.trim().toUpperCase(); p.team = m.querySelector('#pfTeam').value.trim().toUpperCase();
-      save(state); m.classList.remove('on'); toast('Saved. Welcome, ' + (p.name.split(' ')[0] || 'player'));
-      const w = document.querySelector('#whoBtn'); if (w) w.innerHTML = `<span class="av">${initials(p.name)}</span><span class="nm">${p.name ? p.name.split(' ')[0] : 'Sign in'}</span>`;
-      onDone && onDone();
+    const x = $m('#pfX'); x.textContent = required ? 'Continue as guest (Module 1 only)' : 'Close';
+    x.onclick = () => { m.classList.remove('on'); if (required) { try { sessionStorage.setItem('lab.guest', '1'); } catch (e) {} } };
+    const refreshWho = () => { const w = document.querySelector('#whoBtn'); if (w) w.innerHTML = `<span class="av">${initials(p.name)}</span><span class="nm">${whoLabel()}</span>`; };
+    $m('#pfOk').onclick = async () => {
+      const name = $m('#pfName').value.trim(), roll = $m('#pfRoll').value.trim(), sec = $m('#pfSec').value.trim().toUpperCase(), code = $m('#pfCode').value.trim();
+      if (!name || !roll || !sec || !code) { say('Please fill in your name, roll number, section and class code.', 'var(--coral)'); return; }
+      const changed = name !== p.name || roll !== p.roll || sec !== p.section || code !== p.code;
+      p.team = $m('#pfTeam').value.trim().toUpperCase();
+      if (isMember() && !changed) { save(state); m.classList.remove('on'); toast('Saved'); refreshWho(); onDone && onDone(); return; }
+      Object.assign(p, { name, roll, section: sec, code });
+      const btn = $m('#pfOk'); btn.disabled = true; btn.textContent = 'Checking...'; say('Checking your registration...');
+      const d = await verify(); btn.disabled = false;
+      if (!d) { btn.textContent = 'Register'; save(state); say('Could not reach the server. Check your connection and try again.', 'var(--coral)'); return; }
+      const was = isMember(); apply(d); refreshWho();
+      if (d.status === 'approved') { m.classList.remove('on'); toast('Registered. Welcome, ' + name.split(' ')[0]); if (!was && document.querySelector('.gate')) location.reload(); else onDone && onDone(); return; }
+      btn.textContent = d.status === 'pending' ? 'Check again' : 'Register';
+      if (d.status === 'pending') say('<b style="color:var(--gold)">Registration sent.</b> Contact the faculty for approval. Module 1 of each course is open meanwhile.');
+      else if (d.status === 'badcode') say('That class code does not match your section. ' + MSG, 'var(--coral)');
+      else say(MSG, 'var(--coral)');
     };
   }
 
@@ -187,5 +248,5 @@
     add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' }); add('link', { rel: 'apple-touch-icon', href: ROOT + 'assets/icons/icon-192.png' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' }); })();
 
-  window.LAB = { ROOT, COURSES, state, save, progress, markDone, simPct, coursePct, rng, submit, track, initSim, toast, header, footer, reveal, profileModal };
+  window.LAB = { ROOT, COURSES, state, save, progress, markDone, simPct, coursePct, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG };
 })();

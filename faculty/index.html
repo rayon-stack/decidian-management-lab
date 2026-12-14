@@ -53,6 +53,11 @@
 
     <div class="kpis" id="kpis" style="margin-bottom:18px"></div>
 
+    <div class="two" style="margin-bottom:18px">
+      <div class="card"><h3>Registrations</h3><p class="tiny" id="regNote" style="margin:4px 0 10px"></p><div class="scroll"><table id="regs"></table></div></div>
+      <div class="card"><h3>Class codes</h3><p class="tiny" style="margin:4px 0 10px">Set these in the Sections tab of the Sheet (Section, Class Code). Students need their section's code to register. Change a code any time; students already registered are not affected.</p><div class="scroll"><table id="codes"></table></div></div>
+    </div>
+
     <div class="two">
       <div class="card"><h3>Use by simulation</h3><p class="tiny" style="margin:4px 0 14px">Bar = students who opened it. Columns: students, average score.</p><div class="rows" id="bySim"></div></div>
       <div class="card"><h3>CO attainment</h3><p class="tiny" style="margin:4px 0 14px">Average score and share of submissions at or above the attainment mark.</p><div class="scroll"><table id="byCo"></table></div></div>
@@ -95,11 +100,11 @@
       const r = await fetch(URL + '?action=data&pin=' + encodeURIComponent(pin));
       const d = await r.json();
       if (!d.ok) { $('msg').textContent = d.error === 'Wrong PIN' ? 'Wrong PIN. If you have not set one yet, change PIN in the Apps Script and redeploy.' : 'Error: ' + (d.error || 'unknown'); return false; }
-      if (d.version !== 'v3') { $('msg').textContent = 'Your Apps Script is ' + d.version + '. Please update it to v3.'; return false; }
+      if (d.version !== 'v4') { $('msg').textContent = 'Your Apps Script is ' + d.version + '. Please update it to v4 (see the setup steps).'; return false; }
       RAW = d; try { sessionStorage.setItem('lab.pin', pin); } catch (e) {}
       $('lock').style.display = 'none'; $('dash').style.display = 'block';
       $('stamp').textContent = 'Data as of ' + new Date().toLocaleString('en-IN') + ' · ' + d.scores.length + ' score rows · ' + d.events.length + ' usage events';
-      fillFilters(); render(); return true;
+      fillFilters(); render(); regsPanel(); return true;
     } catch (e) { $('msg').textContent = 'Could not reach the Google Sheet. Check your connection.'; return false; }
   }
 
@@ -176,6 +181,29 @@
       ...D.scores.map(r => ({ t: r['Timestamp'], txt: `${r['Name'] || 'Someone'} scored ${r['Score']}/${r['Max Score'] || 100} in ${r['Simulation']} (${r['Mission']})` }))]
       .filter(x => !/ left /.test(' ' + x.txt + ' ')).sort((a, b) => String(b.t).localeCompare(String(a.t))).slice(0, 25);
     $('feed').innerHTML = feed.map(x => `<li><span>${esc(x.txt)}</span><span class="tiny">${esc(when(x.t))}</span></li>`).join('') || '<li class="tiny">No activity yet.</li>';
+  }
+
+  function regsPanel() {
+    const when = (t) => t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const R = (RAW.registrations || []).slice().sort((a, b) => String(b['Timestamp']).localeCompare(String(a['Timestamp'])));
+    const pend = R.filter(r => r['Status'] === 'Pending');
+    $('regNote').textContent = pend.length ? pend.length + ' waiting for your approval. Approving adds the student to the Roster.' : 'No registrations waiting. Students on the Roster are approved automatically.';
+    $('regs').innerHTML = R.length ? '<tr><th>Roll No</th><th>Name</th><th>Section</th><th>Requested</th><th>Status</th></tr>' + R.slice(0, 60).map(r => `<tr><td>${esc(r['Roll No'])}</td><td>${esc(r['Name'])}</td><td>${esc(r['Section'])}</td><td class="tiny">${esc(when(r['Timestamp']))}</td><td>${r['Status'] === 'Pending'
+      ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p" style="padding:6px 12px" data-ap="${esc(r['Roll No'])}">Approve</button><button class="btn btn-g" style="padding:6px 12px" data-rj="${esc(r['Roll No'])}">Reject</button></div>`
+      : `<span class="chip${r['Status'] === 'Approved' ? ' t' : ''}">${esc(r['Status'])}</span>`}</td></tr>`).join('') : '';
+    const decide = async (roll, act, btn) => {
+      btn.disabled = true; btn.textContent = '...';
+      try { const r = await fetch(URL + '?action=' + act + '&pin=' + encodeURIComponent(sessionStorage.getItem('lab.pin') || '') + '&roll=' + encodeURIComponent(roll)); const d = await r.json();
+        if (!d.ok) { alertMsg(d.error || 'Could not update'); btn.disabled = false; btn.textContent = act === 'approve' ? 'Approve' : 'Reject'; return; }
+        LAB.toast(act === 'approve' ? roll + ' approved and added to the Roster' : roll + ' rejected'); load(sessionStorage.getItem('lab.pin') || '');
+      } catch (e) { alertMsg('Could not reach the Google Sheet.'); btn.disabled = false; }
+    };
+    const alertMsg = (t) => { $('regNote').textContent = t; };
+    document.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => decide(b.dataset.ap, 'approve', b));
+    document.querySelectorAll('[data-rj]').forEach(b => b.onclick = () => decide(b.dataset.rj, 'reject', b));
+    const C = RAW.sections || [];
+    $('codes').innerHTML = C.length ? '<tr><th>Section</th><th>Class code</th><th>On roster</th></tr>' + C.map(c => `<tr><td>${esc(c['Section'])}</td><td><code>${esc(c['Class Code'])}</code></td><td>${(RAW.roster || []).filter(r => String(r['Section']).trim().toUpperCase() === String(c['Section']).trim().toUpperCase()).length}</td></tr>`).join('')
+      : '<tr><td class="tiny" style="color:var(--coral)">No class codes yet. Until you add them, no student can register.</td></tr>';
   }
 
   function csv(rows, cols) {
