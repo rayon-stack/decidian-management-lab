@@ -2,7 +2,7 @@
 (function () {
   const SRC = document.currentScript.src;
   const ROOT = SRC.replace(/assets\/js\/lab\.js.*$/, '');
-  const SCORE_URL = 'https://script.google.com/macros/s/AKfycbx-fnT3UK4zn_fiL0iqk4Y7pny3WR0ZP4sd5XfcJqaNEzIPbdH-oNl1zBjSpgAy4OI/exec';
+  const SCORE_URL = 'https://script.google.com/macros/s/AKfycby2252GBUyWD8m5-vhQIbZ-4-M_je3UyZqZrO_HD2FLZR01CuxIQPa1VjnNAP4LsaBK/exec';
   const KEY = 'lscmsom.v1';
 
   // ---------- catalogue ----------
