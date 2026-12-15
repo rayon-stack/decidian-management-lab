@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Management Lab | Simulation lab for Supply Chain and Operations</title>
+<title>Management Lab | Free business simulation lab</title>
 <meta name="description" content="Free simulation lab for students of supply chain management, logistics and operations management in any university. Prepared by Dr Ravishankar S Ulle.">
 <meta name="theme-color" content="#060f1f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,14 +17,14 @@
     <div class="wrap hero-grid">
       <div>
         <span class="kicker reveal">Simulation lab · Prepared by Dr Ravishankar S Ulle</span>
-        <h1 class="reveal" style="margin-top:14px">Run the chain.<br><span class="grad">Feel the decisions.</span></h1>
-        <p class="lead reveal">A free simulation lab for students of supply chain management, logistics and operations management, in any university. Step into real situations faced by companies such as P&amp;G, Toyota, Barilla and India&#39;s carmakers. Make the call, watch the system respond, and learn why it moved.</p>
+        <h1 class="reveal" style="margin-top:14px">Make the call.<br><span class="grad">Feel the decisions.</span></h1>
+        <p class="lead reveal">A free simulation lab for management students in any university: supply chain, operations, operations research, analytics, accounting, marketing, HR and entrepreneurship. Step into real situations faced by companies such as P&amp;G, Toyota, Barilla and India&#39;s carmakers. Make the call, watch the system respond, and learn why it moved.</p>
         <div class="ctas reveal">
           <a class="btn btn-p" href="#courses">Start a simulation →</a>
           <a class="btn btn-g" href="#how">How it works</a>
         </div>
         <div class="stats reveal">
-          <div><b>2</b><span>Courses</span></div>
+          <div><b id="stCourse">8</b><span>Courses</span></div>
           <div><b id="stMod">13</b><span>Modules</span></div>
           <div><b id="stSim">62</b><span>Simulations</span></div>
           <div><b>3+1</b><span>Missions and a challenge each</span></div>
@@ -66,8 +66,11 @@
 
   <section id="courses">
     <div class="wrap">
-      <div class="sec-head reveal"><div><span class="kicker">Choose your course</span><h2 style="margin-top:8px">Two courses. One lab.</h2></div><p class="muted" style="max-width:420px">Each course follows the topics of standard textbooks used across universities. Every simulation is tagged by module and Bloom level, so faculty can fit it into any syllabus.</p></div>
-      <div class="grid g2" id="courseCards"></div>
+      <div class="sec-head reveal"><div><span class="kicker">Choose your course</span><h2 style="margin-top:8px" id="crsHead">One lab, many courses.</h2></div><p class="muted" style="max-width:420px">Each course follows the topics of standard textbooks used across universities. Every simulation is tagged by module and Bloom level, so faculty can fit it into any syllabus.</p></div>
+      <div class="card" style="margin-bottom:18px;padding:14px 16px"><label class="tiny" for="q" style="display:block;margin-bottom:6px">Search every simulation</label>
+        <input id="q" type="search" placeholder="Try EOQ, regression, elasticity, queue, Kanban..." autocomplete="off" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.15));background:rgba(255,255,255,.04);color:inherit;font:inherit">
+        <div id="qRes" style="display:grid;gap:8px;margin-top:10px"></div></div>
+      <div class="grid g3" id="courseCards"></div>
     </div>
   </section>
 
@@ -85,11 +88,11 @@
     </div>
   </section>
 </main>
-<script src="assets/js/lab.js"></script>
+<script src="assets/js/catalogue.js"></script><script src="assets/js/lab.js"></script>
 <script>
   LAB.header('home');
   const box = document.getElementById('courseCards');
-  { const all = Object.values(LAB.COURSES); document.getElementById('stMod').textContent = all.reduce((a, c) => a + c.modules.length, 0); document.getElementById('stSim').textContent = all.reduce((a, c) => a + c.modules.reduce((b, m) => b + m.sims.length, 0), 0); }
+  { const all = Object.values(LAB.COURSES); document.getElementById('stCourse').textContent = all.length; const W = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'][all.length] || all.length; document.getElementById('crsHead').textContent = W + ' courses. One lab.'; document.getElementById('stMod').textContent = all.reduce((a, c) => a + c.modules.length, 0); document.getElementById('stSim').textContent = all.reduce((a, c) => a + c.modules.reduce((b, m) => b + m.sims.length, 0), 0); }
   for (const [key, c] of Object.entries(LAB.COURSES)) {
     const n = c.modules.reduce((a, m) => a + m.sims.length, 0), pct = LAB.coursePct(key);
     const el = document.createElement('a'); el.href = c.hub; el.className = 'card hov course reveal';
@@ -100,6 +103,19 @@
       <div class="go"><span class="btn btn-g">Enter course →</span><div class="ring" style="--p:${pct}"><span>${pct}%</span></div></div>`;
     box.appendChild(el);
   }
+  // search across every course
+  const idx = []; const seen = {};
+  for (const [key, c] of Object.entries(LAB.COURSES)) c.modules.forEach(m => m.sims.forEach(x => {
+    if (x.status === 'soon') return;
+    const k = x.id; if (seen[k]) { seen[k].courses.push(c.short); return; }
+    seen[k] = { t: x.t, blurb: x.blurb, ico: x.ico, url: x.url, courses: [c.short], text: (x.t + ' ' + x.blurb + ' ' + c.title + ' ' + m.t).toLowerCase() }; idx.push(seen[k]); }));
+  const esc = (t) => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  document.getElementById('q').addEventListener('input', (e) => {
+    const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean), out = document.getElementById('qRes');
+    if (!words.length) { out.innerHTML = ''; return; }
+    const hits = idx.filter(x => words.every(w => x.text.includes(w))).slice(0, 12);
+    out.innerHTML = hits.length ? hits.map(x => `<a class="term" href="${x.url}" style="display:flex;gap:12px;align-items:center;text-decoration:none"><span style="font-size:1.3rem">${x.ico}</span><span style="flex:1"><b>${esc(x.t)}</b><br><span class="tiny" style="color:var(--ink-2)">${esc(x.blurb)}</span></span><span class="chip">${x.courses.join(' · ')}</span></a>`).join('') : '<p class="tiny">No simulation matches. Try a shorter word.</p>';
+  });
   LAB.footer(); LAB.reveal();
 </script>
 </body>

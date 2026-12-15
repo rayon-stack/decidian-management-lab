@@ -45,7 +45,7 @@
         <div class="field"><label class="tiny" for="rqName">Your name</label><input id="rqName" autocomplete="name"></div>
         <div class="field"><label class="tiny" for="rqEmail">Official email</label><input id="rqEmail" type="email" autocomplete="email"></div>
         <div class="field"><label class="tiny" for="rqInst">University or institution</label><input id="rqInst" autocomplete="organization"></div>
-        <div class="grid g2"><div class="field"><label class="tiny" for="rqCourse">Course</label><select id="rqCourse"><option>Supply Chain Management</option><option>Systems and Operations Management</option><option>Both</option></select></div>
+        <div class="grid g2"><div class="field"><label class="tiny" for="rqCourse">Course</label><select id="rqCourse"><option>Supply Chain Management</option><option>Systems and Operations Management</option><option>Operations Research</option><option>Business Analytics for Managers</option><option>Financial Accounting and Reporting</option><option>Marketing Management</option><option>Human Resource Management</option><option>Entrepreneurship Development</option><option>Several courses</option></select></div>
         <div class="field"><label class="tiny" for="rqClass">Class name</label><input id="rqClass" placeholder="e.g. MBA 2026 Section B"></div></div>
         <div class="field"><label class="tiny" for="rqAppr">Who can join</label><select id="rqAppr"><option value="Open">Anyone with the class code (instant)</option><option value="Roster">Only students I approve or list on a roster</option></select></div>
         <button class="btn btn-g" id="rqGo" style="width:100%;justify-content:center">Send request</button>
@@ -105,7 +105,7 @@
     </div>
   </div>
 </main>
-<script src="../assets/js/lab.js"></script>
+<script src="../assets/js/catalogue.js"></script><script src="../assets/js/lab.js"></script>
 <script>
 {
   LAB.header('faculty'); LAB.footer();
@@ -120,7 +120,7 @@
       const r = await fetch(URL + '?action=data&pin=' + encodeURIComponent(pin));
       const d = await r.json();
       if (!d.ok) { $('msg').textContent = d.error === 'Wrong PIN' ? 'Wrong PIN. If you have not set one yet, change PIN in the Apps Script and redeploy.' : 'Error: ' + (d.error || 'unknown'); return false; }
-      if (d.version !== 'v5') { $('msg').textContent = 'The Apps Script is ' + d.version + '. The site owner needs to update it to v5.'; return false; }
+      if (!/^v[5-9]$/.test(d.version)) { $('msg').textContent = 'The Apps Script is ' + d.version + '. The site owner needs to update it to v6.'; return false; }
       const cn = (c) => /^SCM/.test(String(c)) ? 'SCM' : /^(DT|SOM)/.test(String(c)) ? 'SOM' : c;
       [...d.scores, ...d.events].forEach(r => r['Course'] = cn(r['Course']));
       RAW = d; try { sessionStorage.setItem('lab.pin', pin); } catch (e) {}

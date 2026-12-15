@@ -5,100 +5,8 @@
   const SCORE_URL = 'https://script.google.com/macros/s/AKfycby2252GBUyWD8m5-vhQIbZ-4-M_je3UyZqZrO_HD2FLZR01CuxIQPa1VjnNAP4LsaBK/exec';
   const KEY = 'lscmsom.v1';
 
-  // ---------- catalogue ----------
-  const LIVE = {"dt-m1-maturity": "som/maturity-diagnostic/", "dt-m1-servitize": "som/product-to-service/", "dt-m1-sorter": "som/digitize-digitalize-transform/", "dt-m2-ai": "som/ai-forecast-duel/", "dt-m2-oee": "som/smart-factory-oee/", "dt-m2-pdm": "som/predictive-maintenance/", "dt-m2-twin": "som/digital-twin-what-if/", "dt-m3-adoption": "som/adoption-curve/", "dt-m3-portfolio": "som/use-case-portfolio/", "dt-m3-roadmap": "som/roadmap-builder/", "dt-m4-cyber": "som/cyber-incident-response/", "dt-m4-data": "som/data-quality-cleanup/", "dt-m4-legacy": "som/legacy-integration/", "dt-m4-reskill": "som/reskilling-planner/", "dt-m5-agent": "som/human-or-ai-agent/", "dt-m5-scenario": "som/industry-5-scenarios/", "scm-contract": "scm/supply-contracts/", "scm-eoq": "scm/eoq-quantity-discounts/", "scm-fc": "scm/forecasting-studio/", "scm-m1-drivers": "scm/six-drivers/", "scm-m1-fit": "scm/strategic-fit/", "scm-m1-spice": "scm/spice-route/", "scm-m2-cog": "scm/centre-of-gravity/", "scm-m2-network": "scm/network-designer/", "scm-m2-omni": "scm/omni-channel/", "scm-m3-3pl": "scm/3pl-contract/", "scm-m3-mode": "scm/mode-choice/", "scm-m3-monsoon": "scm/monsoon-trade/", "scm-m3-route": "scm/route-builder/", "scm-m4-auction": "scm/auction-scorecard/", "scm-m4-kraljic": "scm/kraljic-sorter/", "scm-m4-tlc": "scm/landed-cost/", "scm-m4-toc": "scm/bottleneck-factory/", "scm-m5-carbon": "scm/carbon-cut-planner/", "scm-m5-case": "scm/tech-business-case/", "scm-m5-resilience": "scm/disruption-resilience/", "scm-m5-tower": "scm/control-tower/", "scm-nego": "scm/supplier-negotiation/", "scm-nv": "scm/newsvendor-festival-stock/", "scm-pool": "scm/risk-pooling/", "scm-reverse": "scm/returns-reverse-logistics/", "scm-rm": "scm/revenue-management/", "scm-scor": "scm/scor-scorecard/", "scm-sop": "scm/sop-aggregate-planning/", "scm-ss": "scm/safety-stock-service-level/", "scm-wh": "scm/warehouse-slotting/", "som-balance": "som/line-balancing/", "som-blueprint": "som/service-blueprint/", "som-capability": "som/process-capability-six-sigma/", "som-capacity": "som/capacity-decision-trees/", "som-lean": "som/lean-flow-kanban/", "som-learning": "som/learning-curve-work-study/", "som-location": "som/location-break-even/", "som-mrp": "som/mrp-explosion/", "som-ppm": "som/product-process-matrix/", "som-priorities": "som/competitive-priorities/", "som-productivity": "som/productivity-tracker/", "som-project": "som/project-planner-cpm/", "som-queue": "som/queue-lab/", "som-schedule": "som/shop-floor-scheduling/", "som-spc": "som/spc-control-room/"};
-  const S = (id, t, ico, blurb, bloom, extra = {}) => ({ id, t, ico, blurb, bloom, status: LIVE[id] ? 'live' : 'soon', url: LIVE[id], ...extra });
-  const COURSES = {
-    scm: {
-      code: 'Supply Chain Management', title: 'Supply Chain Management', short: 'SCM', color: '#19c3b2', glow: '#19c3b2',
-      tag: 'For learners in any university · MBA, PGDM, BBA, MCom, MSc', hub: 'scm/',
-      modules: [
-        { n: 1, t: 'Foundations and Strategic Fit', c: '#19c3b2', sims: [
-          S('scm-m1-beer', 'The Beer Game', '🍺', 'Run one stage of a four-stage chain and tame the bullwhip effect.', 'L2-L4', { status: 'live', url: 'scm/beer-game/' }),
-          S('scm-m1-fit', 'Strategic Fit Lab', '🎯', 'Match efficient or responsive chains to functional and innovative products.', 'L2-L4'),
-          S('scm-m1-drivers', 'Six Drivers Mixer', '🎛️', 'Tune facilities, inventory, transport, information, sourcing and pricing.', 'L3-L4'),
-          S('scm-scor', 'SCOR Scorecard', '📏', 'Build a balanced scorecard of reliability, speed, agility, cost and assets.', 'L2-L4'),
-          S('scm-m1-spice', 'Spice Route Trader', '🐪', 'Indian knowledge lens: caravans, hundi credit and shared risk on ancient routes.', 'L2-L4') ] },
-        { n: 2, t: 'Network and Facility Design', c: '#5aa9ff', sims: [
-          S('scm-m2-network', 'India Network Designer', '🗺️', 'Place one to four warehouses on an India map and watch cost and service.', 'L3-L5'),
-          S('scm-m2-cog', 'Centre of Gravity Lab', '📍', 'Drag markets, change volumes and find the best first site.', 'L3'),
-          S('scm-pool', 'Risk Pooling', '🧺', 'Centralise or decentralise stock and watch safety stock shrink.', 'L3-L4'),
-          S('scm-wh', 'Warehouse Slotting', '🏬', 'Lay out a distribution centre and slot fast movers to cut picking time.', 'L3-L4'),
-          S('scm-m2-omni', 'Omni-channel Order Router', '🛍️', 'Route orders to warehouse, store or dark store under live demand.', 'L3-L4') ] },
-        { n: 3, t: 'Demand and Supply Planning', c: '#8b7bff', sims: [
-          S('scm-fc', 'Forecasting Studio', '🔮', 'Moving average, smoothing, trend and seasonality, judged by error and tracking signal.', 'L3-L4'),
-          S('scm-sop', 'S&OP Planning Room', '🗓️', 'Chase, level or mixed: balance hiring, overtime and stock across a year.', 'L3-L5'),
-          S('scm-rm', 'Revenue Management Desk', '💺', 'Protect seats and rooms for high fares without leaving them empty.', 'L3-L5') ] },
-        { n: 4, t: 'Inventory Management', c: '#f5b72e', sims: [
-          S('scm-eoq', 'EOQ and Quantity Discounts', '📦', 'Find the order size that balances ordering and holding cost.', 'L3-L4'),
-          S('scm-ss', 'Safety Stock and Service Level', '🛟', 'Set reorder points under uncertain demand and lead time.', 'L3-L4'),
-          S('scm-nv', 'Newsvendor: Festival Stock', '🪔', 'How much to stock for a one-season product?', 'L3-L5'),
-          S('scm-contract', 'Supply Contracts', '📝', 'Buyback and revenue sharing to make the whole chain earn more.', 'L4-L5') ] },
-        { n: 5, t: 'Transportation and Logistics', c: '#ff6b5b', sims: [
-          S('scm-m3-mode', 'Mode Choice Lane Game', '🚆', 'Road, rail or waterway: landed cost, stock in transit and carbon.', 'L3-L4'),
-          S('scm-m3-route', 'Route Builder', '🛣️', 'Direct, milk run or hub and spoke for a growing delivery map.', 'L3-L4'),
-          S('scm-m3-3pl', '3PL Contract and SLA', '🤝', 'Negotiate rates, penalties and data sharing with a logistics partner.', 'L4-L5'),
-          S('scm-reverse', 'Returns and Reverse Logistics', '↩️', 'Design a returns network for e-commerce: refurbish, resell or recycle.', 'L3-L5'),
-          S('scm-m3-monsoon', 'Monsoon Maritime Trade', '⛵', 'Indian knowledge lens: sail with the trade winds from Muziris.', 'L2-L4') ] },
-        { n: 6, t: 'Sourcing, Procurement and Production', c: '#19c3b2', sims: [
-          S('scm-m4-kraljic', 'Kraljic Sorter', '🧩', 'Segment a buying portfolio by impact and supply risk.', 'L2-L4'),
-          S('scm-m4-tlc', 'Total Landed Cost Challenge', '🧮', 'Three quotes, hidden costs, one decision.', 'L3-L5'),
-          S('scm-m4-auction', 'Reverse Auction and Scorecard', '🔨', 'Run a live auction, then weigh price against quality and risk.', 'L3-L5'),
-          S('scm-nego', 'Supplier Negotiation', '🤝', 'Prepare BATNA and walk-away points, then trade concessions.', 'L3-L5'),
-          S('scm-m4-toc', 'Bottleneck Factory', '🏭', 'Find the constraint, raise OEE and lift plant output.', 'L3-L4') ] },
-        { n: 7, t: 'Technology, Sustainability and Risk', c: '#5aa9ff', sims: [
-          S('scm-m5-case', 'Tech Business Case', '💻', 'NPV with adoption risk: should you buy the system?', 'L3-L5'),
-          S('scm-m5-tower', 'Control Tower Exceptions', '🛰️', 'Triage live delays, shortages and port holds.', 'L3-L4'),
-          S('scm-m5-carbon', 'Carbon Cut Planner', '🌱', 'Rank levers by cost per tonne and close the Scope 3 gap.', 'L4-L6'),
-          S('scm-m5-resilience', 'Disruption and Resilience', '⚡', 'Triple-A choices before and after a shock.', 'L4-L5') ] }
-      ]
-    },
-    som: {
-      code: 'Systems and Operations Management', title: 'Systems and Operations Management', short: 'SOM', color: '#5aa9ff', glow: '#8b7bff',
-      tag: 'For learners in any university · MBA, PGDM, BBA, BTech, MSc', hub: 'som/',
-      modules: [
-        { n: 1, t: 'Operations Strategy and Productivity', c: '#5aa9ff', sims: [
-          S('som-priorities', 'Competitive Priorities', '🏁', 'Order winners and qualifiers: what should operations be best at?', 'L2-L4'),
-          S('som-productivity', 'Productivity Tracker', '📈', 'Measure single and multifactor productivity and find the real gain.', 'L3'),
-          S('som-ppm', 'Product-Process Matrix', '🧭', 'Match job shop, batch, line or continuous flow to the product.', 'L2-L4'),
-          S('som-blueprint', 'Service Blueprint', '🗺️', 'Map a hospital OPD visit and fix the fail points.', 'L3-L5') ] },
-        { n: 2, t: 'Process and Capacity Design', c: '#19c3b2', sims: [
-          S('som-balance', 'Line Balancing', '⚖️', 'Assign tasks to stations to meet takt time with the fewest workers.', 'L3-L4'),
-          S('som-capacity', 'Capacity and Decision Trees', '🌳', 'Expand now, later or never? Value the options under uncertain demand.', 'L3-L5'),
-          S('som-location', 'Location Break-even', '📍', 'Compare sites on fixed and variable cost, then score the factors.', 'L3-L4'),
-          S('som-learning', 'Learning Curve and Work Study', '⏱️', 'Time study, standard time and how cost falls with experience.', 'L3') ] },
-        { n: 3, t: 'Quality and Lean Operations', c: '#f5b72e', sims: [
-          S('som-spc', 'SPC Control Room', '📉', 'Read X-bar, R and p charts and decide when to stop the line.', 'L3-L4'),
-          S('som-capability', 'Process Capability and Six Sigma', '🎯', 'Cp, Cpk and DMAIC: is the process fit for the specification?', 'L3-L5'),
-          S('som-lean', 'Lean Flow and Kanban', '🔁', 'Cut waste, size kanbans and shrink lead time on a value stream.', 'L3-L5') ] },
-        { n: 4, t: 'Planning, Scheduling and Projects', c: '#ff6b5b', sims: [
-          S('som-mrp', 'MRP Explosion', '🧱', 'Bill of materials, lead times and lot sizes: plan every part.', 'L3'),
-          S('som-schedule', 'Shop Floor Scheduling', '📋', 'Sequence jobs with SPT, EDD and Johnson\'s rule.', 'L3-L4'),
-          S('som-project', 'Project Planner: CPM and Crashing', '🛠️', 'Find the critical path and crash it at the lowest cost.', 'L3-L5'),
-          S('som-queue', 'Queue Lab', '⏳', 'Staff a bank branch or clinic so customers do not wait too long.', 'L3-L5') ] },
-        { n: 5, t: 'Digital Operations and Industry 4.0', c: '#8b7bff', sims: [
-          S('dt-m1-sorter', 'Digitize, Digitalize or Transform?', '🔀', 'Sort real initiatives into the three levels of change.', 'L2'),
-          S('dt-m1-maturity', 'Maturity Diagnostic', '📊', 'Score a plant on six dimensions and pick the first moves.', 'L3-L4'),
-          S('dt-m1-servitize', 'Product to Service', '⚙️', 'Price pump-as-a-service and test the business model.', 'L3-L5'),
-          S('dt-m2-oee', 'Smart Factory OEE', '📡', 'Add IoT sensors and see where losses hide.', 'L3-L4'),
-          S('dt-m2-pdm', 'Predictive Maintenance', '🔧', 'Repair now or run on? Read the signals and decide.', 'L3-L5'),
-          S('dt-m2-twin', 'Digital Twin What-if', '🪞', 'Test a line change on the twin before the floor.', 'L3-L4'),
-          S('dt-m2-ai', 'AI Forecast Duel', '🤖', 'Pit a learning model against a naive forecast.', 'L3-L4') ] },
-        { n: 6, t: 'Leading Digital Transformation', c: '#19c3b2', sims: [
-          S('dt-m3-portfolio', 'Use-case Portfolio', '🗂️', 'Fund the right projects within a fixed budget.', 'L4-L5'),
-          S('dt-m3-roadmap', 'Roadmap Builder', '🧭', 'Sequence projects across three years with dependencies.', 'L5-L6'),
-          S('dt-m3-adoption', 'Adoption Curve', '📈', 'Training, champions and go-live timing decide who uses the system.', 'L3-L4'),
-          S('dt-m4-cyber', 'Cyber Incident Response', '🛡️', 'A ransomware alert at 2 am. Make the calls.', 'L3-L5'),
-          S('dt-m4-data', 'Data Quality Clean-up', '🧹', 'Fix master data before the system goes live.', 'L3'),
-          S('dt-m4-legacy', 'Legacy Integration', '🔌', 'Connect old machines and ERP without stopping the plant.', 'L4'),
-          S('dt-m4-reskill', 'Reskilling Planner', '🎓', 'Close the skills gap with a fixed training budget.', 'L4-L5'),
-          S('dt-m5-scenario', 'Industry 5.0 Scenarios', '🔭', 'Explore autonomous chains, humans in the loop and green factories.', 'L4-L6'),
-          S('dt-m5-agent', 'Human or AI Agent?', '🧠', 'Decide which control-room calls an AI agent can take.', 'L4-L5') ] }
-      ]
-    }
-  };
-  // module of each simulation, used for access control
-  const MODULE_OF = {}; Object.values(COURSES).forEach(c => c.modules.forEach(m => m.sims.forEach(x => MODULE_OF[x.id] = 'M' + m.n)));
+  // ---------- catalogue (assets/js/catalogue.js) ----------
+  const { COURSES, MODULE_OF } = window.LAB_CATALOGUE;
 
   // ---------- storage ----------
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
@@ -183,12 +91,13 @@
     else { let seen = false; try { seen = sessionStorage.getItem('lab.guest') === '1'; } catch (e) {}
       if (!seen) profileModal(() => { if (isMember()) start(); }, true); }
   }
+  function hubOf(code) { code = String(code || ''); if (/^(DT|SOM)/.test(code)) return 'som/'; const c = Object.values(COURSES).find(c => c.short === code); return c ? c.hub : ''; }
   function gate() {
     const g = document.createElement('div'); g.className = 'gate';
     g.innerHTML = `<div class="card"><div style="font-size:2rem">🔓</div><span class="kicker" style="margin-top:8px">Free registration</span>
       <h2 style="margin:8px 0 8px">${MSG}</h2>
       <p class="muted">Guests can play Module 1 of each course. Register in under a minute, as an independent learner or with the class code from your faculty, and every module opens. It is free.${state.profile.status === 'pending' ? '<br><b style="color:var(--gold)">Your class registration is waiting for your faculty\'s approval.</b>' : ''}</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px"><button class="btn btn-p" id="gReg">Register free</button><a class="btn btn-g" href="${ROOT}${META && /^(DT|SOM)/.test(META.course) ? 'som/' : 'scm/'}">Back to the course</a></div></div>`;
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px"><button class="btn btn-p" id="gReg">Register free</button><a class="btn btn-g" href="${ROOT}${hubOf(META && META.course)}">Back to the course</a></div></div>`;
     document.body.appendChild(g); document.documentElement.style.overflow = 'hidden';
     g.querySelector('#gReg').onclick = () => profileModal();
   }
@@ -204,8 +113,7 @@
       <a class="brand" href="${ROOT}"><span class="logo"><span>ML</span></span>Management Lab</a>
       <nav class="nav">
         <a href="${ROOT}" class="${active === 'home' ? 'on' : ''}">Home</a>
-        <a href="${ROOT}scm/" class="${active === 'scm' ? 'on' : ''}">Supply Chain Mgmt</a>
-        <a href="${ROOT}som/" class="${active === 'som' ? 'on' : ''}">Operations Mgmt</a>
+        <a href="${ROOT}#courses">All courses</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
       </nav>
       <button class="btn btn-g install" id="instBtn" style="display:none;padding:8px 12px;font-size:.82rem">⬇ Install app</button>
       <button class="who" id="whoBtn"><span class="av">${initials(p.name)}</span><span class="nm">${whoLabel()}</span></button>

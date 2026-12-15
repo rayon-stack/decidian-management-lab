@@ -1,10 +1,11 @@
-// Management Lab data collector, version 5
+// Management Lab data collector, version 6
+// v6: scores and events are split into one tab per course group, so no single tab grows too large.
 // Open to learners from any university:
 //  - independent learners register with name, email and institution and get instant access
 //  - faculty request a class; the site owner approves it; the faculty member gets a class code and a dashboard PIN
 //  - class students register with the class code; classes can be Open (instant) or Roster (checked against the Roster tab)
 // Stores scores and usage, and serves each faculty member only their own classes.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const PIN = 'CHANGE-THIS-PIN'; // the site owner's admin PIN; set it before deploying and never share it
 const SITE = 'https://rayon-stack.github.io/management-lab/';
 
@@ -20,6 +21,13 @@ const REG_HEAD = ['Timestamp','Roll No','Name','Section','Status','Decided At','
 const REQ_HEAD = ['Timestamp','Type','Learner ID','Name','Detail','Status'];
 
 // ---------- helpers ----------
+// ---------- course groups: one Scores tab and one Events tab per group ----------
+// Supply chain and operations stay in the original tabs. Add a line here when a new wave of courses goes live.
+const GROUPS = { SCM: '', SOM: '', DT: '', OR: ' Quant', BS: ' Quant', ME: ' Quant' };
+function group_(course) { const c = String(course || '').toUpperCase(); for (const k in GROUPS) if (c.indexOf(k) === 0) return GROUPS[k]; return ' Other'; }
+function groupTabs_(base) { return ss_().getSheets().map(s => s.getName()).filter(n => n === base || n.indexOf(base + ' ') === 0); }
+function objsAll_(base, limit) { return groupTabs_(base).reduce((a, n) => a.concat(objs_(n, limit)), []); }
+
 function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 function tab_(name, head) {
   let sh = ss_().getSheetByName(name);
@@ -202,12 +210,12 @@ function classDecide_(code, approve) {
 function write_(d) {
   lock_(() => {
     if (d.type === 'event') {
-      const sh = tab_('Events', EVENT_HEAD);
+      const sh = tab_('Events' + group_(d.course), EVENT_HEAD);
       sh.appendRow([new Date(), clip_(d.event, 30), clip_(d.course, 60), clip_(d.module, 20), clip_(d.sim, 80), clip_(d.tab, 40),
         clip_(d.roll, 80), clip_(d.name, 80), clip_(d.section, 40), clip_(d.team, 20), Number(d.seconds) || 0, clip_(d.device, 20),
         clip_(d.detail, 200), clip_(d.classCode, 20), clip_(d.institution, 120)]);
     } else {
-      const sh = tab_('Scores', SCORE_HEAD);
+      const sh = tab_('Scores' + group_(d.course), SCORE_HEAD);
       sh.appendRow([new Date(), clip_(d.course, 60), clip_(d.module, 20), clip_(d.co, 10), clip_(d.bloom, 10), clip_(d.sim, 80),
         clip_(d.mission, 40), clip_(d.roll, 80), clip_(d.name, 80), clip_(d.section, 40), clip_(d.team, 20),
         d.score === undefined ? '' : d.score, d.max === undefined ? '' : d.max, d.minutes || '', d.attempt || '',
@@ -251,7 +259,7 @@ function dataFor_(w) {
   const learners = objs_('Learners').filter(inScope);
   return {
     ok: true, version: VERSION, admin: w.admin,
-    scores: objs_('Scores', 20000).filter(inScope), events: objs_('Events', 30000).filter(inScope),
+    scores: objsAll_('Scores', 20000).filter(inScope), events: objsAll_('Events', 30000).filter(inScope),
     roster: roster.filter(inScope), registrations: objs_('Registrations').filter(inScope),
     classes: cls, learners: w.admin ? learners : learners.map(l => { const o = Object.assign({}, l); delete o['Email']; return o; }),
     requests: w.admin ? objs_('Requests') : []

@@ -1,4 +1,4 @@
-// @page scm-m4-toc scm/bottleneck-factory Bottleneck Factory
+// @page scm-m4-toc som/bottleneck-factory Bottleneck Factory
 (function () {
   const controls = [
     { id: 'inv', label: 'Where to spend the improvement budget', options: [['cut', 'Cutting: add a machine'], ['weld', 'Welding: add a robot cell'], ['paint', 'Painting: faster oven'], ['asm', 'Assembly: add a line'], ['none', 'Save the money']], value: 'cut' },
@@ -23,7 +23,7 @@
   const BASE = { cap: { cut: 120, weld: 80, paint: 100, asm: 110 }, demand: 105, margin: 1.2, invCost: 14, wipCost: 1.1, note: 'Plant: a two-wheeler frame line in Pune. Customers would buy about 105 frames an hour.' };
 
   SIMKIT.run({
-    id: 'scm-m4-toc', course: 'SCM', courseKey: 'scm', module: 'M4', co: 'CO4', icon: '🏭', bloom: 'L3 to L4', minutes: 50,
+    id: 'scm-m4-toc', course: 'SOM', courseKey: 'som', module: 'M2', co: '', icon: '🏭', bloom: 'L3 to L4', minutes: 50,
     title: 'Bottleneck Factory', tagline: 'Find the constraint, protect it and lift plant output, using Goldratt\'s Theory of Constraints on a two-wheeler frame line.',
     concept: {
       idea: { title: 'A plant can only go as fast as its slowest step.', html: `<p class="muted">In <b style="color:var(--ink)">The Goal</b> (1984), Eliyahu Goldratt argued that every system has a <b style="color:var(--ink)">constraint</b>, the step that limits total output. An hour lost at the bottleneck is an hour lost for the whole plant. An hour saved at a non-bottleneck is a mirage: it only builds more work in process.</p>

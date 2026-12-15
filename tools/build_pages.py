@@ -24,6 +24,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'assets/sims/*.js'))):
 </head>
 <body>
 <main></main>
+<script src="../../assets/js/catalogue.js"></script>
 <script src="../../assets/js/lab.js"></script>
 <script src="../../assets/js/sim.js"></script>
 <script src="../../assets/sims/{name}"></script>
@@ -31,7 +32,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'assets/sims/*.js'))):
 </html>
 '''
     open(os.path.join(ROOT, path, 'index.html'), 'w', encoding='utf-8').write(html)
-lab = os.path.join(ROOT, 'assets/js/lab.js')
+lab = os.path.join(ROOT, 'assets/js/catalogue.js')
 s = open(lab, encoding='utf-8').read()
 line = 'const LIVE = ' + json.dumps(live) + ';'
 if 'const LIVE = ' in s:

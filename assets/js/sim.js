@@ -223,7 +223,7 @@
     LAB.header(cfg.courseKey); LAB.footer();
     LAB.initSim({ simId: SIM, course: cfg.course, module: cfg.module, co: cfg.co, sim: cfg.title });
     const main = document.querySelector('main');
-    const hubName = cfg.courseKey === 'scm' ? 'Supply Chain Management' : 'Operations Management';
+    const hubName = (LAB.COURSES[cfg.courseKey] || {}).title || 'Course';
     const modNo = (LAB.MODULE_OF[SIM] || cfg.module).replace('M', '');
     const C = cfg.concept;
     main.innerHTML = `

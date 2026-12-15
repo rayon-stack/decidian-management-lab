@@ -26,11 +26,12 @@ function renderHub(key) {
   LAB.footer(); LAB.reveal();
 }
 function simCard(s, m) {
+  const mod = s.x ? (LAB.MODULE_OF[s.id] || 'M' + m.n) : 'M' + m.n;
   const live = s.status !== 'soon', pct = LAB.simPct(s.id), done = Math.round(pct / 100 * 6);
-  const tag = !LAB.open('M' + m.n) ? '<span class="chip">🔒 Register</span>' : s.status === 'preview' ? '<span class="chip g">Design preview</span>' : s.status === 'live' ? '<span class="chip t">Live</span>' : '<span class="chip">Coming soon</span>';
+  const tag = !LAB.open(mod) ? '<span class="chip">🔒 Register</span>' : s.status === 'preview' ? '<span class="chip g">Design preview</span>' : s.status === 'live' ? '<span class="chip t">Live</span>' : '<span class="chip">Coming soon</span>';
   const inner = `<div style="display:flex;justify-content:space-between;align-items:center"><div class="ico" style="background:${m.c}22">${s.ico}</div>${tag}</div>
     <h3 style="font-size:1.02rem">${s.t}</h3><p class="tiny" style="color:var(--ink-2)">${s.blurb}</p>
     <div class="dots">${Array.from({ length: 6 }, (_, k) => `<i class="${k < done ? 'd' : ''}"></i>`).join('')}</div>
-    <div class="row"><span class="chip">Module ${m.n}</span><span class="chip">Bloom ${s.bloom}</span></div>`;
+    <div class="row">${s.x ? `<span class="chip">Shared from ${s.from}</span>` : `<span class="chip">Module ${m.n}</span>`}<span class="chip">Bloom ${s.bloom}</span></div>`;
   return live ? `<a class="sim" href="${LAB.ROOT}${s.url}">${inner}</a>` : `<div class="sim locked">${inner}</div>`;
 }
