@@ -1,4 +1,4 @@
-/* SIMKIT: shared six-tab simulation framework for LSCM&SOM Lab
+/* SIMKIT: shared six-tab simulation framework for Management Lab
    Tabs: Concept Clarity, Mission 1, Mission 2, Mission 3, Challenge, Reflect.
    Each simulation is a config object passed to SIMKIT.run(cfg). */
 (function () {

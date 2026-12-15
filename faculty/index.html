@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Faculty dashboard | LSCM&amp;SOM Lab</title>
+<title>Faculty dashboard | Management Lab</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#060f1f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,7 +56,7 @@
 
   <div id="dash" style="display:none;padding:30px 0">
     <div class="sec-head">
-      <div><span class="kicker">LSCM&amp;SOM Lab · Faculty</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:8px">Who is learning, and how well</h1>
+      <div><span class="kicker">Management Lab · Faculty</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:8px">Who is learning, and how well</h1>
       <p class="muted" id="stamp" style="margin-top:6px"></p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-g" id="refresh">↻ Refresh</button><button class="btn btn-g" id="logout">Lock</button></div>
     </div>
@@ -65,7 +65,6 @@
       <div class="field"><label class="tiny" for="fCourse">Course</label><select id="fCourse"></select></div>
       <div class="field"><label class="tiny" for="fSec">Section</label><select id="fSec"></select></div>
       <div class="field"><label class="tiny" for="fFrom">From date</label><input id="fFrom" type="date"></div>
-      <div class="field"><label class="tiny" for="fPass">Attainment mark (%)</label><input id="fPass" type="number" value="60" min="0" max="100" style="width:110px"></div>
     </div>
 
     <div class="kpis" id="kpis" style="margin-bottom:18px"></div>
@@ -81,9 +80,8 @@
     </div>
     </div>
 
-    <div class="two">
+    <div>
       <div class="card"><h3>Use by simulation</h3><p class="tiny" style="margin:4px 0 14px">Bar = students who opened it. Columns: students, average score.</p><div class="rows" id="bySim"></div></div>
-      <div class="card"><h3 id="coTitle">CO attainment</h3><p class="tiny" style="margin:4px 0 14px">Average score and share of submissions at or above the attainment mark.</p><div class="scroll"><table id="byCo"></table></div></div>
     </div>
 
     <div class="two" style="margin-top:18px">
@@ -103,7 +101,6 @@
           <button class="btn btn-g" data-dl="students">⬇ Student summary</button>
           <button class="btn btn-g" data-dl="scores">⬇ All scores and reflections</button>
           <button class="btn btn-g" data-dl="events">⬇ All usage events</button>
-          <button class="btn btn-g" data-dl="co">⬇ CO attainment table</button>
         </div></div>
     </div>
   </div>
@@ -129,7 +126,7 @@
       RAW = d; try { sessionStorage.setItem('lab.pin', pin); } catch (e) {}
       $('lock').style.display = 'none'; $('dash').style.display = 'block';
       $('stamp').textContent = 'Data as of ' + new Date().toLocaleString('en-IN') + ' · ' + d.scores.length + ' score rows · ' + d.events.length + ' usage events';
-      fillFilters(); render(); regsPanel(); $('coTitle').textContent = d.admin ? 'CO attainment' : 'Attainment by module'; return true;
+      fillFilters(); render(); regsPanel(); return true;
     } catch (e) { $('msg').textContent = 'Could not reach the Google Sheet. Check your connection.'; return false; }
   }
 
@@ -159,11 +156,6 @@
     return [...map.values()].sort((a, b) => String(a.roll).localeCompare(String(b.roll)));
   }
 
-  function coTable(D) {
-    const pass = Number($('fPass').value) || 60, by = {};
-    D.scores.forEach(r => { const v = pct(r); if (v == null) return; const k = (r['Course'] || '') + ' · ' + (RAW.admin ? (r['CO'] || '-') : (r['Module'] || '-')); (by[k] ||= []).push(v); });
-    return Object.entries(by).sort().map(([k, v]) => ({ co: k, n: v.length, avg: avg(v), att: v.filter(x => x >= pass).length / v.length * 100 }));
-  }
 
   function render() {
     const D = filtered(), S = students(D), when = (t) => t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
@@ -180,8 +172,6 @@
     $('bySim').innerHTML = Object.entries(sims).sort((a, b) => b[1].st.size - a[1].st.size).map(([n, o]) =>
       `<div class="hrow"><span>${esc(n)}</span><span class="track"><i style="width:${o.st.size / max * 100}%"></i></span><b>${o.st.size}</b><span class="muted">${o.sc.length ? avg(o.sc).toFixed(0) + '%' : '-'}</span></div>`).join('') || '<p class="tiny">No activity yet.</p>';
 
-    const co = coTable(D);
-    $('byCo').innerHTML = '<tr><th>' + (RAW.admin ? 'Course · CO' : 'Course · Module') + '</th><th>Submissions</th><th>Average</th><th>Attainment</th></tr>' + (co.map(r => `<tr><td>${esc(r.co)}</td><td>${r.n}</td><td>${r.avg.toFixed(0)}%</td><td><b style="color:${r.att >= 60 ? 'var(--teal)' : 'var(--gold)'}">${r.att.toFixed(0)}%</b></td></tr>`).join('') || '<tr><td colspan="4" class="tiny">No scores yet.</td></tr>');
 
     const bySec = {};
     S.forEach(s => { const o = (bySec[s.section || '-'] ||= { n: 0, sc: [], last: '' }); o.n++; o.sc.push(...s.scores); if (s.last > o.last) o.last = s.last; });
@@ -274,13 +264,12 @@
   const URL_ = window.URL;
   document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
     const D = filtered(), day = new Date().toLocaleDateString('en-CA');
-    if (b.dataset.dl === 'scores') download('LSCM-SOM-Lab-scores-' + day + '.csv', csv(D.scores, Object.keys(D.scores[0] || { Timestamp: '' })));
-    if (b.dataset.dl === 'events') download('LSCM-SOM-Lab-usage-' + day + '.csv', csv(D.events, Object.keys(D.events[0] || { Timestamp: '' })));
-    if (b.dataset.dl === 'students') download('LSCM-SOM-Lab-students-' + day + '.csv', csv(students(D).map(s => ({ 'Roll No': s.roll, Name: s.name, Section: s.section, Simulations: s.sims.size, 'Missions done': s.done, 'Average score': s.scores.length ? avg(s.scores).toFixed(1) : '', 'Minutes': Math.round(s.secs / 60), 'Last seen': s.last })), ['Roll No', 'Name', 'Section', 'Simulations', 'Missions done', 'Average score', 'Minutes', 'Last seen']));
-    if (b.dataset.dl === 'co') download('LSCM-SOM-Lab-CO-attainment-' + day + '.csv', csv(coTable(D).map(r => ({ 'Course and CO': r.co, Submissions: r.n, 'Average %': r.avg.toFixed(1), 'Attainment %': r.att.toFixed(1), 'Attainment mark %': $('fPass').value })), ['Course and CO', 'Submissions', 'Average %', 'Attainment %', 'Attainment mark %']));
+    if (b.dataset.dl === 'scores') download('Management-Lab-scores-' + day + '.csv', csv(D.scores, Object.keys(D.scores[0] || { Timestamp: '' })));
+    if (b.dataset.dl === 'events') download('Management-Lab-usage-' + day + '.csv', csv(D.events, Object.keys(D.events[0] || { Timestamp: '' })));
+    if (b.dataset.dl === 'students') download('Management-Lab-students-' + day + '.csv', csv(students(D).map(s => ({ 'Roll No': s.roll, Name: s.name, Section: s.section, Simulations: s.sims.size, 'Missions done': s.done, 'Average score': s.scores.length ? avg(s.scores).toFixed(1) : '', 'Minutes': Math.round(s.secs / 60), 'Last seen': s.last })), ['Roll No', 'Name', 'Section', 'Simulations', 'Missions done', 'Average score', 'Minutes', 'Last seen']));
   });
 
-  ['fCourse', 'fSec', 'fFrom', 'fPass'].forEach(id => $(id).addEventListener('change', render));
+  ['fCourse', 'fSec', 'fFrom'].forEach(id => $(id).addEventListener('change', render));
   $('q').addEventListener('input', render);
   $('go').onclick = () => load($('pin').value.trim());
   $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });

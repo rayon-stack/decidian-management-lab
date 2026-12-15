@@ -1,6 +1,6 @@
 {
-  "name": "LSCM&SOM Lab",
-  "short_name": "LSCM&SOM Lab",
+  "name": "Management Lab",
+  "short_name": "Management Lab",
   "description": "Free simulation lab for Supply Chain Management and Digital Transformation in Systems and Operations Management.",
   "start_url": "./",
   "scope": "./",

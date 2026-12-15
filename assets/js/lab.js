@@ -1,4 +1,4 @@
-/* LSCM&SOM Lab core: catalogue, profile, progress, scoring, seeded scenarios */
+/* Management Lab core: catalogue, profile, progress, scoring, seeded scenarios */
 (function () {
   const SRC = document.currentScript.src;
   const ROOT = SRC.replace(/assets\/js\/lab\.js.*$/, '');
@@ -201,7 +201,7 @@
     const p = state.profile;
     const h = document.createElement('header'); h.className = 'topbar';
     h.innerHTML = `<div class="wrap">
-      <a class="brand" href="${ROOT}"><span class="logo"><span>LS</span></span>LSCM&amp;SOM Lab</a>
+      <a class="brand" href="${ROOT}"><span class="logo"><span>ML</span></span>Management Lab</a>
       <nav class="nav">
         <a href="${ROOT}" class="${active === 'home' ? 'on' : ''}">Home</a>
         <a href="${ROOT}scm/" class="${active === 'scm' ? 'on' : ''}">Supply Chain Mgmt</a>
@@ -286,7 +286,7 @@
 
   function footer() {
     const f = document.createElement('footer');
-    f.innerHTML = `<div class="wrap"><span>LSCM&amp;SOM Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
+    f.innerHTML = `<div class="wrap"><span>Management Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
     document.body.appendChild(f);
   }
 
