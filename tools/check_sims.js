@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '..', 'assets', 'sims');
 const files = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync(dir).filter(f => f.endsWith('.js')).map(f => path.join(dir, f));
-const BANNED = [/—/, /\bCMS Business School\b/i, /\bJAIN\b/];
+const BANNED = [/\u2014/, /\bCMS Business School\b/i, /\bJAIN\b/];
 let bad = 0;
 for (const f of files) {
   const src = fs.readFileSync(f, 'utf8'), errs = [];

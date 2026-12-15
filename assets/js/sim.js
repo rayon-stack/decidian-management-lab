@@ -150,7 +150,7 @@
     let best = -Infinity; const n = items.length;
     for (let m = 0; m < (1 << n); m++) { const s = items.map((_, i) => (m >> i) & 1); const r = evalS(s); if (r.valid && r.metric > best) best = r.metric; }
     const finish = () => {
-      const r = evalS(sel); const score = r.valid ? clamp(Math.round(100 * r.metric / Math.max(best, 1e-9)), 0, 100) : 0;
+      const r = evalS(sel); const score = r.valid ? clamp(Math.round(100 * Math.pow(Math.max(0, r.metric) / Math.max(best, 1e-9), sp.sharp || 1)), 0, 100) : 0;
       el.querySelectorAll('input').forEach(c => c.disabled = true); $('.lock', el).disabled = true;
       api.done(score, 'chose ' + items.filter((_, i) => sel[i]).map(x => x.t).join('; ').slice(0, 200) + '; value ' + fmt(r.metric, 1) + ' vs best ' + fmt(best, 1),
         kpiHTML([['Your score', score + ' / 100'], [sp.metricName || 'Value', fmt(r.metric, 1)], ['Best possible', fmt(best, 1)]]));
