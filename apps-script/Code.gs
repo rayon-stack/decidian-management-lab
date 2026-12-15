@@ -1,4 +1,4 @@
-// LSCM&SOM Lab data collector, version 5
+// Management Lab data collector, version 5
 // Open to learners from any university:
 //  - independent learners register with name, email and institution and get instant access
 //  - faculty request a class; the site owner approves it; the faculty member gets a class code and a dashboard PIN
@@ -6,7 +6,7 @@
 // Stores scores and usage, and serves each faculty member only their own classes.
 const VERSION = 'v5';
 const PIN = 'CHANGE-THIS-PIN'; // the site owner's admin PIN; set it before deploying and never share it
-const SITE = 'https://rayon-stack.github.io/lscm-som-lab/';
+const SITE = 'https://rayon-stack.github.io/management-lab/';
 
 const SCORE_HEAD = ['Timestamp','Course','Module','CO','Bloom','Simulation','Mission','Roll No','Name','Section',
   'Team Code','Score','Max Score','Time (min)','Attempt','Reflection','Detail','Class Code','Institution'];
@@ -185,13 +185,13 @@ function classDecide_(code, approve) {
   let mailed = false;
   if (approve && res['Faculty Email']) {
     try {
-      MailApp.sendEmail(String(res['Faculty Email']), 'Your LSCM&SOM Lab class is ready',
-        'Dear ' + res['Faculty Name'] + ',\n\nYour class "' + res['Class Name'] + '" on LSCM&SOM Lab is approved.\n\n' +
+      MailApp.sendEmail(String(res['Faculty Email']), 'Your Management Lab class is ready',
+        'Dear ' + res['Faculty Name'] + ',\n\nYour class "' + res['Class Name'] + '" on Management Lab is approved.\n\n' +
         'Class code for your students: ' + res['Class Code'] + '\n' +
         'Your faculty dashboard PIN: ' + res['Faculty PIN'] + '\n\n' +
         'Students open ' + SITE + ', press Register, choose "I have a class code" and enter the code.\n' +
         'Your dashboard: ' + SITE + 'faculty/ (enter your PIN). It shows only your own students.\n\n' +
-        'Please keep the PIN private.\n\nDr Ravishankar S Ulle\nLSCM&SOM Lab');
+        'Please keep the PIN private.\n\nDr Ravishankar S Ulle\nManagement Lab');
       mailed = true;
     } catch (e) { mailed = false; }
   }
@@ -280,7 +280,7 @@ function doGet(e) {
       if (!w.admin) return out_({ ok: false, version: VERSION, error: 'Only the site owner can approve classes' });
       return out_(Object.assign({ version: VERSION }, classDecide_(p.code, p.action === 'classapprove')));
     }
-    return out_({ ok: true, version: VERSION, msg: 'LSCM&SOM Lab endpoint is running' });
+    return out_({ ok: true, version: VERSION, msg: 'Management Lab endpoint is running' });
   } catch (err) { return out_({ ok: false, version: VERSION, error: String(err) }); }
 }
 

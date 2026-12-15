@@ -2,7 +2,7 @@
 
 Free simulation lab for Supply Chain Management (26MBADSE236) and Digital Transformation in Systems and Operations Management (25MBADSE456). Prepared by Dr Ravishankar S Ulle.
 
-Live site: https://rayon-stack.github.io/lscm-som-lab/
+Live site: https://rayon-stack.github.io/management-lab/
 
 Each simulation has six tabs: Concept Clarity, Mission 1, Mission 2, Mission 3, Challenge and Reflect. Challenge scores are sent to the faculty Google Sheet.
 
