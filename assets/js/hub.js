@@ -12,7 +12,7 @@ function renderHub(key) {
       <p class="muted" style="margin-top:12px">${c.modules.length} modules · ${n} simulations · each with Concept Clarity, three Missions, a Challenge and Reflect</p></div>
       <div class="ring" style="--p:${LAB.coursePct(key)};width:84px;height:84px"><span style="width:70px;height:70px;font-size:1rem">${LAB.coursePct(key)}%</span></div>
     </div>${LAB.isMember() ? '' : `<div class="card gbanner"><div><span class="kicker">${LAB.state.profile.status === 'pending' ? 'Waiting for faculty approval' : 'Guest mode'}</span><p class="muted" style="margin-top:6px">Module 1 is open to everyone. Register free, as an independent learner or with your faculty's class code, to open every module.</p></div><button class="btn btn-p" id="hubReg">Register</button></div>`}</div></section>
-  <section style="padding-top:20px"><div class="wrap">${certStrip(key)}<div id="mods"></div></div></section>`;
+  <section style="padding-top:20px"><div class="wrap">${certStrip(key)}<div id="skillStrip"></div><div id="mods"></div></div></section>`;
   const box = main.querySelector('#mods');
   c.modules.forEach((m, i) => {
     const el = document.createElement('div'); el.className = 'card mod reveal' + (i === 0 ? ' open' : '');
@@ -45,3 +45,13 @@ function certStrip(key) {
     <span style="font-size:1.8rem">${s.complete ? '🎓' : n ? '🏅' : '🎯'}</span><span style="flex:1"><span class="kicker">Certificates</span><span class="tiny" style="display:block;color:var(--ink-2);margin-top:4px">${msg}</span></span>
     <span class="tiny" style="color:var(--teal);font-weight:600;white-space:nowrap">View →</span></a>`;
 }
+
+// skills this course builds, shown above the modules
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+  const box = document.getElementById('skillStrip'); if (!box || !window.LAB) return;
+  const key = Object.keys(LAB.COURSES).find(k => location.pathname.replace(/\/+$/, '/').endsWith('/' + LAB.COURSES[k].hub)); if (!key) return;
+  LAB.loadSkills().then(K => { if (!K) return; const cnt = {};
+    LAB.COURSES[key].modules.forEach(m => m.sims.forEach(s => K.tagsOf(s.id).forEach(t => cnt[t] = (cnt[t] || 0) + 1)));
+    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8), comps = [...new Set(Object.keys(cnt).map(t => K.SK[t].comp))];
+    box.innerHTML = `<div class="card" style="margin-bottom:18px"><div class="sec-head" style="align-items:center;gap:14px;flex-wrap:wrap"><div><span class="kicker">Skills this course builds</span><p class="tiny" style="margin:4px 0 10px">${comps.length} of the 7 Decidian competencies and ${Object.keys(cnt).length} of 30 skills.</p><div style="display:flex;flex-wrap:wrap;gap:8px">${top.map(t => `<span class="chip">${K.COMPETENCIES.find(c => c.id === K.SK[t].comp).ico} ${K.SK[t].t}</span>`).join('')}</div></div><a class="btn btn-g" href="${LAB.ROOT}skills/">My skills and learning path →</a></div></div>`; });
+}, 0));

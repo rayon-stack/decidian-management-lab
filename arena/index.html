@@ -115,7 +115,7 @@
       $('gSend').onclick = async () => {
         const dec = {}; G.def.decisions.forEach(k => dec[k.id] = k.options ? $('d_' + k.id).value : Number($('d_' + k.id).value));
         $('gSend').disabled = true; $('gMsg').textContent = 'Sending...';
-        await L.post(Object.assign({ type: 'decision', gameId: G.id, round: G.round, team, decision: dec }, L.who()));
+        await L.post(Object.assign({ type: 'decision', gameId: G.id, round: G.round, team, decision: dec }, L.who())); L.teamPlay('decisions');
         setTimeout(async () => { await load(true); const ok = G && G.mine && Object.keys(dec).every(k => String(G.mine[k]) === String(dec[k]) || typeof dec[k] === 'number');
           L.toast(ok ? 'Decisions saved for round ' + G.round : 'Not confirmed yet. Check your connection and submit again.'); }, 2500);
       };

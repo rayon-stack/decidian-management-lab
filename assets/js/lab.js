@@ -191,7 +191,17 @@
     if (g.letter === 'A') confetti(140); else if (g.letter === 'B') confetti(70);
     cheer(pick[0], pick[1] + ' ' + TABNAME[tab] + ': ' + score + '/100', TIP[g.letter]);
     benchLine(id, tab, score);
+    skillLine(id);
   }
+  // the competency framework loads on demand, so simulation pages stay light
+  let SKP = null;
+  const loadSkills = () => SKP ||= (window.DECIDIAN_SKILLS ? Promise.resolve(window.DECIDIAN_SKILLS) : new Promise(res => { const sc = document.createElement('script'); sc.src = ROOT + 'assets/js/skills.js'; sc.onload = () => res(window.DECIDIAN_SKILLS || null); sc.onerror = () => res(null); document.head.appendChild(sc); }));
+  async function skillLine(id) {
+    const K = await loadSkills(); if (!K) return; const t = K.tagsOf(id), el = document.querySelector('.cheer div'); if (!t.length || !el) return;
+    const b = document.createElement('span'); b.className = 'bm'; b.innerHTML = '🧠 Skills grown: ' + t.map(x => K.SK[x].t.replace(/ \(.*\)/, '')).join(', ') + ` · <a href="${ROOT}skills/" style="color:inherit;text-decoration:underline">My skills</a>`; el.appendChild(b);
+  }
+  // count team play for the Team decision-making skill
+  function teamPlay(kind) { state.mp ||= { plays: 0, decisions: 0 }; state.mp[kind] = (state.mp[kind] || 0) + 1; save(state); }
   // benchmark: how this score compares with the class and with everyone in the lab
   async function benchLine(id, tab, score) {
     try {
@@ -228,7 +238,7 @@
       <a class="brand" href="${ROOT}"><span class="logo"><span>DM</span></span>Decidian Management Lab</a>
       <nav class="nav">
         <a href="${ROOT}" class="${active === 'home' ? 'on' : ''}">Home</a>
-        <a href="${ROOT}#courses">All courses</a>${mode() === 'multi' ? `<a href="${ROOT}arena/" class="${active === 'arena' ? 'on' : ''}">Arena</a>` : ''}<a href="${ROOT}certificates/" class="${active === 'certs' ? 'on' : ''}">Certificates</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
+        <a href="${ROOT}#courses">All courses</a>${mode() === 'multi' ? `<a href="${ROOT}arena/" class="${active === 'arena' ? 'on' : ''}">Arena</a>` : ''}<a href="${ROOT}skills/" class="${active === 'skills' ? 'on' : ''}">My skills</a><a href="${ROOT}certificates/" class="${active === 'certs' ? 'on' : ''}">Certificates</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
       </nav>
       <button class="modebtn" id="modeBtn" title="Switch between solo play and multiplayer contests"></button>
       <button class="themebtn" id="themeBtn" aria-label="Switch day or night theme" title="Day or night theme"></button>
@@ -330,5 +340,5 @@
     add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' }); if (!document.querySelector('link[rel="icon"]')) add('link', { rel: 'icon', type: 'image/png', href: ROOT + 'assets/icons/icon-192.png' }); add('link', { rel: 'apple-touch-icon', href: ROOT + 'assets/icons/icon-192.png' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' }); })();
 
-  window.LAB = { ROOT, SCORE_URL, COURSES, state, save, progress, markDone, post, who, mode, setMode, isoWeek, inClass, getJSON, contestFor, boardUrl, simPct, coursePct, gradeOf, simDone, simScore, courseStatus, issueCert, celebrate, cheer, confetti, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG, MODULE_OF };
+  window.LAB = { loadSkills, teamPlay, ROOT, SCORE_URL, COURSES, state, save, progress, markDone, post, who, mode, setMode, isoWeek, inClass, getJSON, contestFor, boardUrl, simPct, coursePct, gradeOf, simDone, simScore, courseStatus, issueCert, celebrate, cheer, confetti, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG, MODULE_OF };
 })();

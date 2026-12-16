@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Competencies and Learning Path | Decidian Management Lab</title><meta name="theme-color" content="#060f1f">
+<meta name="description" content="Your Decidian competency profile: 7 competencies, 30 skills, and a learning path that picks your next simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/lab.css">
+<style>
+.sk-top{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:22px;align-items:center}
+@media (max-width:820px){.sk-top{grid-template-columns:1fr}}
+.radar text{font-size:11px;fill:var(--ink-2);font-family:Inter,sans-serif}
+.radar .ax{stroke:var(--line);fill:none}
+.radar .shape{fill:rgba(25,195,178,.28);stroke:var(--teal);stroke-width:2}
+.radar .dot{fill:var(--teal)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.comp h3{display:flex;gap:10px;align-items:center;font-size:1.05rem}
+.comp .cs{margin-left:auto;font-family:'Space Grotesk',sans-serif;font-size:1.2rem}
+.sk{display:grid;grid-template-columns:1fr 92px;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
+.sk:first-of-type{border-top:0}
+.sk .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.sk .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--sky))}
+.sk .v{text-align:right;font-weight:600}
+.sk .v small{display:block;font-weight:400;color:var(--ink-2);font-size:.72rem}
+.sk.no{opacity:.62}
+.sk .nm a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--ink-2)}
+.dbad{display:flex;flex-wrap:wrap;gap:10px}
+.dbad>div{padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--glass);min-width:150px}
+.dbad b{display:block;font-family:'Space Grotesk',sans-serif}
+.ptabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.ptabs button{padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;font:inherit;font-size:.88rem}
+.ptabs button.on{background:var(--teal);border-color:var(--teal);color:#04131f;font-weight:600}
+.rec{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.rec:first-child{border-top:0}
+.rec .ic{font-size:1.6rem}
+.rec .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip.sk2{font-size:.72rem;padding:3px 9px;border-radius:99px;border:1px solid rgba(25,195,178,.5);background:rgba(25,195,178,.12)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+.roles button{text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;font:inherit}
+.roles button.on{border-color:var(--teal);box-shadow:0 0 0 2px rgba(25,195,178,.35)}
+.roles button small{display:block;color:var(--ink-2);margin-top:3px}
+.prog{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 4px}.prog i{display:block;height:100%;background:var(--teal)}
+@media print{.topbar,footer,.noprint{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid}}
+</style></head>
+<body><main>
+<section class="sim-hero"><div class="wrap">
+  <div class="crumb"><a href="../">Home</a><span>/</span><span>My competencies</span></div>
+  <span class="kicker">Practice profile</span>
+  <h1 style="font-size:clamp(1.8rem,4.4vw,2.9rem);margin-top:10px">My competencies and learning path</h1>
+  <p class="muted" style="margin-top:10px;max-width:780px">Every simulation builds skills that employers look for. Your profile grows from your own mission, Challenge and module test scores, across all courses. It updates the moment you finish a mission. This is a practice profile to guide your learning, not a certification.</p>
+</div></section>
+<section style="padding-top:6px"><div class="wrap">
+  <div class="card sk-top" style="margin-bottom:18px">
+    <div id="radar"></div>
+    <div>
+      <div class="kpis" id="kpis"></div>
+      <p class="tiny" style="margin-top:12px">How it works: each skill takes the average of your scores in the simulations that build it. Challenges and module tests count double. A skill shows as evidenced after at least two scored activities. The teamwork skills count how often you reflect, play in teams and give peer feedback; they are not graded. Your profile stays on this device.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px" class="noprint"><a class="btn btn-p" href="#path">See my next steps</a><button class="btn btn-g" onclick="window.print()">🖨 Print or save as PDF</button></div>
+    </div>
+  </div>
+
+  <span class="kicker">7 competencies · 30 skills</span>
+  <h2 style="margin:8px 0 14px">Where you stand</h2>
+  <div class="cgrid" id="comps"></div>
+
+  <div class="card" style="margin-top:18px"><span class="kicker">Domain knowledge</span><h3 style="margin:6px 0 12px">Courses you are building</h3><div class="dbad" id="domains"></div></div>
+
+  <div id="path" style="padding-top:26px">
+    <span class="kicker">Learning path</span>
+    <h2 style="margin:8px 0 4px">What to play next</h2>
+    <p class="muted" style="max-width:760px">Pick how you want to grow. Each suggestion says which skills it builds and why it is next.</p>
+    <div class="ptabs noprint" id="ptabs"><button data-m="weak" class="on">🎯 Strengthen my weakest skill</button><button data-m="role">💼 Prepare for a job role</button><button data-m="course">📚 Follow a course in order</button></div>
+    <div class="card" id="pbody"></div>
+  </div>
+</div></section>
+</main>
+<script src="../assets/js/catalogue.js"></script><script src="../assets/js/lab.js"></script><script src="../assets/js/skills.js"></script>
+<script>
+(function () {
+  const L = LAB, K = DECIDIAN_SKILLS, $ = (id) => document.getElementById(id), esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  L.header('skills');
+  const P = K.profile(L.state, L.COURSES), SIMS = K.simList(L.COURSES);
+  const started = (id) => { const p = L.state.progress[id]; return !!p && Object.keys(p.done || {}).length > 0; };
+  const ctx = { sims: SIMS, done: L.simDone, started, canOpen: (s) => L.open('M' + s.module) };
+  const skName = (id) => K.SK[id].t.replace(/ \(.*\)/, '');
+  const and = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+  // ---------- radar ----------
+  (function radar() {
+    const n = 7, R = 120, cx = 190, cy = 160, ang = (i) => -Math.PI / 2 + i * 2 * Math.PI / n, pt = (i, r) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+    let svg = `<svg class="radar" viewBox="-60 0 500 330" role="img" aria-label="Competency radar">`;
+    [25, 50, 75, 100].forEach(v => svg += `<polygon class="ax" points="${[...Array(n)].map((_, i) => pt(i, R * v / 100).join(',')).join(' ')}"/>`);
+    P.comps.forEach((c, i) => { const [x, y] = pt(i, R); svg += `<line class="ax" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`;
+      const [lx, ly] = pt(i, R + 26), a = Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end';
+      svg += `<text x="${lx}" y="${ly}" text-anchor="${a}" dominant-baseline="middle">${c.ico} ${esc(c.short)}${c.score != null ? ' ' + c.score : ''}</text>`; });
+    const pts = P.comps.map((c, i) => pt(i, R * (c.score || 0) / 100));
+    svg += `<polygon class="shape" points="${pts.map(p => p.join(',')).join(' ')}"/>` + pts.map(([x, y]) => `<circle class="dot" cx="${x}" cy="${y}" r="3.5"/>`).join('') + '</svg>';
+    $('radar').innerHTML = svg;
+  })();
+  const best = P.comps.filter(c => c.score != null).sort((a, b) => b.score - a.score)[0];
+  $('kpis').innerHTML = [[P.evidenced + ' / ' + P.total, 'Skills evidenced'], [P.comps.filter(c => c.score != null).length + ' / 7', 'Competencies started'], [P.simsTouched, 'Simulations scored'], [best ? best.ico + ' ' + best.short : '-', 'Strongest competency']].map(([a, b]) => `<div class="kpi"><b>${esc(a)}</b><span>${b}</span></div>`).join('');
+
+  // ---------- competency cards ----------
+  const simsFor = (sid) => SIMS.filter(s => K.tagsOf(s.id).includes(sid));
+  $('comps').innerHTML = P.comps.map(c => `<div class="card comp"><h3><span>${c.ico}</span>${esc(c.t)}<span class="cs">${c.score == null ? '<span class="tiny">not yet</span>' : c.score + ' <span class="chip">' + c.grade.letter + '</span>'}</span></h3>
+    <p class="tiny" style="margin:6px 0 10px">${esc(c.d)} ${c.evidenced} of ${c.total} skills evidenced.</p>
+    ${c.skills.map(s => { const pr = s.practice, label = pr ? (s.practiceCount ? s.practiceCount + (s.id === 'c-write' ? ' reflections' : s.id === 'c-team' ? ' team plays' : (s.practiceCount === 1 ? ' review given' : ' reviews given')) : 'not yet') : s.score == null ? 'not yet' : s.score + ' · ' + K.grade(s.score).letter;
+      const sub = pr ? 'practice, not graded' : s.n ? s.n + ' activit' + (s.n === 1 ? 'y' : 'ies') + (s.evidenced ? '' : ', need 2') : simsFor(s.id).length + ' simulations build it';
+      return `<div class="sk ${s.evidenced ? '' : 'no'}"><span class="nm">${esc(s.t)}</span><span class="v">${esc(label)}<small>${esc(sub)}</small></span><span class="bar"><i style="width:${s.score || 0}%"></i></span></div>`; }).join('')}</div>`).join('');
+
+  // ---------- domains ----------
+  $('domains').innerHTML = Object.keys(L.COURSES).map(k => { const cs = L.courseStatus(k); return `<div><b>${esc(cs.short)}</b><span class="tiny">${esc(cs.title)}</span><div class="prog"><i style="width:${Math.round(cs.simsDone / cs.sims * 100)}%"></i></div><span class="tiny">${cs.simsDone} of ${cs.sims} simulations complete${cs.simsDone ? ' · score ' + cs.score + ' (' + cs.grade.letter + ')' : ''}</span></div>`; }).join('');
+
+  // ---------- learning path ----------
+  const recHTML = (list, empty) => list.length ? list.map(r => `<div class="rec"><span class="ic">${r.s.ico || '🎮'}</span><div><b>${esc(r.s.t)}</b> <span class="tiny">· ${esc(r.s.short)} Module ${r.s.module}${r.open ? '' : ' · 🔒 register free to open'}</span><div class="tiny" style="margin-top:3px">${esc(r.why)}</div><div class="chips">${K.tagsOf(r.s.id).map(t => `<span class="chip sk2">${esc(skName(t))}</span>`).join('')}</div></div><a class="btn ${r.open ? 'btn-p' : 'btn-g'}" href="${L.ROOT + r.s.url}">${r.started ? 'Continue' : 'Play'}</a></div>`).join('') : `<p class="muted">${empty}</p>`;
+  let MODE = 'weak', ROLE = 'sca', CRS = Object.keys(L.COURSES)[0];
+  function weak() {
+    const scored = P.skills.filter(s => !s.practice && s.score != null).sort((a, b) => a.score - b.score);
+    const target = scored.find(s => s.score < 85 && K.nextFor([s.id], ctx, 1, () => '').length);
+    if (target) return `<p style="margin-bottom:6px">Your weakest scored skill is <b>${esc(target.t)}</b> at ${target.score} (${K.grade(target.score).label}). These simulations build it:</p>` + recHTML(K.nextFor([target.id], ctx, 3, r => r.started ? 'You started this one. Finishing it adds evidence for ' + target.t + '.' : 'Builds ' + and(r.hit.map(skName)) + '.'), '');
+    const untried = P.skills.filter(s => !s.practice && s.score == null).map(s => s.id);
+    const recs = K.nextFor(untried, ctx, 3, r => 'Opens a skill you have not tried yet: ' + and(r.hit.map(skName)) + '.');
+    return `<p style="margin-bottom:6px">${scored.length ? 'Every skill you have tried is strong. Now widen your profile with skills you have not tried yet:' : 'You have no scores yet. Start with these: each one opens new skills.'}</p>` + recHTML(recs, 'You have covered every skill. Try a module test to confirm your levels.');
+  }
+  function role() {
+    const R = K.ROLES.find(r => r.id === ROLE), sims = SIMS.filter(s => s.live && K.tagsOf(s.id).some(t => R.skills.includes(t))), doneN = sims.filter(s => L.simDone(s.id)).length;
+    const mine = R.skills.map(id => P.skills.find(s => s.id === id)), weakest = mine.filter(s => s.score == null || s.score < 85).sort((a, b) => (a.score ?? -1) - (b.score ?? -1));
+    const order = weakest.length ? weakest.map(s => s.id) : R.skills;
+    return `<div class="roles">${K.ROLES.map(r => `<button data-r="${r.id}" class="${r.id === ROLE ? 'on' : ''}">${r.ico} <b>${esc(r.t)}</b><small>${r.skills.length} key skills</small></button>`).join('')}</div>
+      <h3 style="margin-bottom:4px">${R.ico} ${esc(R.t)}</h3><p class="tiny">${doneN} of ${sims.length} relevant simulations complete.</p><div class="prog"><i style="width:${Math.round(doneN / sims.length * 100)}%"></i></div>
+      <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px">${mine.map(s => `<span class="chip sk2">${esc(s.t)}: ${s.score == null ? 'not yet' : s.score}</span>`).join('')}</div>` +
+      recHTML(K.nextFor([order[0]], ctx, 2, r => 'A ' + R.t + ' needs ' + and(r.hit.map(skName)) + ', and this is your weakest of the role skills.').concat(K.nextFor(order.slice(1), ctx, 3, r => 'Builds ' + and(r.hit.map(skName)) + ' for this role.')).filter((x, i, a) => a.findIndex(y => y.s.id === x.s.id) === i).slice(0, 3), 'You have completed every simulation for this role. Well done.');
+  }
+  function course() {
+    const C = L.COURSES[CRS], list = SIMS.filter(s => s.course === CRS && s.live && !L.simDone(s.id)).slice(0, 3).map(s => ({ s, open: L.open('M' + s.module), started: started(s.id), why: 'Next in ' + C.short + ' Module ' + s.module + '.' }));
+    return `<div class="ptabs">${Object.keys(L.COURSES).map(k => `<button data-c="${k}" class="${k === CRS ? 'on' : ''}">${esc(L.COURSES[k].short)}</button>`).join('')}</div>` + recHTML(list, 'You have completed every simulation in this course. Take the module tests to confirm your levels.');
+  }
+  function renderPath() {
+    document.querySelectorAll('#ptabs button').forEach(b => { b.classList.toggle('on', b.dataset.m === MODE); b.onclick = () => { MODE = b.dataset.m; renderPath(); }; });
+    $('pbody').innerHTML = MODE === 'weak' ? weak() : MODE === 'role' ? role() : course();
+    $('pbody').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { ROLE = b.dataset.r; renderPath(); });
+    $('pbody').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { CRS = b.dataset.c; renderPath(); });
+  }
+  const h = new URLSearchParams(location.search); if (h.get('role')) { MODE = 'role'; ROLE = h.get('role'); }
+  renderPath(); L.footer();
+})();
+</script>
+</body></html>

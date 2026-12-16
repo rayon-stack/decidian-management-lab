@@ -245,6 +245,7 @@
         ${C.cases ? `<div class="card" style="margin-top:18px"><span class="kicker">It happened for real</span><h3 style="margin:8px 0 14px">${esc(C.casesTitle || 'Real companies, real decisions')}</h3>
           <div class="grid g3">${C.cases.map(([t, d]) => `<div class="term"><b>${t}.</b> ${d}</div>`).join('')}</div>${C.sources ? `<p class="tiny" style="margin-top:12px">Sources: ${C.sources}. Game numbers are simplified for learning.</p>` : ''}</div>` : ''}
         ${(C.extra || []).map(x => `<div class="card" style="margin-top:18px"><span class="kicker">${esc(x.kicker)}</span><h3 style="margin:8px 0 14px">${x.title}</h3>${x.html || `<div class="grid ${x.cols === 2 ? 'g2' : 'g3'}">${x.items.map(([b, t]) => `<div class="term"><b>${b}.</b> ${t}</div>`).join('')}</div>`}</div>`).join('')}
+        <div class="card skillcard" style="margin-top:18px;display:none"></div>
         <div class="card" style="margin-top:18px"><div class="sec-head" style="margin-bottom:12px"><div><span class="kicker">Entry check</span><h3 style="margin-top:6px">Answer all three correctly to unlock Mission 1</h3></div><span class="chip qsc">0 of 3</span></div><div class="quiz"></div></div>
       </section>
       ${['m1', 'm2', 'm3', 'ch'].map((k, i) => { const X = k === 'ch' ? cfg.challenge : cfg.missions[i]; const [b, col, rgb] = BADGE[k];
@@ -323,7 +324,7 @@
           prog.att.ch = att + 1; LAB.save(LAB.state); $('.att', P).textContent = prog.att.ch;
           LAB.markDone(SIM, 'ch', score); drawTabs('ch');
           const mins = Math.round((Date.now() - t0) / 6000) / 10;
-          LAB.submit({ bloom: X.bloom || 'L5', mission: 'Challenge', score, max: 100, attempt: att + 1, minutes: mins, detail: (mp ? mp.key + ' ' : '') + (detail || '') });
+          LAB.submit({ bloom: X.bloom || 'L5', mission: 'Challenge', score, max: 100, attempt: att + 1, minutes: mins, detail: (mp ? mp.key + ' ' : '') + (detail || '') }); if (mp && LAB.isMember()) LAB.teamPlay('plays');
           const box = $('.dn', P); box.style.display = 'block';
           box.innerHTML = `<span class="kicker">Challenge result</span><h2 style="margin:8px 0 14px">Score ${score} / 100</h2><div class="kpis">${html}</div>
             <p class="muted" style="margin-top:14px">${X.debrief || ''}</p><p class="tiny" style="margin-top:8px">Your score is saved to your record. Time used: ${mins} min.</p>
@@ -362,6 +363,11 @@
     if (prog.done.concept) $('.qsc').textContent = 'Passed';
     window.SIMSHOW = show;
     show(prog.done.concept ? 'm1' : 'concept');
+    // skills this simulation builds, linked to the learner's competency profile
+    LAB.loadSkills().then(K => { const t = K && K.tagsOf(SIM); const box = document.querySelector('.skillcard'); if (!t || !t.length || !box) return;
+      const comp = (sid) => K.COMPETENCIES.find(c => c.id === K.SK[sid].comp);
+      box.innerHTML = `<div class="sec-head" style="align-items:center"><div><span class="kicker">Skills you build here</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${t.map(x => `<span class="chip" title="${esc(comp(x).t)}">${comp(x).ico} ${esc(K.SK[x].t)}</span>`).join('')}<span class="chip">🤝 Written decision justification</span></div></div><a class="btn btn-g" href="${LAB.ROOT}skills/">My skills profile →</a></div>`;
+      box.style.display = ''; });
   }
 
   window.SIMKIT = { run, chart, kpiHTML, fmt, clamp, esc };

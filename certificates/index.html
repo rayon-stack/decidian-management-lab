@@ -85,7 +85,7 @@
   <div id="certPrint"></div>
 </div></section>
 </main>
-<script src="../assets/js/catalogue.js"></script><script src="../assets/js/lab.js"></script>
+<script src="../assets/js/catalogue.js"></script><script src="../assets/js/lab.js"></script><script src="../assets/js/skills.js"></script>
 <script>
 (function () {
   const L = LAB, $ = (id) => document.getElementById(id), esc = (s) => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -107,6 +107,15 @@
   const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
   const modList = (s, ns) => ns.map(n => { const m = s.mods.find(x => x.n === n); return `Module ${n}: ${esc(m.title)} (${m.total} simulation${m.total > 1 ? 's' : ''})`; });
   const join = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join('; ') + ' and ' + a[a.length - 1];
+  // competencies (completion) or skills practised (participation), from this course's simulations only
+  function certSkills(key, comp, mods) {
+    const K = window.DECIDIAN_SKILLS, C = L.COURSES[key]; if (!K) return '';
+    const ids = new Set(C.modules.filter(m => comp || mods.includes(m.n)).flatMap(m => m.sims.map(s => s.id)));
+    if (comp) { const P = K.profile(L.state, L.COURSES, { ids, course: key }), top = P.comps.filter(c => c.score != null && c.id !== 'C').sort((a, b) => b.score - a.score).slice(0, 4);
+      if (top.length) return top.map(c => `<span>${esc(c.t)} · ${c.grade.letter}</span>`).join('') + '<span>Reflective Communication</span>'; }
+    const cnt = {}; ids.forEach(id => K.tagsOf(id).forEach(t => cnt[t] = (cnt[t] || 0) + 1));
+    return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 5).map(t => `<span>${esc(K.SK[t].t.replace(/ \(.*\)/, ''))}</span>`).join('');
+  }
   function show(key, type) {
     const c = L.issueCert(key, type), s = c.status, verify = L.ROOT + 'verify/?id=' + c.id;
     const head = `<div class="frame"></div><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><img class="wm" src="../assets/icons/icon-512.png" alt="">`;
@@ -121,7 +130,7 @@
     let html = `<div class="cert">${head}${seal}<div class="in">${brand}<div class="kick">${comp ? 'COURSE COMPLETION · GRADED' : 'COURSE PARTICIPATION'}</div>
       <h1>Certificate of ${comp ? 'Completion' : 'Participation'}</h1><div class="pre">This is to certify that</div><div class="name">${esc(c.name)}</div>
       ${c.inst ? `<div class="inst">${esc(c.inst)}</div>` : ''}<div class="body">${body}</div>
-      <div class="skills">${['Decision making in real company cases', 'Quantitative analysis', 'Trade-off evaluation', 'Reflective writing', 'Bloom levels: apply to create'].map(x => `<span>${x}</span>`).join('')}</div>${foot}</div>
+      <div class="skills">${certSkills(key, comp, c.mods)}</div>${foot}</div>
       <div class="fine">Grades: A Excellent (85 to 100) · B Good (70 to 84) · C Developing (55 to 69) · D Beginning (below 55). Scores average Missions 1 to 3 and the Challenge of every simulation.</div></div>`;
     if (comp) html += `<div class="cert sheet">${head}<div class="in">${brand}<h1 style="margin-top:1.6cqw">Grade sheet · ${esc(s.title)}</h1>
       <div class="pre" style="text-align:center">${esc(c.name)} · Certificate ID ${c.id}</div>
