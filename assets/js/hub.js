@@ -12,7 +12,7 @@ function renderHub(key) {
       <p class="muted" style="margin-top:12px">${c.modules.length} modules · ${n} simulations · each with Concept Clarity, three Missions, a Challenge and Reflect</p></div>
       <div class="ring" style="--p:${LAB.coursePct(key)};width:84px;height:84px"><span style="width:70px;height:70px;font-size:1rem">${LAB.coursePct(key)}%</span></div>
     </div>${LAB.isMember() ? '' : `<div class="card gbanner"><div><span class="kicker">${LAB.state.profile.status === 'pending' ? 'Waiting for faculty approval' : 'Guest mode'}</span><p class="muted" style="margin-top:6px">Module 1 is open to everyone. Register free, as an independent learner or with your faculty's class code, to open every module.</p></div><button class="btn btn-p" id="hubReg">Register</button></div>`}</div></section>
-  <section style="padding-top:20px"><div class="wrap" id="mods"></div></section>`;
+  <section style="padding-top:20px"><div class="wrap">${certStrip(key)}<div id="mods"></div></div></section>`;
   const box = main.querySelector('#mods');
   c.modules.forEach((m, i) => {
     const el = document.createElement('div'); el.className = 'card mod reveal' + (i === 0 ? ' open' : '');
@@ -34,4 +34,13 @@ function simCard(s, m) {
     <div class="dots">${Array.from({ length: 6 }, (_, k) => `<i class="${k < done ? 'd' : ''}"></i>`).join('')}</div>
     <div class="row">${s.x ? `<span class="chip">Shared from ${s.from}</span>` : `<span class="chip">Module ${m.n}</span>`}<span class="chip">Bloom ${s.bloom}</span></div>`;
   return live ? `<a class="sim" href="${LAB.ROOT}${s.url}">${inner}</a>` : `<div class="sim locked">${inner}</div>`;
+}
+function certStrip(key) {
+  const s = LAB.courseStatus(key), n = s.completeMods.length, N = s.mods.length;
+  const msg = s.complete ? `Course complete · Grade ${s.grade.letter} (${s.grade.label}). Your completion certificate is ready.`
+    : n ? `${n} of ${N} modules complete. Your participation certificate is ready; finish all ${N} for a graded completion certificate.`
+    : `Complete any one module for a participation certificate, and all ${N} for a graded completion certificate (A to D).`;
+  return `<a class="card certstrip" href="${LAB.ROOT}certificates/" style="display:flex;gap:14px;align-items:center;margin-bottom:16px;padding:14px 18px">
+    <span style="font-size:1.8rem">${s.complete ? '🎓' : n ? '🏅' : '🎯'}</span><span style="flex:1"><span class="kicker">Certificates</span><span class="tiny" style="display:block;color:var(--ink-2);margin-top:4px">${msg}</span></span>
+    <span class="tiny" style="color:var(--teal);font-weight:600;white-space:nowrap">View →</span></a>`;
 }

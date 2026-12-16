@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Certificates | Decidian Management Lab</title><meta name="theme-color" content="#060f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/lab.css">
+<style>
+.cgrid{display:grid;gap:16px}
+.ccard{display:grid;grid-template-columns:1fr auto;gap:14px 20px;align-items:center}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mchips i{font-style:normal;font-size:.75rem;padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--ink-2)}
+.mchips i.ok{background:rgba(25,195,178,.15);border-color:rgba(25,195,178,.6);color:var(--ink)}
+.cbtns{display:flex;flex-direction:column;gap:8px;min-width:230px}
+.cbtns .btn[disabled]{opacity:.45;cursor:not-allowed}
+.gtable{width:100%;border-collapse:collapse;font-size:.9rem}
+.gtable td,.gtable th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.gtable th{color:var(--ink-2);font-weight:600}
+#viewer{display:none}
+#viewer.on{display:block}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 16px}
+/* the certificate itself: A4 landscape, sized in container units so it scales on screen and prints at 297 × 210 mm */
+.cert{container-type:inline-size;width:100%;max-width:1060px;margin:0 auto 22px;aspect-ratio:297/210;position:relative;background:#fbf8f1;color:#13223b;border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif}
+.cert .frame{position:absolute;inset:2.2cqw;border:.35cqw solid #0b1a33;outline:.12cqw solid #c9a24a;outline-offset:-1cqw}
+.cert .wm{position:absolute;right:-4cqw;bottom:-6cqw;width:34cqw;opacity:.045}
+.cert .corner{position:absolute;width:9cqw;height:9cqw;border-color:#19a493;border-style:solid}
+.cert .c1{left:2.2cqw;top:2.2cqw;border-width:.6cqw 0 0 .6cqw}.cert .c2{right:2.2cqw;top:2.2cqw;border-width:.6cqw .6cqw 0 0}
+.cert .c3{left:2.2cqw;bottom:2.2cqw;border-width:0 0 .6cqw .6cqw}.cert .c4{right:2.2cqw;bottom:2.2cqw;border-width:0 .6cqw .6cqw 0}
+.cert .in{position:absolute;inset:5.5cqw 7cqw 4.6cqw;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cert .brand{display:flex;align-items:center;gap:1.2cqw;font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;letter-spacing:.35cqw;font-size:1.35cqw;color:#0b1a33}
+.cert .brand img{width:3.6cqw;height:3.6cqw;border-radius:.8cqw}
+.cert .kick{margin-top:2.4cqw;font-size:1.05cqw;letter-spacing:.45cqw;color:#19a493;font-weight:700}
+.cert h1{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:4.3cqw;margin:.6cqw 0 0;color:#0b1a33;letter-spacing:.05cqw}
+.cert .pre{margin-top:1.8cqw;font-size:1.4cqw;color:#45556e}
+.cert .name{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:4.6cqw;color:#0b1a33;margin-top:.8cqw;padding:0 4cqw .5cqw;border-bottom:.18cqw solid #c9a24a;line-height:1.15}
+.cert .inst{margin-top:.8cqw;font-size:1.25cqw;color:#45556e}
+.cert .body{margin-top:2cqw;max-width:68cqw;font-size:1.6cqw;line-height:1.6;color:#24344f}
+.cert .skills{margin-top:2cqw;display:flex;flex-wrap:wrap;justify-content:center;gap:.8cqw;max-width:70cqw}
+.cert .skills span{font-size:1.05cqw;padding:.5cqw 1.2cqw;border-radius:2cqw;border:.1cqw solid #19a493;color:#0e5f56;background:#eaf6f3}
+.cert .body b{color:#0b1a33}
+.cert .seal{position:absolute;right:7cqw;top:12.5cqw;width:13cqw;height:13cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d98a,#c9a24a 55%,#a9802b);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3b2a05;box-shadow:0 .4cqw 1cqw rgba(0,0,0,.18);border:.45cqw double #fff6d8}
+.cert .seal .g{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:5.4cqw;line-height:1}
+.cert .seal .l{font-size:1cqw;letter-spacing:.25cqw;font-weight:700;margin-top:.3cqw}
+.cert .seal .s{font-size:.95cqw;margin-top:.2cqw}
+.cert .seal.p .g{font-size:3.6cqw}
+.cert .foot{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:end;gap:2cqw;font-size:1.05cqw;color:#45556e}
+.cert .foot .sig{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:2.4cqw;color:#0b1a33;border-bottom:.12cqw solid #0b1a33;padding-bottom:.3cqw;margin-bottom:.5cqw}
+.cert .foot b{color:#0b1a33;display:block;font-size:1.15cqw}
+.cert .foot .l{text-align:left}.cert .foot .r{text-align:right}
+.cert .fine{position:absolute;left:0;right:0;bottom:2.9cqw;text-align:center;font-size:.85cqw;color:#6b7a91}
+.cert.sheet .in{align-items:stretch;text-align:left}
+.cert.sheet h1{font-size:3cqw;text-align:center}
+.cert.sheet table{width:100%;border-collapse:collapse;margin-top:2cqw;font-size:1.25cqw}
+.cert.sheet th,.cert.sheet td{padding:.75cqw 1cqw;border-bottom:.1cqw solid #d9d2c1;text-align:left}
+.cert.sheet th{color:#19a493;font-size:1cqw;letter-spacing:.15cqw;text-transform:uppercase}
+.cert.sheet td.g{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:1.6cqw;color:#0b1a33}
+.cert.sheet tr.tot td{border-bottom:0;border-top:.2cqw solid #0b1a33;font-weight:700}
+@page{size:A4 landscape;margin:0}
+@media print{
+  body{background:#fff!important}
+  body>*:not(main),main>section:not(#viewer),#viewer .vbar,#viewer p.tiny{display:none!important}
+  main,#viewer{padding:0!important;margin:0!important}
+  #viewer .wrap{max-width:none!important;width:auto!important;padding:0!important;margin:0!important}
+  .cert:last-child{page-break-after:auto;break-after:auto}
+  .cert{width:297mm!important;max-width:none!important;height:210mm;aspect-ratio:auto;margin:0!important;border-radius:0;box-shadow:none;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body><main>
+<section class="sim-hero"><div class="wrap">
+  <div class="crumb"><a href="../">Home</a><span>/</span><span>Certificates</span></div>
+  <span class="kicker">Learn, decide, get recognised</span>
+  <h1 style="font-size:clamp(1.8rem,4.5vw,3rem);margin-top:10px">Your certificates</h1>
+  <p class="muted" style="margin-top:12px;max-width:760px">Two free certificates for every course. A <b style="color:var(--ink)">participation certificate</b> when you complete at least one full module. A <b style="color:var(--ink)">completion certificate with a grade</b> when you complete every module. A simulation counts as complete when all six tabs are done: Concept Clarity, Missions 1 to 3, the Challenge and a submitted Reflection.</p>
+  <div class="card" style="margin-top:18px">
+    <span class="kicker">How grades work</span>
+    <p class="muted" style="margin:6px 0 10px">Each simulation's score is the average of your best scores in Missions 1, 2, 3 and the Challenge. The course score is the average across its simulations. Grades follow the same four levels as every rubric on the site.</p>
+    <table class="gtable"><tr><th>Grade</th><th>Level</th><th>Course score</th></tr>
+      <tr><td><b>A</b></td><td>Excellent</td><td>85 to 100</td></tr><tr><td><b>B</b></td><td>Good</td><td>70 to 84</td></tr>
+      <tr><td><b>C</b></td><td>Developing</td><td>55 to 69</td></tr><tr><td><b>D</b></td><td>Beginning</td><td>below 55</td></tr></table>
+  </div>
+</div></section>
+<section style="padding-top:10px"><div class="wrap"><div class="cgrid" id="courses"></div></div></section>
+<section id="viewer" style="padding-top:10px"><div class="wrap">
+  <div class="vbar"><button class="btn btn-p" id="vPrint">⬇ Download PDF</button><a class="btn btn-g" id="vLinked" target="_blank" rel="noopener">Add to LinkedIn</a><button class="btn btn-g" id="vCopy">Copy verification link</button><button class="btn btn-g" id="vClose">Close</button></div>
+  <p class="tiny" style="text-align:center;margin:-6px 0 14px">To save as PDF, choose "Save as PDF" in the print window. Turn on "Background graphics" if colours look pale.</p>
+  <div id="certPrint"></div>
+</div></section>
+</main>
+<script src="../assets/js/catalogue.js"></script><script src="../assets/js/lab.js"></script>
+<script>
+(function () {
+  const L = LAB, $ = (id) => document.getElementById(id), esc = (s) => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  L.header('certs');
+  const box = $('courses'), member = L.isMember();
+  if (!member) box.innerHTML = `<div class="card" style="text-align:center"><div style="font-size:2rem">🎓</div><h3 style="margin:8px 0">Register free to earn certificates</h3><p class="muted">Certificates carry your verified name, so they are issued to registered learners. Your progress as a guest stays on this device and counts once you register here.</p><button class="btn btn-p" id="cReg" style="margin-top:14px">Register free</button></div>`;
+  const reg = $('cReg'); if (reg) reg.onclick = () => L.profileModal(() => location.reload());
+  Object.keys(L.COURSES).forEach(key => {
+    const s = L.courseStatus(key), el = document.createElement('div'); el.className = 'card ccard';
+    el.innerHTML = `<div><span class="kicker">${esc(s.short)}</span><h3 style="margin:6px 0 4px">${esc(s.title)}</h3>
+      <p class="tiny" style="color:var(--ink-2)">${s.completeMods.length} of ${s.mods.length} modules complete · ${s.simsDone} of ${s.sims} simulations · ${s.simsDone ? 'current average ' + s.score + '/100, grade ' + s.grade.letter : 'no simulation complete yet'}</p>
+      <div class="mchips">${s.mods.map(m => `<i class="${m.complete ? 'ok' : ''}" title="${esc(m.title)}: ${m.done}/${m.total}">${m.complete ? '✓ ' : ''}M${m.n} · ${m.done}/${m.total}</i>`).join('')}</div></div>
+      <div class="cbtns"><button class="btn ${s.participation ? 'btn-p' : 'btn-g'}" data-t="participation" ${s.participation && member ? '' : 'disabled'}>🏅 Participation certificate</button>
+      <button class="btn ${s.complete ? 'btn-p' : 'btn-g'}" data-t="completion" ${s.complete && member ? '' : 'disabled'}>🎓 Completion certificate${s.complete ? ' · Grade ' + s.grade.letter : ''}</button>
+      <span class="tiny" style="text-align:center">${s.complete ? 'Course complete. Well done!' : s.participation ? 'Complete every module for a graded certificate.' : 'Complete any one module to unlock.'}</span></div>`;
+    el.querySelectorAll('button[data-t]').forEach(b => b.onclick = () => show(key, b.dataset.t));
+    box.appendChild(el);
+  });
+  const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  const modList = (s, ns) => ns.map(n => { const m = s.mods.find(x => x.n === n); return `Module ${n}: ${esc(m.title)} (${m.total} simulation${m.total > 1 ? 's' : ''})`; });
+  const join = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join('; ') + ' and ' + a[a.length - 1];
+  function show(key, type) {
+    const c = L.issueCert(key, type), s = c.status, verify = L.ROOT + 'verify/?id=' + c.id;
+    const head = `<div class="frame"></div><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><img class="wm" src="../assets/icons/icon-512.png" alt="">`;
+    const brand = `<div class="brand"><img src="../assets/icons/icon-192.png" alt="">DECIDIAN MANAGEMENT LAB</div>`;
+    const foot = `<div class="foot"><div class="l">Date of issue<b>${fmt(c.date)}</b></div><div><div class="sig">Ravishankar S Ulle</div><b>Dr Ravishankar S Ulle</b>Prepared by, Decidian Management Lab</div><div class="r">Certificate ID<b>${c.id}</b>Verify at ${esc(L.ROOT.replace(/^https?:\/\//, ''))}verify/</div></div>`;
+    const comp = type === 'completion';
+    const body = comp
+      ? `has successfully completed all <b>${s.mods.length} modules and ${s.sims} simulations</b> of the course <b>${esc(s.title)}</b>, working through concept checks, decision missions, timed challenges and written reflections.`
+      : `has actively participated in the course <b>${esc(s.title)}</b> and completed ${join(modList(s, c.mods))}, including concept checks, decision missions, a timed challenge and written reflections.`;
+    const seal = comp ? `<div class="seal"><span class="g">${s.grade.letter}</span><span class="l">${s.grade.label.toUpperCase()}</span><span class="s">Score ${s.score}/100</span></div>`
+      : `<div class="seal p"><span class="g">🏅</span><span class="l">PARTICIPATION</span><span class="s">${c.mods.length} module${c.mods.length > 1 ? 's' : ''}</span></div>`;
+    let html = `<div class="cert">${head}${seal}<div class="in">${brand}<div class="kick">${comp ? 'COURSE COMPLETION · GRADED' : 'COURSE PARTICIPATION'}</div>
+      <h1>Certificate of ${comp ? 'Completion' : 'Participation'}</h1><div class="pre">This is to certify that</div><div class="name">${esc(c.name)}</div>
+      ${c.inst ? `<div class="inst">${esc(c.inst)}</div>` : ''}<div class="body">${body}</div>
+      <div class="skills">${['Decision making in real company cases', 'Quantitative analysis', 'Trade-off evaluation', 'Reflective writing', 'Bloom levels: apply to create'].map(x => `<span>${x}</span>`).join('')}</div>${foot}</div>
+      <div class="fine">Grades: A Excellent (85 to 100) · B Good (70 to 84) · C Developing (55 to 69) · D Beginning (below 55). Scores average Missions 1 to 3 and the Challenge of every simulation.</div></div>`;
+    if (comp) html += `<div class="cert sheet">${head}<div class="in">${brand}<h1 style="margin-top:1.6cqw">Grade sheet · ${esc(s.title)}</h1>
+      <div class="pre" style="text-align:center">${esc(c.name)} · Certificate ID ${c.id}</div>
+      <table><tr><th>Module</th><th>Title</th><th>Simulations</th><th>Average score</th><th>Grade</th></tr>
+      ${s.mods.map(m => { const g = L.gradeOf(m.score); return `<tr><td>M${m.n}</td><td>${esc(m.title)}</td><td>${m.done} of ${m.total}</td><td>${m.score}/100</td><td class="g">${g.letter} <span style="font-family:Inter;font-size:1cqw;font-weight:500">${g.label}</span></td></tr>`; }).join('')}
+      <tr class="tot"><td></td><td>Course (all ${s.sims} simulations)</td><td>${s.simsDone} of ${s.sims}</td><td>${s.score}/100</td><td class="g">${s.grade.letter} <span style="font-family:Inter;font-size:1cqw;font-weight:500">${s.grade.label}</span></td></tr></table>
+      <div class="foot" style="margin-top:auto"><div class="l">Date of issue<b>${fmt(c.date)}</b></div><div></div><div class="r">Verify at<b>${esc(L.ROOT.replace(/^https?:\/\//, ''))}verify/</b></div></div></div></div>`;
+    $('certPrint').innerHTML = html;
+    const d = new Date(c.date);
+    $('vLinked').href = 'https://www.linkedin.com/profile/add?' + new URLSearchParams({ startTask: 'CERTIFICATION_NAME', name: (comp ? 'Course Completion (Grade ' + s.grade.letter + '): ' : 'Course Participation: ') + s.title, organizationName: 'Decidian Management Lab', issueYear: d.getFullYear(), issueMonth: d.getMonth() + 1, certUrl: verify, certId: c.id });
+    $('vCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(verify).then(() => L.toast('Verification link copied'), () => L.toast(verify)); };
+    $('viewer').classList.add('on'); $('viewer').scrollIntoView({ behavior: 'smooth' });
+    if (comp && !matchMedia('(prefers-reduced-motion: reduce)').matches) L.confetti(180);
+  }
+  $('vPrint').onclick = () => print();
+  $('vClose').onclick = () => { $('viewer').classList.remove('on'); scrollTo({ top: 0, behavior: 'smooth' }); };
+  L.footer(); L.reveal && L.reveal();
+})();
+</script>
+</body></html>

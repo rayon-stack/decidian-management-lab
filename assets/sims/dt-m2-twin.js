@@ -21,7 +21,7 @@
   const BASE = { cap: 120, lab: 104, shift: 450, chg: 22, skus: 4, mixPen: 12000, margin: 3.2, wage: 900, bufCost: 25, note: 'Twin of a syrup bottling line at a pharma plant in Baddi, Himachal Pradesh. Four products must all be made every shift. Every run here is on the twin, so you can try as many plans as you like.' };
 
   SIMKIT.run({
-    id: 'dt-m2-twin', course: 'SOM', courseKey: 'som', module: 'M2', co: 'CO2', icon: '🪞', bloom: 'L3 to L4', minutes: 45,
+    id: 'dt-m2-twin', course: 'SOM', courseKey: 'som', module: 'M2', co: 'CO2', icon: '🖥️', bloom: 'L3 to L4', minutes: 45,
     title: 'Digital Twin What-if', tagline: 'Test speed, buffer, staffing and changeover plans on a digital twin of a Baddi pharma bottling line before touching the real one.',
     concept: {
       idea: { title: 'Try it on the twin, not on the floor.', html: `<p class="muted">A <b style="color:var(--ink)">digital twin</b> is a virtual model of a physical asset, line or network that is kept in step with real data. Michael Grieves introduced the concept in the early 2000s, and NASA used similar ideas for spacecraft. Today twins model machines, factories, warehouses, ports and whole supply chains.</p>

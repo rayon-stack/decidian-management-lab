@@ -13,7 +13,11 @@
   const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
   const state = load(); state.profile ||= {}; state.progress ||= {};
   const progress = (simId) => (state.progress[simId] ||= { done: {}, best: 0 });
-  const markDone = (simId, tab, score) => { const p = progress(simId); const first = !p.done[tab]; p.done[tab] = true; if (score != null && score !== '') { p.best = Math.max(p.best, score); p.scores = p.scores || {}; p.scores[tab] = Math.max(p.scores[tab] == null ? 0 : p.scores[tab], score); } save(state); if (first) track('complete', { tab, detail: score != null ? 'score ' + score : '' }); };
+  const markDone = (simId, tab, score) => {
+    const before = snapshot(simId);
+    const p = progress(simId); const first = !p.done[tab]; p.done[tab] = true; if (score != null && score !== '') { p.best = Math.max(p.best, score); p.scores = p.scores || {}; p.scores[tab] = Math.max(p.scores[tab] == null ? 0 : p.scores[tab], score); } save(state); if (first) track('complete', { tab, detail: score != null ? 'score ' + score : '' });
+    try { celebrate(simId, tab, score, before); } catch (e) {}
+  };
   const simPct = (simId) => { const p = state.progress[simId]; if (!p) return 0; return Math.round(Object.keys(p.done).length / 6 * 100); };
   const coursePct = (key) => { const sims = COURSES[key].modules.flatMap(m => m.sims); return Math.round(sims.reduce((a, s) => a + simPct(s.id), 0) / sims.length); };
 
@@ -30,7 +34,7 @@
     const data = JSON.stringify(body);
     try {
       if (beacon && navigator.sendBeacon) return navigator.sendBeacon(SCORE_URL, new Blob([data], { type: 'text/plain;charset=utf-8' }));
-      return fetch(SCORE_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: data });
+      return fetch(SCORE_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: data }).catch(() => false);
     } catch (e) { return false; }
   }
   // ---------- registration and access ----------
@@ -101,6 +105,82 @@
     document.body.appendChild(g); document.documentElement.style.overflow = 'hidden';
     g.querySelector('#gReg').onclick = () => profileModal();
   }
+
+  // ---------- grades, certificates and celebrations ----------
+  // Grades use the same four levels as every rubric: A Excellent, B Good, C Developing, D Beginning.
+  const GRADES = [[85, 'A', 'Excellent'], [70, 'B', 'Good'], [55, 'C', 'Developing'], [0, 'D', 'Beginning']];
+  const gradeOf = (sc) => { const g = GRADES.find(x => sc >= x[0]); return { letter: g[1], label: g[2] }; };
+  const SCORED = ['m1', 'm2', 'm3', 'ch'];
+  const simDone = (id) => { const p = state.progress[id]; return !!p && ['concept', 'm1', 'm2', 'm3', 'ch', 'rf'].every(k => p.done[k]); };
+  const simScore = (id) => { const p = state.progress[id]; if (!p || !p.scores) return 0; return Math.round(SCORED.reduce((a, k) => a + (p.scores[k] || 0), 0) / SCORED.length); };
+  function moduleStatus(key, m) {
+    const ids = m.sims.map(s => s.id), done = ids.filter(simDone);
+    const score = done.length ? Math.round(done.reduce((a, id) => a + simScore(id), 0) / done.length) : 0;
+    return { n: m.n, title: m.t, total: ids.length, done: done.length, complete: done.length === ids.length, score };
+  }
+  function courseStatus(key) {
+    const c = COURSES[key], mods = c.modules.map(m => moduleStatus(key, m)), ids = [...new Set(c.modules.flatMap(m => m.sims.map(s => s.id)))];
+    const doneIds = ids.filter(simDone), score = doneIds.length ? Math.round(doneIds.reduce((a, id) => a + simScore(id), 0) / doneIds.length) : 0;
+    const complete = mods.every(m => m.complete);
+    return { key, title: c.title, short: c.short, mods, completeMods: mods.filter(m => m.complete), complete, participation: mods.some(m => m.complete), score, grade: gradeOf(score), sims: ids.length, simsDone: doneIds.length };
+  }
+  const coursesOf = (id) => Object.keys(COURSES).filter(k => COURSES[k].modules.some(m => m.sims.some(s => s.id === id)));
+  function snapshot(id) { return { sim: simDone(id), courses: coursesOf(id).map(k => { const c = courseStatus(k); return { k, mods: c.completeMods.map(m => m.n), complete: c.complete }; }) }; }
+  const CHEER = {
+    A: [['🏆', 'Outstanding!'], ['🚀', 'Top decision maker!'], ['🌟', 'Brilliant call!']],
+    B: [['🎉', 'Great work!'], ['👏', 'Strong decisions!'], ['✨', 'Nicely done!']],
+    C: [['👍', 'Good effort!'], ['📈', 'You are getting there!']],
+    D: [['💪', 'Keep going!'], ['🌱', 'Every expert started here.']] };
+  const TIP = { A: 'Grade A · Excellent. You found the best plan.', B: 'Grade B · Good. A small tweak gets you to A.', C: 'Grade C · Developing. Read the debrief, then try once more.', D: 'Grade D · Beginning. Replay with the hints: you will climb fast.' };
+  const TABNAME = { m1: 'Mission 1', m2: 'Mission 2', m3: 'Mission 3', ch: 'Challenge', rf: 'Reflect', concept: 'Concept Clarity' };
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function confetti(n) {
+    if (calm()) return;
+    const cv = document.createElement('canvas'); cv.className = 'confetti'; document.body.appendChild(cv);
+    const W = cv.width = innerWidth, H = cv.height = innerHeight, x = cv.getContext('2d');
+    const cols = ['#19c3b2', '#5aa9ff', '#f5b72e', '#ff6b5b', '#8b7bff', '#e9f0fb'];
+    const P = Array.from({ length: n }, () => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 14, vy: -6 - Math.random() * 10, r: 4 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4, c: cols[Math.floor(Math.random() * cols.length)] }));
+    let t = 0; (function f() { t++; x.clearRect(0, 0, W, H);
+      P.forEach(p => { p.vy += 0.32; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.globalAlpha = Math.max(0, 1 - t / 150); x.fillStyle = p.c; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); });
+      if (t < 150) requestAnimationFrame(f); else cv.remove(); })();
+  }
+  function cheer(emoji, title, sub, link, big) {
+    document.querySelectorAll('.cheer').forEach(e => e.remove());
+    const c = document.createElement('div'); c.className = 'cheer' + (big ? ' big' : ''); c.setAttribute('role', 'status');
+    c.innerHTML = `<span class="em">${emoji}</span><div><b>${title}</b><span>${sub}</span>${link ? `<a href="${link[0]}">${link[1]}</a>` : ''}</div><button aria-label="Close">×</button>`;
+    document.body.appendChild(c); requestAnimationFrame(() => c.classList.add('on'));
+    const close = () => { c.classList.remove('on'); setTimeout(() => c.remove(), 400); };
+    c.querySelector('button').onclick = close; setTimeout(close, big ? 7000 : 4200);
+  }
+  function celebrate(id, tab, score, before) {
+    const after = snapshot(id), certUrl = ROOT + 'certificates/';
+    for (const c of after.courses) {   // biggest milestone first
+      const b = before.courses.find(x => x.k === c.k) || { mods: [], complete: false };
+      if (c.complete && !b.complete) { const cs = courseStatus(c.k); confetti(260); cheer('🎓', 'Course complete: ' + COURSES[c.k].title, 'Grade ' + cs.grade.letter + ' · ' + cs.grade.label + ' (' + cs.score + '/100). Your completion certificate is ready.', [certUrl, 'Get your certificate →'], true); return; }
+      const nm = c.mods.filter(n => b.mods.indexOf(n) < 0);
+      if (nm.length) { confetti(200); cheer('🏅', 'Module ' + nm[0] + ' complete!', b.mods.length ? 'Your participation certificate now lists this module.' : 'You have earned a participation certificate for ' + COURSES[c.k].title + '.', isMember() ? [certUrl, 'See your certificates →'] : null, true); return; }
+    }
+    if (after.sim && !before.sim) { const sc = simScore(id), g = gradeOf(sc); confetti(160); cheer('✅', 'Simulation complete!', 'All six tabs done. Average score ' + sc + '/100 · Grade ' + g.letter + '.', null, true); return; }
+    if (SCORED.indexOf(tab) < 0 || score == null || score === '') return;
+    const g = gradeOf(score), pick = CHEER[g.letter][Math.floor(Math.random() * CHEER[g.letter].length)];
+    if (g.letter === 'A') confetti(140); else if (g.letter === 'B') confetti(70);
+    cheer(pick[0], pick[1] + ' ' + TABNAME[tab] + ': ' + score + '/100', TIP[g.letter]);
+  }
+  // certificate identity: same learner, course and type always give the same ID
+  function certId(key, type) {
+    const p = state.profile, idn = (p.mode === 'ind' ? p.email : (p.code + ':' + p.roll)) || '';
+    const h = hash(idn.toLowerCase() + '|' + key + '|' + type).toString(36).toUpperCase().padStart(7, '0') + hash(type + idn + key).toString(36).toUpperCase().slice(0, 3);
+    return 'DML-' + COURSES[key].short + '-' + (type === 'completion' ? 'C' : 'P') + '-' + h;
+  }
+  function issueCert(key, type) {
+    const cs = courseStatus(key), id = certId(key, type), p = state.profile;
+    const mods = (type === 'completion' ? cs.mods : cs.completeMods).map(m => m.n), sig = type + '|' + mods.join(',') + '|' + (type === 'completion' ? cs.grade.letter + cs.score : '');
+    state.certs ||= {}; const prev = state.certs[id];
+    if (!prev || prev.sig !== sig) { state.certs[id] = { date: new Date().toISOString().slice(0, 10), sig, sent: false }; save(state); }
+    const rec = state.certs[id];
+    if (!rec.sent && isMember()) { post({ type: 'cert', id, certType: type, course: COURSES[key].short, grade: type === 'completion' ? cs.grade.letter : '', score: type === 'completion' ? cs.score : '', detail: 'Modules ' + mods.join(', ') + ' of ' + cs.mods.length, date: rec.date, ...who() }); rec.sent = true; save(state); }
+    return { id, type, date: rec.date, status: cs, name: p.name, inst: p.inst || '', mods };
+  }
   // ---------- UI helpers ----------
   function toast(msg) { let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
   const whoLabel = () => { const p = state.profile; return isMember() ? p.name.split(' ')[0] : p.status === 'pending' ? 'Pending' : 'Register'; };
@@ -113,7 +193,7 @@
       <a class="brand" href="${ROOT}"><span class="logo"><span>DM</span></span>Decidian Management Lab</a>
       <nav class="nav">
         <a href="${ROOT}" class="${active === 'home' ? 'on' : ''}">Home</a>
-        <a href="${ROOT}#courses">All courses</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
+        <a href="${ROOT}#courses">All courses</a><a href="${ROOT}certificates/" class="${active === 'certs' ? 'on' : ''}">Certificates</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
       </nav>
       <button class="btn btn-g install" id="instBtn" style="display:none;padding:8px 12px;font-size:.82rem">⬇ Install app</button>
       <button class="who" id="whoBtn"><span class="av">${initials(p.name)}</span><span class="nm">${whoLabel()}</span></button>
@@ -209,5 +289,5 @@
     add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' }); if (!document.querySelector('link[rel="icon"]')) add('link', { rel: 'icon', type: 'image/png', href: ROOT + 'assets/icons/icon-192.png' }); add('link', { rel: 'apple-touch-icon', href: ROOT + 'assets/icons/icon-192.png' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' }); })();
 
-  window.LAB = { ROOT, SCORE_URL, COURSES, state, save, progress, markDone, simPct, coursePct, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG, MODULE_OF };
+  window.LAB = { ROOT, SCORE_URL, COURSES, state, save, progress, markDone, simPct, coursePct, gradeOf, simDone, simScore, courseStatus, issueCert, celebrate, cheer, confetti, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG, MODULE_OF };
 })();

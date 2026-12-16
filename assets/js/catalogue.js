@@ -85,7 +85,7 @@
           S('dt-m1-servitize', 'Product to Service', '⚙️', 'Price pump-as-a-service and test the business model.', 'L3-L5'),
           S('dt-m2-oee', 'Smart Factory OEE', '📡', 'Add IoT sensors and see where losses hide.', 'L3-L4'),
           S('dt-m2-pdm', 'Predictive Maintenance', '🔧', 'Repair now or run on? Read the signals and decide.', 'L3-L5'),
-          S('dt-m2-twin', 'Digital Twin What-if', '🪞', 'Test a line change on the twin before the floor.', 'L3-L4'),
+          S('dt-m2-twin', 'Digital Twin What-if', '🖥️', 'Test a line change on the twin before the floor.', 'L3-L4'),
           S('dt-m2-ai', 'AI Forecast Duel', '🤖', 'Pit a learning model against a naive forecast.', 'L3-L4') ] },
         { n: 6, t: 'Leading Digital Transformation', c: '#19c3b2', sims: [
           S('dt-m3-portfolio', 'Use-case Portfolio', '🗂️', 'Fund the right projects within a fixed budget.', 'L4-L5'),

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verify a certificate | Decidian Management Lab</title><meta name="theme-color" content="#060f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/lab.css"></head>
+<body><main>
+<section class="sim-hero"><div class="wrap" style="max-width:760px">
+  <div class="crumb"><a href="../">Home</a><span>/</span><span>Verify a certificate</span></div>
+  <span class="kicker">For employers and institutions</span>
+  <h1 style="font-size:clamp(1.8rem,4.5vw,2.8rem);margin-top:10px">Verify a certificate</h1>
+  <p class="muted" style="margin-top:10px">Enter the certificate ID printed at the bottom right of a Decidian Management Lab certificate, for example DML-SCM-C-1A2B3C4XYZ.</p>
+  <div class="card" style="margin-top:18px">
+    <div class="field"><label class="tiny" for="vid">Certificate ID</label><input id="vid" autocomplete="off" placeholder="DML-..."></div>
+    <button class="btn btn-p" id="vgo" style="margin-top:6px">Verify</button>
+    <div id="vout" style="margin-top:18px"></div>
+  </div>
+</div></section>
+</main>
+<script src="../assets/js/catalogue.js"></script><script src="../assets/js/lab.js"></script>
+<script>
+(function () {
+  const L = LAB, $ = (id) => document.getElementById(id), esc = (s) => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  L.header('verify');
+  const out = $('vout'), inp = $('vid');
+  async function go() {
+    const id = inp.value.trim().toUpperCase(); if (!/^DML-[A-Z]+-[CP]-[A-Z0-9]+$/.test(id)) { out.innerHTML = '<p style="color:var(--coral)">That does not look like a certificate ID. It starts with DML-.</p>'; return; }
+    out.innerHTML = '<p class="muted">Checking...</p>'; history.replaceState(null, '', '?id=' + encodeURIComponent(id));
+    try {
+      const r = await fetch(L.SCORE_URL + '?' + new URLSearchParams({ action: 'cert', id })); const d = await r.json();
+      if (d && d.found) {
+        const course = Object.values(L.COURSES).find(c => c.short === d.course);
+        out.innerHTML = `<div style="display:flex;gap:14px;align-items:flex-start"><div style="font-size:2.2rem">✅</div><div><h3 style="margin:0 0 6px">Valid certificate</h3>
+          <p class="muted" style="line-height:1.7">Issued to <b style="color:var(--ink)">${esc(d.name)}</b>${d.inst ? ', ' + esc(d.inst) : ''}<br>
+          ${d.type === 'completion' ? 'Course completion' : 'Course participation'}: <b style="color:var(--ink)">${esc(course ? course.title : d.course)}</b>${d.grade ? ' · Grade <b style="color:var(--ink)">' + esc(d.grade) + '</b> (' + esc(d.score) + '/100)' : ''}<br>
+          ${esc(d.detail || '')}<br>Issued on ${esc(d.date)} · ID ${esc(d.id)}</p></div></div>`;
+      } else if (d && d.ok === false || (d && !('found' in d))) out.innerHTML = '<p style="color:var(--gold)">The verification service is not available right now. Please try again later.</p>';
+      else out.innerHTML = '<p style="color:var(--coral)">No certificate with this ID was found. Check the ID, or contact the learner.</p>';
+    } catch (e) { out.innerHTML = '<p style="color:var(--gold)">Could not reach the verification service. Check your connection and try again.</p>'; }
+  }
+  $('vgo').onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  const q = new URLSearchParams(location.search).get('id'); if (q) { inp.value = q; go(); }
+  L.footer();
+})();
+</script>
+</body></html>

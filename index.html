@@ -18,7 +18,7 @@
       <div>
         <span class="kicker reveal">Simulation lab · Prepared by Dr Ravishankar S Ulle</span>
         <h1 class="reveal" style="margin-top:14px">Make the call.<br><span class="grad">Feel the decisions.</span></h1>
-        <p class="lead reveal">A free simulation lab for management students in any university: supply chain, operations, operations research, business statistics and managerial economics. Step into real situations faced by companies such as P&amp;G, Toyota, Barilla and India&#39;s carmakers. Make the call, watch the system respond, and learn why it moved.</p>
+        <p class="lead reveal">A free simulation lab for management students in any university: supply chain, operations, operations research, business statistics and managerial economics. Step into real situations faced by companies such as P&amp;G, Toyota, Barilla and India&#39;s carmakers. Make the call, watch the system respond, and learn why it moved. <span style="color:var(--ink)">You build the decision skills that internships and placements look for, learn at your own pace, and earn free <a href="certificates/" style="color:var(--teal);text-decoration:underline">participation and graded completion certificates</a>.</span></p>
         <div class="ctas reveal">
           <a class="btn btn-p" href="#courses">Start a simulation →</a>
           <a class="btn btn-g" href="#how">How it works</a>
@@ -152,7 +152,7 @@
       setInterval(() => { t += 0.12; const p = 6 + 1.4 * Math.sin(t) + 0.5 * Math.sin(2.7 * t), sv = 90 + 6 * Math.sin(t + 1), sc = Math.round(70 + 20 * Math.sin(t / 1.7));
         $('hdProfit').textContent = '₹' + p.toFixed(1) + ' L'; $('hdSvc').textContent = Math.round(sv) + '%'; $('hdScore').textContent = sc; }, 140);
     }
-    const steps = [['01', 'Concept', '💡', '#19c3b2', 'Learn the idea'], ['02', 'Mission 1', '🧭', '#5aa9ff', 'Try with hints'], ['03', 'Mission 2', '🎛️', '#5aa9ff', 'Decide over rounds'], ['04', 'Mission 3', '⚡', '#f5b72e', 'Handle a shock'], ['05', 'Challenge', '⏱️', '#ff6b5b', 'Compete, timed'], ['06', 'Reflect', '🪞', '#8b7bff', 'See the best plan']];
+    const steps = [['01', 'Concept', '💡', '#19c3b2', 'Learn the idea'], ['02', 'Mission 1', '🧭', '#5aa9ff', 'Try with hints'], ['03', 'Mission 2', '🎛️', '#5aa9ff', 'Decide over rounds'], ['04', 'Mission 3', '⚡', '#f5b72e', 'Handle a shock'], ['05', 'Challenge', '⏱️', '#ff6b5b', 'Compete, timed'], ['06', 'Reflect', '📝', '#8b7bff', 'See the best plan']];
     const g = document.getElementById('loopNodes');
     if (g) {
       g.innerHTML = steps.map((s, k) => { const a = -Math.PI / 2 + k * Math.PI / 3, x = 260 + 140 * Math.cos(a), y = 200 + 140 * Math.sin(a);

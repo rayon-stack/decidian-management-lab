@@ -1,11 +1,11 @@
-// Decidian Management Lab data collector, version 6
+// Decidian Management Lab data collector, version 7 (adds certificates)
 // v6: scores and events are split into one tab per course group, so no single tab grows too large.
 // Open to learners from any university:
 //  - independent learners register with name, email and institution and get instant access
 //  - faculty request a class; the site owner approves it; the faculty member gets a class code and a dashboard PIN
 //  - class students register with the class code; classes can be Open (instant) or Roster (checked against the Roster tab)
 // Stores scores and usage, and serves each faculty member only their own classes.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const PIN = 'CHANGE-THIS-PIN'; // the site owner's admin PIN; set it before deploying and never share it
 const SITE = 'https://rayon-stack.github.io/decidian-management-lab/';
 
@@ -19,6 +19,7 @@ const CLASS_HEAD = ['Class Code','Class Name','Institution','Faculty Name','Facu
 const LEARNER_HEAD = ['Timestamp','Learner ID','Name','Email','Institution','Programme','Country','Class Code','Roll No','Status','Consent'];
 const REG_HEAD = ['Timestamp','Roll No','Name','Section','Status','Decided At','Class Code'];
 const REQ_HEAD = ['Timestamp','Type','Learner ID','Name','Detail','Status'];
+const CERT_HEAD = ['Timestamp','Certificate ID','Type','Course','Grade','Score','Detail','Issued On','Learner ID','Name','Institution','Class Code'];
 
 // ---------- helpers ----------
 // ---------- course groups: one Scores tab and one Events tab per group ----------
@@ -207,8 +208,24 @@ function classDecide_(code, approve) {
 }
 
 // ---------- writes ----------
+function writeCert_(d) {
+  const sh = tab_('Certificates', CERT_HEAD), id = norm_(d.id);
+  const row = [new Date(), id, clip_(d.certType, 20), clip_(d.course, 20), clip_(d.grade, 2), d.score === undefined ? '' : d.score,
+    clip_(d.detail, 200), "'" + clip_(d.date, 20), clip_(d.roll, 80), clip_(d.name, 80), clip_(d.institution, 120), clip_(d.classCode, 20)];
+  const ids = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().map(r => norm_(r[0])) : [];
+  const at = ids.indexOf(id);
+  if (at >= 0) sh.getRange(at + 2, 1, 1, row.length).setValues([row]); else sh.appendRow(row);   // one row per certificate, updated on re-issue
+}
+function certLookup_(id) {
+  id = norm_(id); if (!id) return { found: false };
+  const r = objs_('Certificates').find(o => norm_(o['Certificate ID']) === id);
+  if (!r) return { found: false };
+  const day = (v) => v instanceof Date ? Utilities.formatDate(v, 'Asia/Kolkata', 'yyyy-MM-dd') : String(v || '').replace(/^'/, '').slice(0, 10);
+  return { found: true, id, type: r['Type'], course: r['Course'], grade: r['Grade'], score: r['Score'], detail: r['Detail'], date: day(r['Issued On']), name: r['Name'], inst: r['Institution'] };   // no email or roll number
+}
 function write_(d) {
   lock_(() => {
+    if (d.type === 'cert') { writeCert_(d); return; }
     if (d.type === 'event') {
       const sh = tab_('Events' + group_(d.course), EVENT_HEAD);
       sh.appendRow([new Date(), clip_(d.event, 30), clip_(d.course, 60), clip_(d.module, 20), clip_(d.sim, 80), clip_(d.tab, 40),
@@ -273,6 +290,7 @@ function doGet(e) {
       write_({ type: 'score', course: 'TEST', sim: 'Connection test', mission: 'Test row', name: 'Site owner', score: 100, max: 100 });
       return out_({ ok: true, version: VERSION, msg: 'Test row added to the Scores tab' });
     }
+    if (p.action === 'cert') return out_(Object.assign({ ok: true, version: VERSION }, certLookup_(p.id)));
     if (p.action === 'check') return out_(Object.assign({ ok: true, version: VERSION }, check_(p)));
     if (p.action === 'classreq') return out_(Object.assign({ version: VERSION }, classRequest_(p)));
     if (p.action === 'delreq') {
@@ -300,7 +318,7 @@ function setup() {
   ensureHead_(tab_('Roster', ROSTER_HEAD), ROSTER_HEAD);
   ensureHead_(tab_('Registrations', REG_HEAD), REG_HEAD);
   const cs = tab_('Classes', CLASS_HEAD); ensureHead_(cs, CLASS_HEAD);
-  tab_('Learners', LEARNER_HEAD); tab_('Requests', REQ_HEAD);
+  tab_('Learners', LEARNER_HEAD); tab_('Requests', REQ_HEAD); tab_('Certificates', CERT_HEAD);
   const have = classes_().map(c => c.code);
   const sec = ss_().getSheetByName('Sections');
   if (sec && sec.getLastRow() >= 2) {
