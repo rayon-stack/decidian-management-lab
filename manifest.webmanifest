@@ -1,6 +1,6 @@
 {
-  "name": "Management Lab",
-  "short_name": "Management Lab",
+  "name": "Decidian Management Lab",
+  "short_name": "Decidian Lab",
   "description": "Free simulation lab for Supply Chain Management and Digital Transformation in Systems and Operations Management.",
   "start_url": "./",
   "scope": "./",

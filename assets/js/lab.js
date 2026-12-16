@@ -1,4 +1,4 @@
-/* Management Lab core: catalogue, profile, progress, scoring, seeded scenarios */
+/* Decidian Management Lab core: catalogue, profile, progress, scoring, seeded scenarios */
 (function () {
   const SRC = document.currentScript.src;
   const ROOT = SRC.replace(/assets\/js\/lab\.js.*$/, '');
@@ -110,7 +110,7 @@
     const p = state.profile;
     const h = document.createElement('header'); h.className = 'topbar';
     h.innerHTML = `<div class="wrap">
-      <a class="brand" href="${ROOT}"><span class="logo"><span>ML</span></span>Management Lab</a>
+      <a class="brand" href="${ROOT}"><span class="logo"><span>DM</span></span>Decidian Management Lab</a>
       <nav class="nav">
         <a href="${ROOT}" class="${active === 'home' ? 'on' : ''}">Home</a>
         <a href="${ROOT}#courses">All courses</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
@@ -194,7 +194,7 @@
 
   function footer() {
     const f = document.createElement('footer');
-    f.innerHTML = `<div class="wrap"><span>Management Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
+    f.innerHTML = `<div class="wrap"><span>Decidian Management Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
     document.body.appendChild(f);
   }
 

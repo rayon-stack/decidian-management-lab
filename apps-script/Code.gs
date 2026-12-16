@@ -1,4 +1,4 @@
-// Management Lab data collector, version 6
+// Decidian Management Lab data collector, version 6
 // v6: scores and events are split into one tab per course group, so no single tab grows too large.
 // Open to learners from any university:
 //  - independent learners register with name, email and institution and get instant access
@@ -193,13 +193,13 @@ function classDecide_(code, approve) {
   let mailed = false;
   if (approve && res['Faculty Email']) {
     try {
-      MailApp.sendEmail(String(res['Faculty Email']), 'Your Management Lab class is ready',
-        'Dear ' + res['Faculty Name'] + ',\n\nYour class "' + res['Class Name'] + '" on Management Lab is approved.\n\n' +
+      MailApp.sendEmail(String(res['Faculty Email']), 'Your Decidian Management Lab class is ready',
+        'Dear ' + res['Faculty Name'] + ',\n\nYour class "' + res['Class Name'] + '" on Decidian Management Lab is approved.\n\n' +
         'Class code for your students: ' + res['Class Code'] + '\n' +
         'Your faculty dashboard PIN: ' + res['Faculty PIN'] + '\n\n' +
         'Students open ' + SITE + ', press Register, choose "I have a class code" and enter the code.\n' +
         'Your dashboard: ' + SITE + 'faculty/ (enter your PIN). It shows only your own students.\n\n' +
-        'Please keep the PIN private.\n\nDr Ravishankar S Ulle\nManagement Lab');
+        'Please keep the PIN private.\n\nDr Ravishankar S Ulle\nDecidian Management Lab');
       mailed = true;
     } catch (e) { mailed = false; }
   }
@@ -288,7 +288,7 @@ function doGet(e) {
       if (!w.admin) return out_({ ok: false, version: VERSION, error: 'Only the site owner can approve classes' });
       return out_(Object.assign({ version: VERSION }, classDecide_(p.code, p.action === 'classapprove')));
     }
-    return out_({ ok: true, version: VERSION, msg: 'Management Lab endpoint is running' });
+    return out_({ ok: true, version: VERSION, msg: 'Decidian Management Lab endpoint is running' });
   } catch (err) { return out_({ ok: false, version: VERSION, error: String(err) }); }
 }
 

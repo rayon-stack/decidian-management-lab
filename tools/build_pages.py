@@ -15,7 +15,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'assets/sims/*.js'))):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{title} | Management Lab</title>
+<title>{title} | Decidian Management Lab</title>
 <meta name="theme-color" content="#060f1f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">

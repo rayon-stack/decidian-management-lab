@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Faculty dashboard | Management Lab</title>
+<title>Faculty dashboard | Decidian Management Lab</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#060f1f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,7 +56,7 @@
 
   <div id="dash" style="display:none;padding:30px 0">
     <div class="sec-head">
-      <div><span class="kicker">Management Lab · Faculty</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:8px">Who is learning, and how well</h1>
+      <div><span class="kicker">Decidian Management Lab · Faculty</span><h1 style="font-size:clamp(1.7rem,4vw,2.6rem);margin-top:8px">Who is learning, and how well</h1>
       <p class="muted" id="stamp" style="margin-top:6px"></p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-g" id="refresh">↻ Refresh</button><button class="btn btn-g" id="logout">Lock</button></div>
     </div>
@@ -264,9 +264,9 @@
   const URL_ = window.URL;
   document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
     const D = filtered(), day = new Date().toLocaleDateString('en-CA');
-    if (b.dataset.dl === 'scores') download('Management-Lab-scores-' + day + '.csv', csv(D.scores, Object.keys(D.scores[0] || { Timestamp: '' })));
-    if (b.dataset.dl === 'events') download('Management-Lab-usage-' + day + '.csv', csv(D.events, Object.keys(D.events[0] || { Timestamp: '' })));
-    if (b.dataset.dl === 'students') download('Management-Lab-students-' + day + '.csv', csv(students(D).map(s => ({ 'Roll No': s.roll, Name: s.name, Section: s.section, Simulations: s.sims.size, 'Missions done': s.done, 'Average score': s.scores.length ? avg(s.scores).toFixed(1) : '', 'Minutes': Math.round(s.secs / 60), 'Last seen': s.last })), ['Roll No', 'Name', 'Section', 'Simulations', 'Missions done', 'Average score', 'Minutes', 'Last seen']));
+    if (b.dataset.dl === 'scores') download('Decidian-Management-Lab-scores-' + day + '.csv', csv(D.scores, Object.keys(D.scores[0] || { Timestamp: '' })));
+    if (b.dataset.dl === 'events') download('Decidian-Management-Lab-usage-' + day + '.csv', csv(D.events, Object.keys(D.events[0] || { Timestamp: '' })));
+    if (b.dataset.dl === 'students') download('Decidian-Management-Lab-students-' + day + '.csv', csv(students(D).map(s => ({ 'Roll No': s.roll, Name: s.name, Section: s.section, Simulations: s.sims.size, 'Missions done': s.done, 'Average score': s.scores.length ? avg(s.scores).toFixed(1) : '', 'Minutes': Math.round(s.secs / 60), 'Last seen': s.last })), ['Roll No', 'Name', 'Section', 'Simulations', 'Missions done', 'Average score', 'Minutes', 'Last seen']));
   });
 
   ['fCourse', 'fSec', 'fFrom'].forEach(id => $(id).addEventListener('change', render));

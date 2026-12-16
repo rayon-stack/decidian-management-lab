@@ -1,4 +1,4 @@
-/* Management Lab catalogue: the one file that registers every course, module and simulation.
+/* Decidian Management Lab catalogue: the one file that registers every course, module and simulation.
    To add a course: add an entry to COURSES and create <hub>/index.html that calls renderHub('<key>').
    S(...) = a simulation that belongs to this course. X(...) = a simulation shared from another course
    (it keeps the access rule of its home course). LIVE is rewritten by tools/build_pages.py. */

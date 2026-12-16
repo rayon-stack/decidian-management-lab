@@ -1,4 +1,4 @@
-# Management Lab simulation spec (frozen, version 1)
+# Decidian Management Lab simulation spec (frozen, version 1)
 
 Every simulation is one file in `assets/sims/<id>.js`. The file is the spec. The page is generated from it.
 
