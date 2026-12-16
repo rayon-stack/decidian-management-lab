@@ -3,7 +3,7 @@
    S(...) = a simulation that belongs to this course. X(...) = a simulation shared from another course
    (it keeps the access rule of its home course). LIVE is rewritten by tools/build_pages.py. */
 (function () {
-  const LIVE = {"bs-abtest": "statistics/ab-test-lab/", "bs-bayes": "statistics/diagnostic-test-bayes/", "bs-corr": "statistics/correlation-or-causation/", "bs-describe": "statistics/delivery-promise-analytics/", "bs-normal": "statistics/normal-distribution-at-work/", "bs-regress": "statistics/price-elasticity-regression/", "bs-sample": "statistics/survey-sample-size/", "bs-test": "statistics/hypothesis-test-room/", "dt-m1-maturity": "som/maturity-diagnostic/", "dt-m1-servitize": "som/product-to-service/", "dt-m1-sorter": "som/digitize-digitalize-transform/", "dt-m2-ai": "som/ai-forecast-duel/", "dt-m2-oee": "som/smart-factory-oee/", "dt-m2-pdm": "som/predictive-maintenance/", "dt-m2-twin": "som/digital-twin-what-if/", "dt-m3-adoption": "som/adoption-curve/", "dt-m3-portfolio": "som/use-case-portfolio/", "dt-m3-roadmap": "som/roadmap-builder/", "dt-m4-cyber": "som/cyber-incident-response/", "dt-m4-data": "som/data-quality-cleanup/", "dt-m4-legacy": "som/legacy-integration/", "dt-m4-reskill": "som/reskilling-planner/", "dt-m5-agent": "som/human-or-ai-agent/", "dt-m5-scenario": "som/industry-5-scenarios/", "me-cost": "economics/cost-curves-and-scale/", "me-discrim": "economics/price-discrimination/", "me-elastic": "economics/elasticity-pricing-desk/", "me-macro": "economics/macro-shocks-desk/", "me-market": "economics/market-power-pricing/", "me-oligo": "economics/oligopoly-pricing-game/", "me-prod": "economics/production-function/", "or-assign": "or/assignment-problem/", "or-game": "or/two-player-game-theory/", "or-ip": "or/capital-budgeting-integer/", "or-lp": "or/product-mix-lp/", "or-markov": "or/brand-switching-markov/", "or-montecarlo": "or/monte-carlo-simulation/", "or-sens": "or/shadow-price-desk/", "or-transport": "or/transportation-problem/", "scm-contract": "scm/supply-contracts/", "scm-eoq": "scm/eoq-quantity-discounts/", "scm-fc": "scm/forecasting-studio/", "scm-m1-drivers": "scm/six-drivers/", "scm-m1-fit": "scm/strategic-fit/", "scm-m1-spice": "scm/spice-route/", "scm-m2-cog": "scm/centre-of-gravity/", "scm-m2-network": "scm/network-designer/", "scm-m2-omni": "scm/omni-channel/", "scm-m3-3pl": "scm/3pl-contract/", "scm-m3-mode": "scm/mode-choice/", "scm-m3-monsoon": "scm/monsoon-trade/", "scm-m3-route": "scm/route-builder/", "scm-m4-auction": "scm/auction-scorecard/", "scm-m4-kraljic": "scm/kraljic-sorter/", "scm-m4-tlc": "scm/landed-cost/", "scm-m4-toc": "som/bottleneck-factory/", "scm-m5-carbon": "scm/carbon-cut-planner/", "scm-m5-case": "scm/tech-business-case/", "scm-m5-resilience": "scm/disruption-resilience/", "scm-m5-tower": "scm/control-tower/", "scm-nego": "scm/supplier-negotiation/", "scm-nv": "scm/newsvendor-festival-stock/", "scm-pool": "scm/risk-pooling/", "scm-reverse": "scm/returns-reverse-logistics/", "scm-rm": "scm/revenue-management/", "scm-scor": "scm/scor-scorecard/", "scm-sop": "scm/sop-aggregate-planning/", "scm-ss": "scm/safety-stock-service-level/", "scm-wh": "scm/warehouse-slotting/", "som-balance": "som/line-balancing/", "som-blueprint": "som/service-blueprint/", "som-capability": "som/process-capability-six-sigma/", "som-capacity": "som/capacity-decision-trees/", "som-layout": "som/facility-layout/", "som-lean": "som/lean-flow-kanban/", "som-learning": "som/learning-curve-work-study/", "som-location": "som/location-break-even/", "som-mrp": "som/mrp-explosion/", "som-ppm": "som/product-process-matrix/", "som-priorities": "som/competitive-priorities/", "som-productivity": "som/productivity-tracker/", "som-project": "som/project-planner-cpm/", "som-queue": "som/queue-lab/", "som-schedule": "som/shop-floor-scheduling/", "som-spc": "som/spc-control-room/"};
+  const LIVE = {"bs-abtest": "statistics/ab-test-lab/", "bs-anova": "statistics/anova-store-trial/", "bs-bayes": "statistics/diagnostic-test-bayes/", "bs-chisq": "statistics/chi-square-audit/", "bs-ci": "statistics/warranty-reserve-interval/", "bs-corr": "statistics/correlation-or-causation/", "bs-describe": "statistics/delivery-promise-analytics/", "bs-discrete": "statistics/poisson-spare-parts/", "bs-logistic": "statistics/logistic-credit-scoring/", "bs-multireg": "statistics/multiple-regression-builder/", "bs-normal": "statistics/normal-distribution-at-work/", "bs-regress": "statistics/price-elasticity-regression/", "bs-sample": "statistics/survey-sample-size/", "bs-test": "statistics/hypothesis-test-room/", "dt-m1-maturity": "som/maturity-diagnostic/", "dt-m1-servitize": "som/product-to-service/", "dt-m1-sorter": "som/digitize-digitalize-transform/", "dt-m2-ai": "som/ai-forecast-duel/", "dt-m2-oee": "som/smart-factory-oee/", "dt-m2-pdm": "som/predictive-maintenance/", "dt-m2-twin": "som/digital-twin-what-if/", "dt-m3-adoption": "som/adoption-curve/", "dt-m3-portfolio": "som/use-case-portfolio/", "dt-m3-roadmap": "som/roadmap-builder/", "dt-m4-cyber": "som/cyber-incident-response/", "dt-m4-data": "som/data-quality-cleanup/", "dt-m4-legacy": "som/legacy-integration/", "dt-m4-reskill": "som/reskilling-planner/", "dt-m5-agent": "som/human-or-ai-agent/", "dt-m5-scenario": "som/industry-5-scenarios/", "me-capital": "economics/capital-budgeting-npv/", "me-cost": "economics/cost-curves-and-scale/", "me-discrim": "economics/price-discrimination/", "me-elastic": "economics/elasticity-pricing-desk/", "me-macro": "economics/macro-shocks-desk/", "me-market": "economics/market-power-pricing/", "me-oligo": "economics/oligopoly-pricing-game/", "me-prod": "economics/production-function/", "me-regulate": "economics/regulating-natural-monopoly/", "me-risk": "economics/risk-analysis/", "me-transfer": "economics/transfer-pricing/", "me-utility": "economics/consumer-choice/", "or-assign": "or/assignment-problem/", "or-dp": "or/dynamic-programming/", "or-game": "or/two-player-game-theory/", "or-goal": "or/goal-programming/", "or-ip": "or/capital-budgeting-integer/", "or-lp": "or/product-mix-lp/", "or-markov": "or/brand-switching-markov/", "or-montecarlo": "or/monte-carlo-simulation/", "or-portfolio": "or/portfolio-nonlinear/", "or-replace": "or/replacement-model/", "or-sens": "or/shadow-price-desk/", "or-sequence": "or/johnson-sequencing/", "or-transport": "or/transportation-problem/", "scm-contract": "scm/supply-contracts/", "scm-eoq": "scm/eoq-quantity-discounts/", "scm-fc": "scm/forecasting-studio/", "scm-m1-drivers": "scm/six-drivers/", "scm-m1-fit": "scm/strategic-fit/", "scm-m1-spice": "scm/spice-route/", "scm-m2-cog": "scm/centre-of-gravity/", "scm-m2-network": "scm/network-designer/", "scm-m2-omni": "scm/omni-channel/", "scm-m3-3pl": "scm/3pl-contract/", "scm-m3-mode": "scm/mode-choice/", "scm-m3-monsoon": "scm/monsoon-trade/", "scm-m3-route": "scm/route-builder/", "scm-m4-auction": "scm/auction-scorecard/", "scm-m4-kraljic": "scm/kraljic-sorter/", "scm-m4-tlc": "scm/landed-cost/", "scm-m4-toc": "som/bottleneck-factory/", "scm-m5-carbon": "scm/carbon-cut-planner/", "scm-m5-case": "scm/tech-business-case/", "scm-m5-resilience": "scm/disruption-resilience/", "scm-m5-tower": "scm/control-tower/", "scm-nego": "scm/supplier-negotiation/", "scm-nv": "scm/newsvendor-festival-stock/", "scm-pool": "scm/risk-pooling/", "scm-reverse": "scm/returns-reverse-logistics/", "scm-rm": "scm/revenue-management/", "scm-scor": "scm/scor-scorecard/", "scm-sop": "scm/sop-aggregate-planning/", "scm-ss": "scm/safety-stock-service-level/", "scm-wh": "scm/warehouse-slotting/", "som-balance": "som/line-balancing/", "som-blueprint": "som/service-blueprint/", "som-capability": "som/process-capability-six-sigma/", "som-capacity": "som/capacity-decision-trees/", "som-layout": "som/facility-layout/", "som-lean": "som/lean-flow-kanban/", "som-learning": "som/learning-curve-work-study/", "som-location": "som/location-break-even/", "som-mrp": "som/mrp-explosion/", "som-ppm": "som/product-process-matrix/", "som-priorities": "som/competitive-priorities/", "som-productivity": "som/productivity-tracker/", "som-project": "som/project-planner-cpm/", "som-queue": "som/queue-lab/", "som-schedule": "som/shop-floor-scheduling/", "som-spc": "som/spc-control-room/"};
   const S = (id, t, ico, blurb, bloom, extra = {}) => ({ id, t, ico, blurb, bloom, status: LIVE[id] ? 'live' : 'soon', url: LIVE[id], ...extra });
   // a cross-listed simulation (x: true) lives in another course and keeps that course's access rule
   const X = (id, t, ico, blurb, bloom, from) => S(id, t, ico, blurb, bloom, { x: true, from });
@@ -103,15 +103,17 @@
       code: 'Operations Research', title: 'Operations Research', short: 'OR', color: '#f5b72e', glow: '#f5b72e',
       tag: 'For learners in any university · MBA, PGDM, BBA, BCom, MCom', hub: 'or/',
       modules: [
-        { n: 1, t: 'Linear Programming', c: '#f5b72e', sims: [
+        { n: 1, t: 'Linear and Goal Programming', c: '#f5b72e', sims: [
           S('or-lp', 'Product Mix LP', '📐', 'Find the most profitable mix within machine, labour and material limits.', 'L3-L4'),
-          S('or-sens', 'Shadow Price Desk', '💡', 'Decide which extra resource is worth buying, and at what price.', 'L4-L5') ] },
+          S('or-sens', 'Shadow Price Desk', '💡', 'Decide which extra resource is worth buying, and at what price.', 'L4-L5'),
+          S('or-goal', 'Goal Programming', '🎯', 'Balance profit, jobs and an export order when every target cannot be met.', 'L3-L5') ] },
         { n: 2, t: 'Transportation and Assignment', c: '#19c3b2', sims: [
           S('or-transport', 'Transportation Problem', '🚛', 'Ship cement from two plants to three markets at least cost.', 'L3-L4'),
           S('or-assign', 'Assignment Problem', '👷', 'Match engineers to sites so total time is lowest.', 'L3-L4'),
           X('scm-m2-network', 'India Network Designer', '🗺️', 'Open warehouses and assign markets: a facility location model.', 'L3-L5', 'SCM') ] },
-        { n: 3, t: 'Integer and Network Models', c: '#5aa9ff', sims: [
+        { n: 3, t: 'Integer, Network and Sequencing Models', c: '#5aa9ff', sims: [
           S('or-ip', 'Capital Budgeting (Integer)', '🧱', 'Pick whole projects within a budget, with dependencies.', 'L3-L5'),
+          S('or-sequence', 'Job Sequencing (Johnson\'s Rule)', '🗂️', 'Order print jobs through two machines to finish soonest.', 'L3-L4'),
           X('som-project', 'Project Planner: CPM and Crashing', '🏗️', 'Critical path and crashing as a network model.', 'L3-L5', 'SOM'),
           X('scm-m3-route', 'Route Builder', '🧭', 'Build delivery routes: a vehicle routing heuristic.', 'L3-L4', 'SCM') ] },
         { n: 4, t: 'Decisions under Uncertainty', c: '#8b7bff', sims: [
@@ -120,7 +122,11 @@
           S('or-montecarlo', 'Monte Carlo Simulation', '🎰', 'Simulate uncertain demand and lead time before you commit.', 'L3-L5'),
           X('som-capacity', 'Capacity and Decision Trees', '🌳', 'Decision trees, EMV and the value of information.', 'L3-L5', 'SOM'),
           X('som-queue', 'Queue Lab', '⏳', 'M/M/c queueing: staff to balance cost and waiting.', 'L3-L5', 'SOM'),
-          X('scm-eoq', 'EOQ and Quantity Discounts', '📦', 'The classic inventory model with price breaks.', 'L3-L4', 'SCM') ] }
+          X('scm-eoq', 'EOQ and Quantity Discounts', '📦', 'The classic inventory model with price breaks.', 'L3-L4', 'SCM') ] },
+        { n: 5, t: 'Dynamic, Replacement and Nonlinear Models', c: '#ff6b5b', sims: [
+          S('or-dp', 'Dynamic Programming: Sales Force', '🪜', 'Split medical reps across territories when one market needs critical mass.', 'L3-L5'),
+          S('or-replace', 'Replacement Model', '🚐', 'Diesel or electric vans, and the age to replace them.', 'L3-L5'),
+          S('or-portfolio', 'Portfolio Choice (Nonlinear)', '📈', 'Meet a return target with the least risk using equity, gold and bonds.', 'L3-L5') ] }
       ]
     },
     bs: {
@@ -131,24 +137,32 @@
           S('bs-describe', 'Delivery Promise Analytics', '⏱️', 'Mean, median or 90th percentile? Set a promise from skewed data.', 'L3-L4') ] },
         { n: 2, t: 'Probability and Distributions', c: '#19c3b2', sims: [
           S('bs-bayes', 'Diagnostic Test (Bayes)', '🧬', 'Read a positive test result correctly with base rates.', 'L3-L4'),
+          S('bs-discrete', 'Binomial and Poisson at Work', '🔧', 'Stock spare parts using Poisson demand and the critical ratio.', 'L3-L4'),
           S('bs-normal', 'Normal Distribution at Work', '⚖️', 'Set a filling machine so packs meet the declared quantity without giving product away.', 'L3-L4') ] },
         { n: 3, t: 'Sampling and Estimation', c: '#f5b72e', sims: [
+          S('bs-ci', 'Confidence Interval: Warranty Reserve', '🛡️', 'Set a reserve from a small sample with the right t bound.', 'L3-L5'),
           S('bs-sample', 'Survey Sample Size', '📋', 'Trade margin of error against survey cost.', 'L3-L4') ] },
         { n: 4, t: 'Hypothesis Testing', c: '#ff6b5b', sims: [
           S('bs-test', 'Hypothesis Test Room', '🧪', 'Choose the significance level when both errors cost money.', 'L3-L5'),
-          S('bs-abtest', 'A/B Test Lab', '🔬', 'Size and stop an online experiment without fooling yourself.', 'L3-L5') ] },
+          S('bs-abtest', 'A/B Test Lab', '🔬', 'Size and stop an online experiment without fooling yourself.', 'L3-L5'),
+          S('bs-chisq', 'Chi-Square Audit (Benford\'s Law)', '🕵️', 'Test first digits to decide which branches to audit.', 'L3-L5'),
+          S('bs-anova', 'ANOVA Store Trial', '🛒', 'Compare four shelf layouts and roll out only a real winner.', 'L3-L5') ] },
         { n: 5, t: 'Correlation, Regression and Time Series', c: '#5aa9ff', sims: [
           S('bs-corr', 'Correlation or Causation?', '🔗', 'Spot confounders before you spend on a "proven" driver.', 'L3-L5'),
           S('bs-regress', 'Price Elasticity Regression', '📉', 'Fit demand to price and set the profit-maximising price.', 'L3-L5'),
           X('scm-fc', 'Forecasting Studio', '📈', 'Moving averages, smoothing and seasonality.', 'L3-L4', 'SCM'),
-          X('som-spc', 'SPC Control Room', '📊', 'Control charts: statistics on the shop floor.', 'L3-L5', 'SOM') ] }
+          X('som-spc', 'SPC Control Room', '📊', 'Control charts: statistics on the shop floor.', 'L3-L5', 'SOM') ] },
+        { n: 6, t: 'Multiple and Logistic Regression', c: '#ff6b5b', sims: [
+          S('bs-multireg', 'Multiple Regression Model Builder', '🚗', 'Pick the variables that predict used-car prices on new data.', 'L4-L5'),
+          S('bs-logistic', 'Logistic Regression: Credit Approval', '💳', 'Score loan applicants and set a profit-maximising cut-off.', 'L4-L5') ] }
       ]
     },
     me: {
       code: 'Managerial Economics', title: 'Managerial Economics', short: 'ME', color: '#19c3b2', glow: '#5aa9ff',
       tag: 'For learners in any university · MBA, PGDM, BBA, BCom, MCom', hub: 'economics/',
       modules: [
-        { n: 1, t: 'Demand and Elasticity', c: '#19c3b2', sims: [
+        { n: 1, t: 'Consumer Choice, Demand and Elasticity', c: '#19c3b2', sims: [
+          S('me-utility', 'Consumer Choice: Budget and Utility', '🛍️', 'Spend a budget for the most satisfaction; see where demand comes from.', 'L3-L4'),
           S('me-elastic', 'Elasticity Pricing Desk', '🏷️', 'Use own, cross and income elasticity to price a product range.', 'L3-L4') ] },
         { n: 2, t: 'Production and Cost', c: '#5aa9ff', sims: [
           S('me-prod', 'Production Function', '⚙️', 'Mix labour and machines at least cost; see diminishing returns.', 'L3-L4'),
@@ -157,10 +171,15 @@
           S('me-market', 'Market Power Pricing', '👑', 'Set output where MR = MC, and see entry erode profit.', 'L3-L5'),
           S('me-oligo', 'Oligopoly Pricing Game', '♟️', 'Price against a rival who reacts: the prisoner\'s dilemma.', 'L4-L5'),
           S('me-discrim', 'Price Discrimination', '🎟️', 'Set prices for students, families and peak hours at a multiplex.', 'L3-L5'),
+          S('me-transfer', 'Transfer Pricing Between Divisions', '🔁', 'Set the internal price so both divisions act for the group.', 'L3-L5'),
           X('scm-rm', 'Revenue Management Desk', '🎫', 'Fare classes and overbooking.', 'L3-L5', 'SCM') ] },
         { n: 4, t: 'The Macro Environment', c: '#ff6b5b', sims: [
           S('me-macro', 'Macro Shocks Desk', '🌐', 'Respond to inflation, repo rate and rupee moves.', 'L4-L5'),
-          X('som-location', 'Location Break-even', '📍', 'Fixed and variable cost break-even.', 'L3-L4', 'SOM') ] }
+          X('som-location', 'Location Break-even', '📍', 'Fixed and variable cost break-even.', 'L3-L4', 'SOM') ] },
+        { n: 5, t: 'Investment, Risk and Regulation', c: '#8b7bff', sims: [
+          S('me-capital', 'Capital Budgeting: NPV and WACC', '🏗️', 'Pick a project and its financing when IRR and NPV disagree.', 'L3-L5'),
+          S('me-risk', 'Risk Analysis: Expansion', '🎲', 'Size a plant and hedge fuel when the board dislikes risk.', 'L4-L5'),
+          S('me-regulate', 'Regulating a Natural Monopoly', '🔥', 'Set a city gas tariff that maximises social welfare.', 'L4-L5') ] }
       ]
     }
   };

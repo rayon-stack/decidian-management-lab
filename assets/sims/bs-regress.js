@@ -102,6 +102,6 @@
       debrief: 'With the right model form and clean data, the elasticity formula gets close to the true best price.' },
     reflect: { title: 'From data to price', prompts: ['Which model, data choice and price did you pick in Mission 2, and what elasticity did you estimate?', 'Why did the straight-line model give a poorer price?', 'Name a product whose price you think is very elastic and one that is inelastic. How would you estimate each from data?'],
       rubric: [['Concepts', 'Correct use of least squares, R², elasticity and outliers', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Clear real products', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
-      next: 'Next: Forecasting Studio and SPC, shared from other courses.' }
+      next: 'Next: Forecasting Studio and SPC, shared from other courses, then the Multiple Regression Model Builder.' }
   });
 })();

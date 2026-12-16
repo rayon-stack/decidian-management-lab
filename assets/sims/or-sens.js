@@ -105,6 +105,6 @@
       debrief: 'Buy a resource only while its shadow price beats its cost, and recheck when another constraint starts to bind.' },
     reflect: { title: 'What is one more unit worth?', prompts: ['What did you buy in Mission 2, and why not the second filling shift?', 'Explain why a shadow price is valid only over a range.', 'Think of a resource in your college or workplace that is always short. How would you estimate its shadow price?'],
       rubric: [['Concepts', 'Correct use of shadow price and range', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Clear real example', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
-      next: 'Next module: the Transportation Problem.' }
+      next: 'Next: Goal Programming.' }
   });
 })();

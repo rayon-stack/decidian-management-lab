@@ -89,6 +89,6 @@
       debrief: 'Check the rules first, then look for combinations that use the budget fully with the highest total NPV.' },
     reflect: { title: 'All or nothing', prompts: ['Which projects did you fund in Mission 2, and why was the MRI left out?', 'Why does ranking by NPV per rupee fail when projects are indivisible?', 'Name a set of yes-or-no decisions in an organisation you know. Write two of its rules as binary constraints.'],
       rubric: [['Concepts', 'Correct binary constraints and IP logic', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Clear real example', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
-      next: 'Next: CPM and Route Builder, shared from other courses, then Markov chains.' }
+      next: 'Next: Job Sequencing (Johnson\'s Rule).' }
   });
 })();

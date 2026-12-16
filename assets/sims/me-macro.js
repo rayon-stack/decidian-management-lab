@@ -95,6 +95,6 @@
       debrief: 'Match price to inflation, pre-buy only when the rupee fall beats the interest cost, and lean into exports when the rupee weakens.' },
     reflect: { title: 'When the economy moves', prompts: ['What plan did you choose in Mission 2, and which shock mattered most?', 'Explain why a 12% price rise in a 6% inflation year can backfire.', 'Pick a recent RBI decision or rupee move. How did it affect a company or industry you follow?'],
       rubric: [['Concepts', 'Correct use of real prices, rates and exchange rates', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Clear real macro event', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
-      next: 'Next: Location Break-even, shared from Operations Management.' }
+      next: 'Next: Location Break-even, shared from Operations Management, then Capital Budgeting.' }
   });
 })();

@@ -92,6 +92,6 @@
       debrief: 'Charge most where demand is least elastic, keep fences tight and remember the margin from food and drink.' },
     reflect: { title: 'Different prices, same seat', prompts: ['What prices did you set in Mission 2, and why did weekend and student prices differ?', 'Explain why price discrimination needs fences.', 'Find two examples of price discrimination you have experienced. Which degree was each?'],
       rubric: [['Concepts', 'Correct use of degrees, elasticities and fences', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Clear personal examples', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
-      next: 'Next module: the Macro Shocks Desk.' }
+      next: 'Next: Transfer Pricing Between Divisions.' }
   });
 })();

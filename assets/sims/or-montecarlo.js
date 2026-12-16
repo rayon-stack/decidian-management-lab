@@ -100,6 +100,6 @@
       debrief: 'Size capacity to the distribution of feedstock, not its average, and use contracts to keep the chance of loss within limits.' },
     reflect: { title: 'Beyond the average', prompts: ['What plant and contract share did you choose, and what was the chance of loss?', 'Explain the flaw of averages using your own Mission 2 numbers.', 'Pick a decision you face that depends on an uncertain input. How would a simulation change your view of it?'],
       rubric: [['Concepts', 'Correct use of distributions, runs and risk measures', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Clear personal or business decision', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
-      next: 'Next: Decision Trees, Queues and EOQ, shared from other courses.' }
+      next: 'Next: Decision Trees, Queues and EOQ, shared from other courses, then Dynamic Programming.' }
   });
 })();

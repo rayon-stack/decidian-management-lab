@@ -88,6 +88,6 @@
       debrief: 'Size the test from traffic, base rate and the lift you care about, then decide once.' },
     reflect: { title: 'Experiment like a scientist', prompts: ['What test plan did you choose in Mission 2, and what were its power and false-positive rate?', 'Explain why stopping at the first significant result is misleading.', 'Suggest an A/B test for a website or app you use. What is the metric and how many users would you need?'],
       rubric: [['Concepts', 'Correct use of power, α and peeking', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Clear test design', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
-      next: 'Next module: Correlation or Causation?' }
+      next: 'Next: Chi-Square Audit (Benford\'s Law).' }
   });
 })();

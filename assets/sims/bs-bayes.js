@@ -91,6 +91,6 @@
       debrief: 'Higher base rates and bigger losses justify stricter action; rare fraud calls for gentle second checks.' },
     reflect: { title: 'What does a red flag mean?', prompts: ['Which rule and response did you choose in Mission 2, and what was the PPV?', 'Explain the base rate fallacy with your own numbers.', 'Think of an alarm or test in daily life (a smoke alarm, an exam result, a credit check). How often is a positive result wrong?'],
       rubric: [['Concepts', 'Correct use of prior, sensitivity, specificity and PPV', 'Mostly correct', 'Partly correct', 'Incorrect'], ['Evidence', 'Uses own numbers', 'One number', 'General', 'None'], ['Application', 'Clear real example', 'Reasonable but general', 'Vague', 'Missing'], ['Clarity', 'Clear and well organised', 'Mostly clear', 'Hard to follow in places', 'Unclear']],
-      next: 'Next: the Normal Distribution at Work.' }
+      next: 'Next: Binomial and Poisson at Work.' }
   });
 })();
