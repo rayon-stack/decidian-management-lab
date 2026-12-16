@@ -7,7 +7,7 @@
 // Stores scores and usage, and serves each faculty member only their own classes.
 const VERSION = 'v6';
 const PIN = 'CHANGE-THIS-PIN'; // the site owner's admin PIN; set it before deploying and never share it
-const SITE = 'https://rayon-stack.github.io/management-lab/';
+const SITE = 'https://rayon-stack.github.io/decidian-management-lab/';
 
 const SCORE_HEAD = ['Timestamp','Course','Module','CO','Bloom','Simulation','Mission','Roll No','Name','Section',
   'Team Code','Score','Max Score','Time (min)','Attempt','Reflection','Detail','Class Code','Institution'];
