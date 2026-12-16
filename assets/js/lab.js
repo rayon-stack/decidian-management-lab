@@ -111,6 +111,26 @@
     g.querySelector('#gReg').onclick = () => profileModal();
   }
 
+  // ---------- solo or multiplayer ----------
+  const MODE_KEY = 'lab.mode';
+  const mode = () => { try { return localStorage.getItem(MODE_KEY) === 'multi' ? 'multi' : 'solo'; } catch (e) { return 'solo'; } };
+  const setMode = (m) => { try { localStorage.setItem(MODE_KEY, m); } catch (e) {} track('mode', { detail: m }); };
+  const isoWeek = (d0) => { const d = new Date(Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate())); const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return d.getUTCFullYear() + '-W' + String(Math.ceil(((d - y0) / 86400000 + 1) / 7)).padStart(2, '0'); };
+  const inClass = () => state.profile.mode !== 'ind' && !!state.profile.code && isMember();
+  async function getJSON(q, cacheSecs) {
+    const key = 'lab.q.' + new URLSearchParams(q).toString();
+    if (cacheSecs) { try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < cacheSecs * 1000) return c.d; } catch (e) {} }
+    const r = await fetch(SCORE_URL + '?' + new URLSearchParams(q)); const d = await r.json();
+    if (cacheSecs) { try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch (e) {} }
+    return d;
+  }
+  // which competition a challenge belongs to: an open class contest for this simulation, or this week's open arena
+  async function contestFor(sim) {
+    if (inClass()) { try { const d = await getJSON({ action: 'contests', code: state.profile.code }, 60); const c = (d.contests || []).find(x => x.sim === sim); if (c) return { kind: 'class', key: 'contest:' + c.id, title: c.title }; } catch (e) {} }
+    const wk = isoWeek(new Date()); return { kind: 'arena', key: 'arena:' + sim + ':' + wk, title: 'Open Arena, week ' + wk.split('-W')[1] };
+  }
+  const boardUrl = (key) => ROOT + 'leaderboard/?key=' + encodeURIComponent(key);
+
   // ---------- grades, certificates and celebrations ----------
   // Grades use the same four levels as every rubric: A Excellent, B Good, C Developing, D Beginning.
   const GRADES = [[85, 'A', 'Excellent'], [70, 'B', 'Good'], [55, 'C', 'Developing'], [0, 'D', 'Beginning']];
@@ -170,6 +190,16 @@
     const g = gradeOf(score), pick = CHEER[g.letter][Math.floor(Math.random() * CHEER[g.letter].length)];
     if (g.letter === 'A') confetti(140); else if (g.letter === 'B') confetti(70);
     cheer(pick[0], pick[1] + ' ' + TABNAME[tab] + ': ' + score + '/100', TIP[g.letter]);
+    benchLine(id, tab, score);
+  }
+  // benchmark: how this score compares with the class and with everyone in the lab
+  async function benchLine(id, tab, score) {
+    try {
+      const d = await getJSON({ action: 'bench', sim: (META && META.sim) || id, code: inClass() ? state.profile.code : '' }, 300), m = TABNAME[tab];
+      const a = d.all && d.all[m], c = d.cls && d.cls[m], el = document.querySelector('.cheer div'); if (!el || (!a && !c)) return;
+      const parts = []; if (c && c.n >= 3) parts.push('Class average ' + Math.round(c.avg)); if (a && a.n >= 5) parts.push('All learners ' + Math.round(a.avg));
+      if (!parts.length) return; const b = document.createElement('span'); b.className = 'bm'; b.textContent = '📊 ' + parts.join(' · ') + ' · You ' + score; el.appendChild(b);
+    } catch (e) {}
   }
   // certificate identity: same learner, course and type always give the same ID
   function certId(key, type) {
@@ -198,14 +228,17 @@
       <a class="brand" href="${ROOT}"><span class="logo"><span>DM</span></span>Decidian Management Lab</a>
       <nav class="nav">
         <a href="${ROOT}" class="${active === 'home' ? 'on' : ''}">Home</a>
-        <a href="${ROOT}#courses">All courses</a><a href="${ROOT}certificates/" class="${active === 'certs' ? 'on' : ''}">Certificates</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
+        <a href="${ROOT}#courses">All courses</a>${mode() === 'multi' ? `<a href="${ROOT}arena/" class="${active === 'arena' ? 'on' : ''}">Arena</a>` : ''}<a href="${ROOT}certificates/" class="${active === 'certs' ? 'on' : ''}">Certificates</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
       </nav>
+      <button class="modebtn" id="modeBtn" title="Switch between solo play and multiplayer contests"></button>
       <button class="themebtn" id="themeBtn" aria-label="Switch day or night theme" title="Day or night theme"></button>
       <button class="btn btn-g install" id="instBtn" style="display:none;padding:8px 12px;font-size:.82rem">⬇ Install app</button>
       <button class="who" id="whoBtn"><span class="av">${initials(p.name)}</span><span class="nm">${whoLabel()}</span></button>
     </div>`;
     document.body.prepend(h);
     h.querySelector('#whoBtn').onclick = () => profileModal();
+    const mb = h.querySelector('#modeBtn'), mIcon = () => { const m = mode(); mb.innerHTML = m === 'multi' ? '👥 <span>Multiplayer</span>' : '👤 <span>Solo</span>'; mb.classList.toggle('on', m === 'multi'); };
+    mIcon(); mb.onclick = () => { const m = mode() === 'multi' ? 'solo' : 'multi'; setMode(m); mIcon(); toast(m === 'multi' ? 'Multiplayer on: Challenges join your class contest or this week\'s Open Arena. Find live games in the Arena.' : 'Solo mode: Challenges use your own team numbers.'); setTimeout(() => location.reload(), 900); };
     const tb = h.querySelector('#themeBtn'), icon = () => { tb.textContent = document.documentElement.dataset.theme === 'light' ? '🌙' : '☀️'; };
     icon(); tb.onclick = () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} setTheme(t); icon(); if (window.Chart && document.querySelector('canvas')) location.reload(); };
     recheck();
@@ -297,5 +330,5 @@
     add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' }); if (!document.querySelector('link[rel="icon"]')) add('link', { rel: 'icon', type: 'image/png', href: ROOT + 'assets/icons/icon-192.png' }); add('link', { rel: 'apple-touch-icon', href: ROOT + 'assets/icons/icon-192.png' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' }); })();
 
-  window.LAB = { ROOT, SCORE_URL, COURSES, state, save, progress, markDone, simPct, coursePct, gradeOf, simDone, simScore, courseStatus, issueCert, celebrate, cheer, confetti, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG, MODULE_OF };
+  window.LAB = { ROOT, SCORE_URL, COURSES, state, save, progress, markDone, post, who, mode, setMode, isoWeek, inClass, getJSON, contestFor, boardUrl, simPct, coursePct, gradeOf, simDone, simScore, courseStatus, issueCert, celebrate, cheer, confetti, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG, MODULE_OF };
 })();

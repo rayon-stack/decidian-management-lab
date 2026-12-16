@@ -45,7 +45,7 @@
         <div class="field"><label class="tiny" for="rqName">Your name</label><input id="rqName" autocomplete="name"></div>
         <div class="field"><label class="tiny" for="rqEmail">Official email</label><input id="rqEmail" type="email" autocomplete="email"></div>
         <div class="field"><label class="tiny" for="rqInst">University or institution</label><input id="rqInst" autocomplete="organization"></div>
-        <div class="grid g2"><div class="field"><label class="tiny" for="rqCourse">Course</label><select id="rqCourse"><option>Supply Chain Management</option><option>Systems and Operations Management</option><option>Operations Research</option><option>Business Analytics for Managers</option><option>Financial Accounting and Reporting</option><option>Marketing Management</option><option>Human Resource Management</option><option>Entrepreneurship Development</option><option>Several courses</option></select></div>
+        <div class="grid g2"><div class="field"><label class="tiny" for="rqCourse">Course</label><select id="rqCourse"><option>Supply Chain Management</option><option>Systems and Operations Management</option><option>Operations Research</option><option>Business Statistics</option><option>Managerial Economics</option><option>Business Analytics for Managers</option><option>Financial Accounting and Reporting</option><option>Marketing Management</option><option>Human Resource Management</option><option>Entrepreneurship Development</option><option>Several courses</option></select></div>
         <div class="field"><label class="tiny" for="rqClass">Class name</label><input id="rqClass" placeholder="e.g. MBA 2026 Section B"></div></div>
         <div class="field"><label class="tiny" for="rqAppr">Who can join</label><select id="rqAppr"><option value="Open">Anyone with the class code (instant)</option><option value="Roster">Only students I approve or list on a roster</option></select></div>
         <button class="btn btn-g" id="rqGo" style="width:100%;justify-content:center">Send request</button>
@@ -78,6 +78,33 @@
       <div class="card"><h3>Learners by institution</h3><p class="tiny" style="margin:4px 0 10px">Independent learners and class students who registered on the site.</p><div class="scroll"><table id="insts"></table></div></div>
       <div class="card"><h3>Deletion requests</h3><p class="tiny" style="margin:4px 0 10px">Delete the person's rows in Learners, Scores and Events, then mark the request Done in the Requests tab. Act within 30 days.</p><div class="scroll"><table id="dels"></table></div></div>
     </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px" id="mpCard">
+      <span class="kicker">Multiplayer</span><h3 style="margin:6px 0 4px">Class contests and market games</h3>
+      <p class="tiny" id="mpNote" style="margin-bottom:14px">Level 1: a contest gives every team in a class the same Challenge numbers and a live leaderboard. Level 2: a market game puts teams in one market for several rounds; you open each round and run the results.</p>
+      <div class="two">
+        <div><h4 style="margin-bottom:8px">New class contest</h4>
+          <div class="field"><label class="tiny" for="ctCls">Class</label><select id="ctCls" class="clsSel"></select></div>
+          <div class="field"><label class="tiny" for="ctSim">Simulation (its Challenge is the contest)</label><select id="ctSim"></select></div>
+          <div class="field"><label class="tiny" for="ctTitle">Title</label><input id="ctTitle" placeholder="e.g. Friday EOQ sprint"></div>
+          <button class="btn btn-p" id="ctGo">Start contest</button></div>
+        <div><h4 style="margin-bottom:8px">New market game</h4>
+          <div class="field"><label class="tiny" for="gmCls">Class</label><select id="gmCls" class="clsSel"></select></div>
+          <div class="field"><label class="tiny" for="gmType">Game</label><select id="gmType"><option value="scm">Supply Chain League (SCM): price, local or imported stock, transport, marketing</option><option value="ops">Operations League (Operations): price, output, shifts, lines, quality, maintenance</option></select></div>
+          <div class="grid g2"><div class="field"><label class="tiny" for="gmTeams">Teams (number, or codes like T1, T2, T3)</label><input id="gmTeams" value="4"></div><div class="field"><label class="tiny" for="gmRounds">Rounds</label><select id="gmRounds"><option>4</option><option selected>6</option><option>8</option></select></div></div>
+          <button class="btn btn-p" id="gmGo">Create game</button></div>
+      </div>
+      <div class="scroll" style="margin-top:18px"><table id="mpList"></table></div>
+      <div id="gmBoard" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px" id="asCard">
+      <span class="kicker">Assurance of learning</span><h3 style="margin:6px 0 4px">Module tests, peer reviews and benchmarks</h3>
+      <p class="tiny" style="margin-bottom:12px">Module tests are individual and timed; the first attempt is the official score. Peer ratings are 1 to 5 from teammates. Benchmarks compare your class average with every learner on the lab for the same step.</p>
+      <div class="seg" id="asTabs" style="grid-template-columns:repeat(3,1fr);max-width:520px"><button data-t="tests" class="on">Module tests</button><button data-t="peers">Peer reviews</button><button data-t="bench">Benchmarks</button></div>
+      <div class="scroll"><table id="asTable"></table></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-g" id="dlTests">⬇ Module tests (CSV)</button><button class="btn btn-g" id="dlPeers">⬇ Peer reviews (CSV)</button></div>
     </div>
 
     <div>
@@ -126,7 +153,7 @@
       RAW = d; try { sessionStorage.setItem('lab.pin', pin); } catch (e) {}
       $('lock').style.display = 'none'; $('dash').style.display = 'block';
       $('stamp').textContent = 'Data as of ' + new Date().toLocaleString('en-IN') + ' · ' + d.scores.length + ' score rows · ' + d.events.length + ' usage events';
-      fillFilters(); render(); regsPanel(); return true;
+      fillFilters(); render(); regsPanel(); mpPanel(); asPanel(); return true;
     } catch (e) { $('msg').textContent = 'Could not reach the Google Sheet. Check your connection.'; return false; }
   }
 
@@ -269,7 +296,53 @@
     if (b.dataset.dl === 'students') download('Decidian-Management-Lab-students-' + day + '.csv', csv(students(D).map(s => ({ 'Roll No': s.roll, Name: s.name, Section: s.section, Simulations: s.sims.size, 'Missions done': s.done, 'Average score': s.scores.length ? avg(s.scores).toFixed(1) : '', 'Minutes': Math.round(s.secs / 60), 'Last seen': s.last })), ['Roll No', 'Name', 'Section', 'Simulations', 'Missions done', 'Average score', 'Minutes', 'Last seen']));
   });
 
-  ['fCourse', 'fSec', 'fFrom'].forEach(id => $(id).addEventListener('change', render));
+  // ---------- multiplayer panel ----------
+  const PIN = () => sessionStorage.getItem('lab.pin') || '';
+  const call = async (q) => { const r = await fetch(URL + '?' + new URLSearchParams(Object.assign({ pin: PIN() }, q))); return r.json(); };
+  const ALLSIMS = Object.values(LAB.COURSES).flatMap(c => c.modules.flatMap(m => m.sims.filter(s => s.url && !s.x && !/beer/.test(s.id)).map(s => ({ id: s.id, t: c.short + ' · ' + s.t }))));
+  function mpPanel() {
+    if (!RAW.games) { $('mpNote').innerHTML = '<b style="color:var(--gold)">Multiplayer needs the Apps Script version 8.</b> The site owner should paste the new Code.gs, run setup, and deploy a new version.'; return; }
+    const cls = (RAW.classes || []).filter(c => c['Status'] === 'Approved');
+    document.querySelectorAll('.clsSel').forEach(sel => sel.innerHTML = cls.map(c => `<option value="${esc(c['Class Code'])}">${esc(c['Class Name'])} (${esc(c['Class Code'])})</option>`).join('') || '<option value="">No approved class yet</option>');
+    $('ctSim').innerHTML = ALLSIMS.map(s => `<option value="${s.id}">${esc(s.t)}</option>`).join('');
+    const when = (t) => t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const C = (RAW.contests || []).slice().reverse(), G = (RAW.games || []).slice().reverse();
+    const simName = (id) => (ALLSIMS.find(s => s.id === id) || { t: id }).t;
+    const rowsC = C.map(c => `<tr><td><span class="chip">Contest</span></td><td><b>${esc(c['Title'])}</b><br><span class="tiny">${esc(simName(c['Simulation']))} · class ${esc(c['Class Code'])} · ${esc(when(c['Created']))}</span></td><td>${esc(c['Status'])}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn btn-g" style="padding:6px 12px" target="_blank" href="${LAB.boardUrl('contest:' + c['Contest ID'])}">🏆 Leaderboard</a>${c['Status'] === 'Open' ? `<button class="btn btn-g" style="padding:6px 12px" data-cclose="${esc(c['Contest ID'])}">Close</button>` : ''}</div></td></tr>`);
+    const rowsG = G.map(g => { const st = g.status === 'Open' ? `Round ${g.round} of ${g.rounds} open · ${g.submitted.length}/${g.teams.length} teams submitted${g.deadline ? '<br><span class="tiny">closes ' + esc(when(g.deadline)) + '</span>' : ''}` : g.status === 'Results' ? `Round ${g.round} of ${g.rounds} results out` : g.status === 'Ready' ? 'Ready: open round 1' : 'Finished';
+      return `<tr><td><span class="chip t">Game</span></td><td><b>${esc(g.title)}</b><br><span class="tiny">${g.type === 'scm' ? 'Supply Chain League' : 'Operations League'} · class ${esc(g.code)} · teams ${esc(g.teams.join(', '))}</span></td><td>${st}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        ${g.status === 'Ready' || g.status === 'Results' ? `<select data-min="${g.id}" style="padding:6px"><option value="10">10 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="1440">1 day</option><option value="10080">1 week</option></select><button class="btn btn-p" style="padding:6px 12px" data-gopen="${g.id}">Open round ${g.round + 1}</button>` : ''}
+        ${g.status === 'Open' ? `<button class="btn btn-p" style="padding:6px 12px" data-grun="${g.id}">Run round ${g.round} now</button>` : ''}
+        <button class="btn btn-g" style="padding:6px 12px" data-gboard="${g.id}">Scoreboard</button>${g.status !== 'Finished' ? `<button class="btn btn-g" style="padding:6px 12px" data-gend="${g.id}">End</button>` : ''}</div></td></tr>`; });
+    $('mpList').innerHTML = rowsC.length + rowsG.length ? '<tr><th>Type</th><th>What</th><th>Status</th><th>Actions</th></tr>' + rowsG.concat(rowsC).join('') : '<tr><td class="tiny">No contests or games yet. Create one above; students see it in the Arena (Multiplayer mode).</td></tr>';
+    const act = async (btn, q, okMsg) => { btn.disabled = true; try { const d = await call(q); if (!d.ok) { LAB.toast(d.error || 'Could not update'); btn.disabled = false; return; } LAB.toast(typeof okMsg === 'function' ? okMsg(d) : okMsg); load(PIN()); } catch (e) { LAB.toast('Could not reach the Google Sheet'); btn.disabled = false; } };
+    document.querySelectorAll('[data-cclose]').forEach(b => b.onclick = () => act(b, { action: 'contestclose', id: b.dataset.cclose }, 'Contest closed'));
+    document.querySelectorAll('[data-gopen]').forEach(b => b.onclick = () => act(b, { action: 'gameopen', id: b.dataset.gopen, minutes: document.querySelector(`[data-min="${b.dataset.gopen}"]`).value }, d => 'Round ' + d.round + ' is open'));
+    document.querySelectorAll('[data-grun]').forEach(b => b.onclick = () => { const g = G.find(x => x.id === b.dataset.grun); if (g.submitted.length < g.teams.length && !confirm((g.teams.length - g.submitted.length) + ' team(s) have not submitted. They will repeat last round\'s decisions. Run now?')) return; act(b, { action: 'gamerun', id: b.dataset.grun }, d => 'Round ' + d.round + ' results are out' + (d.finished ? '. Game finished.' : '')); });
+    document.querySelectorAll('[data-gend]').forEach(b => b.onclick = () => { if (confirm('End this game now?')) act(b, { action: 'gameend', id: b.dataset.gend }, 'Game ended'); });
+    document.querySelectorAll('[data-gboard]').forEach(b => b.onclick = () => { const g = G.find(x => x.id === b.dataset.gboard);
+      $('gmBoard').innerHTML = `<div class="card" style="background:var(--glass)"><h4>${esc(g.title)} · scoreboard</h4>${g.board.length ? `<table style="margin-top:8px"><tr><th>Rank</th><th>Team</th><th>Balanced score</th><th>Profit (INR lakh)</th><th>Fill / reliability</th><th>Avg share</th></tr>${g.board.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.team)}</b></td><td>${x.score}</td><td>${x.cum}</td><td>${x.fill}%</td><td>${x.share}%</td></tr>`).join('')}</table>` : '<p class="tiny">No round has been run yet.</p>'}<p class="tiny" style="margin-top:8px">Students see the full market report for each round in the Arena.</p></div>`; });
+    $('ctGo').onclick = () => { if (!$('ctCls').value) return LAB.toast('No approved class'); act($('ctGo'), { action: 'contestnew', code: $('ctCls').value, sim: $('ctSim').value, title: $('ctTitle').value.trim() || 'Class contest' }, 'Contest started. Students see it in the Arena.'); };
+    $('gmGo').onclick = () => { if (!$('gmCls').value) return LAB.toast('No approved class'); const t = $('gmTeams').value.trim(), q = { action: 'gamenew', code: $('gmCls').value, type: $('gmType').value, rounds: $('gmRounds').value }; if (/^\d+$/.test(t)) q.n = t; else q.teams = t; act($('gmGo'), q, d => 'Game created with teams ' + d.teams.join(', ') + '. Tell each student their team code, then open round 1.'); };
+  }
+
+  // ---------- assessment panel ----------
+  let AS = 'tests';
+  const testRows = () => { const by = {}; filtered().scores.filter(r => r['Mission'] === 'Module test').sort((a, b) => String(a['Timestamp']).localeCompare(String(b['Timestamp']))).forEach(r => { const k = keyOf(r) + '|' + r['Simulation']; const v = pct(r); const o = by[k] || (by[k] = { roll: r['Roll No'], name: r['Name'], section: r['Section'], test: r['Simulation'], official: v, best: v, n: 0 }); o.best = Math.max(o.best, v); o.n++; }); return Object.values(by); };
+  const peerRows = () => { const by = {}; (RAW.peers || []).forEach(r => { const k = String(r['Peer']).trim().toLowerCase() + '|' + r['Class Code']; const o = by[k] || (by[k] = { peer: r['Peer'], team: r['Team'], cls: r['Class Code'], n: 0, c: [], k: [], r: [], notes: [] }); o.n++; ['c', 'k', 'r'].forEach((x, i) => { const v = Number(r[['Contribution', 'Collaboration', 'Reliability'][i]]); if (v) o[x].push(v); }); if (r['Comment']) o.notes.push(r['Comment']); }); return Object.values(by); };
+  function asPanel() {
+    document.querySelectorAll('#asTabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === AS); b.onclick = () => { AS = b.dataset.t; asPanel(); }; });
+    const f1 = (a) => a.length ? avg(a).toFixed(1) : '-';
+    if (AS === 'tests') { const T = testRows(); $('asTable').innerHTML = T.length ? '<tr><th>Roll No</th><th>Name</th><th>Section</th><th>Test</th><th>Official (first attempt)</th><th>Best</th><th>Attempts</th></tr>' + T.map(t => `<tr><td>${esc(t.roll)}</td><td>${esc(t.name)}</td><td>${esc(t.section)}</td><td>${esc(t.test)}</td><td><b>${t.official.toFixed(0)}%</b> ${LAB.gradeOf(t.official).letter}</td><td>${t.best.toFixed(0)}%</td><td>${t.n}</td></tr>`).join('') : '<tr><td class="tiny">No module tests yet. Students find a "Module test" link under every module on the course pages.</td></tr>'; }
+    if (AS === 'peers') { const R = peerRows(); $('asTable').innerHTML = R.length ? '<tr><th>Student rated</th><th>Team</th><th>Ratings</th><th>Contribution</th><th>Collaboration</th><th>Reliability</th><th>Latest comments</th></tr>' + R.map(p => `<tr><td><b>${esc(p.peer)}</b></td><td>${esc(p.team)}</td><td>${p.n}</td><td>${f1(p.c)}</td><td>${f1(p.k)}</td><td>${f1(p.r)}</td><td class="tiny">${p.notes.slice(-2).map(esc).join('<br>')}</td></tr>`).join('') : '<tr><td class="tiny">No peer reviews yet. Students rate teammates in the Arena.</td></tr>'; }
+    if (AS === 'bench') { const by = {}; filtered().scores.forEach(r => { const v = pct(r); if (v == null || !r['Simulation'] || !r['Mission'] || r['Mission'] === 'Reflect') return; const k = r['Simulation'] + '|' + r['Mission']; (by[k] ||= []).push(v); });
+      const B = Object.entries(by).map(([k, a]) => { const g = (RAW.bench || {})[k]; return { sim: k.split('|')[0], m: k.split('|')[1], cls: avg(a), n: a.length, all: g ? g[0] : null, an: g ? g[1] : 0 }; }).sort((a, b) => a.sim.localeCompare(b.sim) || a.m.localeCompare(b.m));
+      $('asTable').innerHTML = B.length ? '<tr><th>Simulation</th><th>Step</th><th>Your class</th><th>All learners</th><th>Difference</th></tr>' + B.map(b => { const d = b.all == null ? null : b.cls - b.all; return `<tr><td>${esc(b.sim)}</td><td>${esc(b.m)}</td><td>${b.cls.toFixed(0)}% <span class="tiny">(${b.n})</span></td><td>${b.all == null ? '-' : b.all.toFixed(0) + '% <span class="tiny">(' + b.an + ')</span>'}</td><td style="color:${d == null ? 'inherit' : d >= 0 ? 'var(--teal)' : 'var(--coral)'}">${d == null ? '-' : (d >= 0 ? '+' : '') + d.toFixed(0)}</td></tr>`; }).join('') : '<tr><td class="tiny">No scores yet.</td></tr>'; }
+  }
+  $('dlTests').onclick = () => download('Decidian-Management-Lab-module-tests-' + new Date().toLocaleDateString('en-CA') + '.csv', csv(testRows().map(t => ({ 'Roll No': t.roll, Name: t.name, Section: t.section, Test: t.test, 'Official %': t.official.toFixed(1), 'Best %': t.best.toFixed(1), Attempts: t.n })), ['Roll No', 'Name', 'Section', 'Test', 'Official %', 'Best %', 'Attempts']));
+  $('dlPeers').onclick = () => download('Decidian-Management-Lab-peer-reviews-' + new Date().toLocaleDateString('en-CA') + '.csv', csv(RAW.peers || [], ['Timestamp', 'Class Code', 'Context', 'Reviewer', 'Team', 'Peer', 'Contribution', 'Collaboration', 'Reliability', 'Comment']));
+
+  ['fCourse', 'fSec', 'fFrom'].forEach(id => $(id).addEventListener('change', () => { render(); asPanel(); }));
   $('q').addEventListener('input', render);
   $('go').onclick = () => load($('pin').value.trim());
   $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });

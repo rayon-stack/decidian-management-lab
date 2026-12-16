@@ -252,6 +252,7 @@
           <div class="mission-head"><div class="badge" style="background:rgba(${rgb},.15);color:${col};border:1px solid rgba(${rgb},.45)">${b}</div>
           <div style="flex:1;min-width:240px"><span class="kicker">${k === 'ch' ? 'Challenge' : 'Mission ' + (i + 1)} · ${esc(X.level)}</span><h2 style="margin-top:6px">${esc(X.title)}</h2><p class="muted">${X.brief}</p></div></div>
           ${k === 'ch' ? `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><b class="tmr">${X.minutes || 15}:00</b><span>Time left</span></div><div class="kpi"><b>${esc(LAB.state.profile.team || 'Not set')}</b><span>Team code (sets your own numbers)</span></div><div class="kpi"><b class="att">${(prog.att || {}).ch || 0}</b><span>Attempts so far</span></div><div class="kpi"><b>100</b><span>Maximum score</span></div></div>
+            <div class="card mpbar" style="margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="seg mpseg" style="min-width:220px"><button data-m="solo">👤 Solo</button><button data-m="multi">👥 Multiplayer</button></div><div class="tiny mpinfo" style="flex:1;min-width:220px"></div></div>
             <div class="card start" style="text-align:center;padding:30px"><h3>The clock starts when you press start.</h3><p class="muted" style="margin:10px auto 16px;max-width:560px">Your team code gives you your own numbers. Your score is saved automatically (and shared with your faculty if you joined a class). You may try again; each attempt is recorded.</p><button class="btn btn-p go">Start the Challenge</button></div>` : ''}
           ${X.hint ? `<div class="hint" style="margin-bottom:14px">${X.hint}</div>` : ''}
           <div class="body"></div><div class="card dn" style="display:none;margin-top:18px"></div></section>`; }).join('')}
@@ -302,22 +303,31 @@
       M[X.type]($('.body', P), X, api);
     }
 
+    let MP = null;   // multiplayer context for the challenge: { kind, key, title }
     function mountChallenge() {
       const X = cfg.challenge, P = document.querySelector('.panel[data-tab="ch"]');
+      const info = $('.mpinfo', P), seg = $('.mpseg', P), multi = LAB.mode() === 'multi';
+      seg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === LAB.mode()); b.onclick = () => { if (b.dataset.m === LAB.mode()) return; LAB.setMode(b.dataset.m); location.reload(); }; });
+      if (!multi) info.innerHTML = 'Solo: your team code gives you your own numbers. Switch to <b>Multiplayer</b> to play the same numbers as your class or the whole lab and appear on a leaderboard.';
+      else { info.textContent = 'Finding your contest...'; LAB.contestFor(SIM).then(c => { MP = c;
+        info.innerHTML = (c.kind === 'class' ? `<b>Class contest: ${esc(c.title)}.</b> Every team in your class gets the same numbers.` : `<b>${esc(c.title)}.</b> Everyone in the lab plays the same numbers this week.`) +
+          (LAB.isMember() ? '' : ' Register free to appear on the leaderboard.') + ` <a href="${LAB.boardUrl(c.key)}" target="_blank" rel="noopener" style="color:var(--teal);text-decoration:underline">Live leaderboard →</a>`;
+        $('.start p', P).textContent = 'Multiplayer: everyone in this contest gets the same numbers. Your best score counts on the leaderboard. You may try again; each attempt is recorded.'; }); }
       $('.go', P).onclick = () => {
         prog.att = prog.att || {}; const att = (prog.att.ch || 0); const t0 = Date.now(); let fin = false, ctl = null;
         $('.start', P).style.display = 'none'; $('.dn', P).style.display = 'none';
         const tmr = setInterval(() => { const left = Math.max(0, (X.minutes || 15) * 60 - Math.round((Date.now() - t0) / 1000)); $('.tmr', P).textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); if (!left && ctl && !fin) ctl.finish(); }, 1000);
-        const api = { uid: SIM.replace(/\W/g, '') + 'ch' + att, rng: rngFor('ch', att), seeded: true, done: (score, detail, html) => {
+        const mp = LAB.mode() === 'multi' ? MP : null;
+        const api = { uid: SIM.replace(/\W/g, '') + 'ch' + att, rng: mp ? LAB.rng(mp.key + '|' + SIM) : rngFor('ch', att), seeded: true, done: (score, detail, html) => {
           if (fin) return; fin = true; clearInterval(tmr);
           prog.att.ch = att + 1; LAB.save(LAB.state); $('.att', P).textContent = prog.att.ch;
           LAB.markDone(SIM, 'ch', score); drawTabs('ch');
           const mins = Math.round((Date.now() - t0) / 6000) / 10;
-          LAB.submit({ bloom: X.bloom || 'L5', mission: 'Challenge', score, max: 100, attempt: att + 1, minutes: mins, detail });
+          LAB.submit({ bloom: X.bloom || 'L5', mission: 'Challenge', score, max: 100, attempt: att + 1, minutes: mins, detail: (mp ? mp.key + ' ' : '') + (detail || '') });
           const box = $('.dn', P); box.style.display = 'block';
           box.innerHTML = `<span class="kicker">Challenge result</span><h2 style="margin:8px 0 14px">Score ${score} / 100</h2><div class="kpis">${html}</div>
             <p class="muted" style="margin-top:14px">${X.debrief || ''}</p><p class="tiny" style="margin-top:8px">Your score is saved to your record. Time used: ${mins} min.</p>
-            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-g again">Try again with new numbers</button><button class="btn btn-p nxt">Go to Reflect →</button></div>`;
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">${mp ? `<a class="btn btn-gold" href="${LAB.boardUrl(mp.key)}" target="_blank" rel="noopener">🏆 See the leaderboard</a>` : ''}<button class="btn btn-g again">${mp ? 'Try again (same numbers)' : 'Try again with new numbers'}</button><button class="btn btn-p nxt">Go to Reflect →</button></div>`;
           $('.again', box).onclick = () => { $('.body', P).innerHTML = ''; box.style.display = 'none'; $('.start', P).style.display = ''; $('.tmr', P).textContent = (X.minutes || 15) + ':00'; };
           $('.nxt', box).onclick = () => show('rf');
           box.scrollIntoView({ behavior: 'smooth', block: 'start' });

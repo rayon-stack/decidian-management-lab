@@ -18,7 +18,8 @@ function renderHub(key) {
     const el = document.createElement('div'); el.className = 'card mod reveal' + (i === 0 ? ' open' : '');
     el.innerHTML = `<div class="mod-h"><div class="num" style="background:${m.c}22;color:${m.c};border:1px solid ${m.c}55">M${m.n}</div>
       <div class="meta"><h3>${m.t}</h3><span class="tiny">Module ${m.n} · ${m.sims.length} simulations${LAB.open('M' + m.n) ? '' : ' · 🔒 Register free to open'}</span></div><span class="arrow">▾</span></div>
-      <div class="mod-b"><div><div class="sims">${m.sims.map(s => simCard(s, m)).join('')}</div></div></div>`;
+      <div class="mod-b"><div><div class="sims">${m.sims.map(s => simCard(s, m)).join('')}</div>
+        <a class="card testlink" href="${LAB.ROOT}test/?c=${key}&m=${m.n}" style="display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 16px"><span style="font-size:1.5rem">📝</span><span style="flex:1"><b>Module ${m.n} test</b><span class="tiny" style="display:block;color:var(--ink-2)">Individual, timed, about 12 questions on this module. Your first attempt is your official score.</span></span><span class="tiny" style="color:var(--teal);font-weight:600">Take the test →</span></a></div></div></div>`;
     el.querySelector('.mod-h').onclick = () => el.classList.toggle('open');
     box.appendChild(el);
   });

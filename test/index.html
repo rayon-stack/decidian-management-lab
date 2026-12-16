@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Module test | Decidian Management Lab</title><meta name="theme-color" content="#060f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/lab.css">
+<style>.tq{margin-bottom:14px}.tq .opts{display:grid;gap:8px;margin-top:10px}.tq .opt.right{border-color:var(--teal);background:rgba(25,195,178,.14)}.tq .opt.wrong{border-color:var(--coral);background:rgba(255,107,91,.12)}.tq .why{margin-top:8px}</style></head>
+<body><main>
+<section class="sim-hero"><div class="wrap" style="max-width:900px">
+  <div class="crumb"><a href="../">Home</a><span>/</span><a id="hubLink" href="../">Course</a><span>/</span><span>Module test</span></div>
+  <span class="kicker" id="tKick">Individual assessment</span>
+  <h1 style="font-size:clamp(1.7rem,4.2vw,2.7rem);margin-top:10px" id="tTitle">Module test</h1>
+  <p class="muted" style="margin-top:10px" id="tIntro"></p>
+</div></section>
+<section style="padding-top:6px"><div class="wrap" style="max-width:900px">
+  <div class="kpis" id="tKpis" style="margin-bottom:16px"></div>
+  <div id="tBody"><div class="card"><p class="muted">Preparing your questions...</p></div></div>
+</div></section>
+</main>
+<script src="../assets/js/catalogue.js"></script><script src="../assets/js/lab.js"></script>
+<script>
+(function () {
+  const L = LAB, $ = (id) => document.getElementById(id), esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  L.header('test');
+  const q = new URLSearchParams(location.search), key = q.get('c'), n = Number(q.get('m')), C = L.COURSES[key], M = C && C.modules.find(m => m.n === n);
+  if (!M) { $('tBody').innerHTML = '<div class="card"><p class="muted">This test was not found. Open it from a module on a course page.</p></div>'; L.footer(); return; }
+  $('hubLink').textContent = C.short; $('hubLink').href = L.ROOT + C.hub;
+  $('tTitle').textContent = C.short + ' · Module ' + n + ' test: ' + M.t;
+  $('tIntro').textContent = 'About 12 questions drawn from the simulations in this module: key ideas, and judgement calls like the ones in Mission 3. 15 minutes. Closed book. Your questions and their order are your own. Your first submitted attempt is your official score; later attempts are practice.';
+  const TKEY = 'test:' + key + ':M' + n, P = L.state.profile;
+  L.state.tests ||= {}; const rec = L.state.tests[TKEY] || { att: 0, first: null, best: null };
+  const kpis = () => $('tKpis').innerHTML = [['Official score', rec.first == null ? 'not taken' : rec.first + '%'], ['Best practice score', rec.best == null ? '-' : rec.best + '%'], ['Attempts', rec.att], ['Time allowed', '15 min']].map(([a, b]) => `<div class="kpi"><b>${esc(b)}</b><span>${esc(a)}</span></div>`).join('');
+  kpis();
+  if (!L.open('M' + n)) { $('tBody').innerHTML = '<div class="card" style="text-align:center"><p class="muted">Register free to open this module and its test.</p><button class="btn btn-p" id="reg" style="margin-top:12px">Register free</button></div>'; $('reg').onclick = () => L.profileModal(() => location.reload()); L.footer(); return; }
+
+  // load each simulation's spec without running it, then build a question bank
+  const BANK = []; window.SIMKIT = { run: (cfg) => BANK.push(cfg) };
+  const ids = [...new Set(M.sims.map(s => s.id))];
+  Promise.all(ids.map(id => new Promise(res => { const sc = document.createElement('script'); sc.src = L.ROOT + 'assets/sims/' + id + '.js'; sc.onload = res; sc.onerror = res; document.body.appendChild(sc); }))).then(build);
+
+  function build() {
+    const items = [];
+    BANK.forEach(cfg => {
+      (cfg.quiz || []).forEach(x => items.push({ sim: cfg.title, kind: 'Key idea', q: x.q, opts: x.o.map((t, i) => ({ t, ok: i === x.a })), why: '' }));
+      (cfg.missions || []).filter(m => m.type === 'choice').forEach(m => (m.rounds || []).forEach(r => {
+        if (!r.options || r.options.length < 2 || !m.score) return;
+        const val = (o) => { const s = Object.assign({}, m.start); Object.keys(o.fx || {}).forEach(k => s[k] = (s[k] || 0) + o.fx[k]); return m.score(s); };
+        const v = r.options.map(val), best = Math.max(...v); if (v.filter(x => x === best).length > 1) return;
+        items.push({ sim: cfg.title, kind: 'Judgement call', q: `<b>${esc(r.title)}.</b> ${esc(r.text)} Which is the better decision?`, html: true, opts: r.options.map((o, i) => ({ t: o.t, ok: v[i] === best })), why: (r.options[v.indexOf(best)] || {}).note || '' });
+      }));
+    });
+    if (items.length < 4) { $('tBody').innerHTML = '<div class="card"><p class="muted">This module does not have enough questions for a test yet.</p></div>'; L.footer(); return; }
+    $('tBody').innerHTML = `<div class="card" style="text-align:center;padding:30px"><h3>${rec.first == null ? 'Ready for your official attempt?' : 'Practice attempt'}</h3><p class="muted" style="margin:10px auto 16px;max-width:560px">${rec.first == null ? 'The clock starts when you press start. Your first submitted attempt is recorded as your official score' + (L.isMember() ? ' and shared with your faculty if you joined a class.' : '. Register to save it to your record.') : 'Your official score is ' + rec.first + '%. Practice attempts help you revise but do not change it.'}</p><button class="btn btn-p" id="start">Start the test</button></div>`;
+    $('start').onclick = () => run(items);
+    L.footer();
+  }
+  function run(items) {
+    const r = L.rng((P.email || P.roll || P.name || 'guest') + '|' + TKEY + '|' + rec.att);
+    const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    // balance: mix key ideas and judgement calls, at most 3 per simulation
+    const per = {}, pick = [];
+    shuffle(items).forEach(x => { if (pick.length >= 12) return; per[x.sim] = (per[x.sim] || 0) + 1; if (per[x.sim] <= 3) pick.push(x); });
+    const Q = pick.map(x => Object.assign({}, x, { opts: shuffle(x.opts) }));
+    const t0 = Date.now(), LIMIT = 15 * 60; let done = false;
+    $('tBody').innerHTML = `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><b id="tmr">15:00</b><span>Time left</span></div><div class="kpi"><b id="ans">0 / ${Q.length}</b><span>Answered</span></div></div>` +
+      Q.map((x, i) => `<div class="card tq" data-i="${i}"><span class="kicker">Question ${i + 1} · ${esc(x.kind)} · ${esc(x.sim)}</span><p style="margin-top:8px">${x.html ? x.q : esc(x.q)}</p><div class="opts">${x.opts.map((o, j) => `<button class="opt" data-j="${j}">${esc(o.t)}</button>`).join('')}</div><div class="tiny why"></div></div>`).join('') +
+      `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-p" id="submit">Submit my answers</button><span class="tiny">Unanswered questions score zero.</span></div>`;
+    const chosen = Array(Q.length).fill(null);
+    document.querySelectorAll('.tq').forEach(card => card.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (done) return; const i = +card.dataset.i; chosen[i] = +b.dataset.j; card.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); $('ans').textContent = chosen.filter(v => v != null).length + ' / ' + Q.length; }));
+    const tm = setInterval(() => { const left = Math.max(0, LIMIT - Math.round((Date.now() - t0) / 1000)); $('tmr').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); if (!left) finish(); }, 1000);
+    $('submit').onclick = finish;
+    function finish() {
+      if (done) return; done = true; clearInterval(tm);
+      const right = Q.filter((x, i) => chosen[i] != null && x.opts[chosen[i]].ok).length, score = Math.round(100 * right / Q.length), mins = Math.round((Date.now() - t0) / 6000) / 10;
+      const official = rec.first == null; rec.att++; if (official) rec.first = score; rec.best = Math.max(rec.best || 0, score); L.state.tests[TKEY] = rec; L.save(L.state); kpis();
+      if (L.isMember()) L.submit({ course: C.short, module: 'M' + n, sim: C.short + ' module test M' + n, mission: 'Module test', bloom: 'L2-L5', score: right, max: Q.length, attempt: rec.att, minutes: mins, detail: TKEY + (official ? ' official' : ' practice') + ' ' + right + '/' + Q.length });
+      document.querySelectorAll('.tq').forEach(card => { const i = +card.dataset.i; card.querySelectorAll('.opt').forEach(b => { const j = +b.dataset.j; if (Q[i].opts[j].ok) b.classList.add('right'); else if (chosen[i] === j) b.classList.add('wrong'); b.disabled = true; }); if (Q[i].why) card.querySelector('.why').textContent = 'Why: ' + Q[i].why; });
+      const g = L.gradeOf(score);
+      const box = document.createElement('div'); box.className = 'card'; box.style.marginBottom = '16px';
+      box.innerHTML = `<span class="kicker">${official ? 'Official result' : 'Practice result'}</span><h2 style="margin:8px 0">${right} of ${Q.length} correct · ${score}% · Grade ${g.letter} (${g.label})</h2><p class="muted">${official ? (L.isMember() ? 'Saved to your record.' : 'Register to save results to your record.') : 'Practice only: your official score stays ' + rec.first + '%.'} Correct answers are marked in green below. Time used: ${mins} min.</p><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><a class="btn btn-p" href="${L.ROOT + C.hub}">Back to the course</a><button class="btn btn-g" onclick="location.reload()">Practise again</button></div>`;
+      $('tBody').prepend(box); box.scrollIntoView({ behavior: 'smooth' });
+      if (score >= 70) L.confetti(score >= 85 ? 160 : 80);
+    }
+  }
+})();
+</script>
+</body></html>

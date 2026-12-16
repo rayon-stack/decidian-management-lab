@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leaderboard | Decidian Management Lab</title><meta name="theme-color" content="#060f1f"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/lab.css"></head>
+<body><main>
+<section class="sim-hero"><div class="wrap" style="max-width:1000px">
+  <div class="crumb"><a href="../">Home</a><span>/</span><a href="../arena/">Arena</a><span>/</span><span>Leaderboard</span></div>
+  <span class="kicker" id="lbKind">Leaderboard</span>
+  <h1 style="font-size:clamp(1.8rem,4.5vw,3rem);margin-top:10px" id="lbTitle">Leaderboard</h1>
+  <p class="muted" id="lbNote" style="margin-top:8px"></p>
+  <div class="gstat" style="margin-top:14px"><span class="chip t" id="lbLive">● Live · refreshes every 20 seconds</span><a class="btn btn-g" id="lbPlay" style="display:none">Play this challenge</a><button class="btn btn-g" id="lbFull">⛶ Full screen for the projector</button></div>
+</div></section>
+<section style="padding-top:6px"><div class="wrap" style="max-width:1000px">
+  <div class="card" id="teamCard" style="display:none;margin-bottom:18px"><span class="kicker">Teams</span><h3 style="margin:6px 0 10px">Team ranking (average of members' best scores)</h3><table class="lb" id="teams"></table></div>
+  <div class="card"><span class="kicker">Players</span><h3 style="margin:6px 0 10px">Best score per player</h3><table class="lb" id="players"></table></div>
+</div></section>
+</main>
+<script src="../assets/js/catalogue.js"></script><script src="../assets/js/lab.js"></script>
+<script>
+(function () {
+  const L = LAB, $ = (id) => document.getElementById(id), esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  L.header('arena');
+  const key = new URLSearchParams(location.search).get('key') || '', arena = key.indexOf('arena:') === 0;
+  const simId = arena ? key.split(':')[1] : '', all = Object.values(L.COURSES).flatMap(c => c.modules.flatMap(m => m.sims)), sim = all.find(s => s.id === simId);
+  $('lbKind').textContent = arena ? 'Open Arena · everyone in the lab, same numbers this week' : 'Class contest';
+  if (arena) { $('lbTitle').textContent = (sim ? sim.t : simId) + ' · week ' + (key.split('-W')[1] || ''); $('lbNote').textContent = 'Names are shortened to first name and initial. Play the Challenge in Multiplayer mode to join.';
+    if (sim && sim.url) { $('lbPlay').style.display = ''; $('lbPlay').href = L.ROOT + sim.url; } }
+  const me = (L.state.profile.name || '').trim();
+  const medal = (i) => ['🥇', '🥈', '🥉'][i] || (i + 1);
+  async function load() {
+    try {
+      const d = await L.getJSON({ action: 'board', key });
+      if (!d.ok) { $('players').innerHTML = '<tr><td class="muted">This leaderboard could not be found. Check the link.</td></tr>'; return; }
+      if (!arena && d.title) { const all = Object.values(LAB.COURSES).flatMap(c => c.modules.flatMap(m => m.sims)); $('lbTitle').textContent = d.title.replace(/ · ([a-z0-9-]+)/, (x, id) => { const f = all.find(y => y.id === id); return ' · ' + (f ? f.t : id); }); }
+      const top = Math.max(1, ...d.players.map(p => p.best));
+      $('players').innerHTML = d.players.length ? '<tr><th>Rank</th><th>Player</th><th>Best score</th><th>Attempts</th></tr>' + d.players.map((p, i) => `<tr><td class="rk">${medal(i)}</td><td><b>${esc(p.name)}</b><span class="tiny" style="display:block">${esc(arena ? p.inst : p.team ? 'Team ' + p.team : '')}</span></td><td><b>${p.best}</b><div class="bar"><i style="width:${p.best / top * 100}%"></i></div></td><td>${p.tries}</td></tr>`).join('') : '<tr><td class="muted">No scores yet. Be the first!</td></tr>';
+      if (d.teams && d.teams.length) { $('teamCard').style.display = ''; $('teams').innerHTML = '<tr><th>Rank</th><th>Team</th><th>Average</th><th>Best</th><th>Members</th></tr>' + d.teams.map((t, i) => `<tr><td class="rk">${medal(i)}</td><td><b>Team ${esc(t.team)}</b></td><td><b>${t.avg}</b></td><td>${t.best}</td><td>${t.members}</td></tr>`).join(''); }
+      $('lbLive').textContent = '● Live · updated ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) { $('lbLive').textContent = '● Offline · retrying'; }
+  }
+  load(); setInterval(load, 20000);
+  $('lbFull').onclick = () => document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  L.footer();
+})();
+</script>
+</body></html>

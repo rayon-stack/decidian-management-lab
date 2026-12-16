@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Multiplayer Arena | Decidian Management Lab</title><meta name="theme-color" content="#060f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/lab.css"></head>
+<body><main>
+<section class="sim-hero"><div class="wrap">
+  <div class="crumb"><a href="../">Home</a><span>/</span><span>Arena</span></div>
+  <span class="kicker">Multiplayer</span>
+  <h1 style="font-size:clamp(1.8rem,4.5vw,3rem);margin-top:10px">Multiplayer Arena</h1>
+  <p class="muted" style="margin-top:10px;max-width:780px">Compete in three ways. <b style="color:var(--ink)">Class games</b>: your team runs a company in a shared market against the other teams in your class, round by round. <b style="color:var(--ink)">Class contests</b>: every team plays the same Challenge numbers and races up a live leaderboard. <b style="color:var(--ink)">Open Arena</b>: everyone in the lab plays the same numbers each week.</p>
+  <div class="card" id="modeCard" style="margin-top:16px;display:none;align-items:center;gap:14px;flex-wrap:wrap"><span style="font-size:1.6rem">👤</span><span class="tiny" style="flex:1;min-width:220px">You are in <b>Solo</b> mode, so Challenges use your own team numbers. Switch to Multiplayer to join contests and the Open Arena.</span><button class="btn btn-p" id="toMulti">👥 Switch to Multiplayer</button></div>
+</div></section>
+
+<section style="padding-top:6px" id="gameSec"><div class="wrap">
+  <div class="sec-head"><div><span class="kicker">Level 2 · Class game</span><h2 style="margin-top:8px" id="gTitle">Your class game</h2></div><div class="gstat" id="gStat"></div></div>
+  <div id="gBody"></div>
+</div></section>
+
+<section style="padding-top:10px" id="contestSec"><div class="wrap">
+  <div class="sec-head"><div><span class="kicker">Level 1 · Class contests</span><h2 style="margin-top:8px">Contests in your class</h2></div></div>
+  <div id="cBody"></div>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+  <div class="sec-head"><div><span class="kicker">Open Arena · week <span id="wk"></span></span><h2 style="margin-top:8px">Same numbers for everyone this week</h2></div></div>
+  <div class="card"><p class="muted">Pick any simulation. In Multiplayer mode its Challenge uses this week's shared numbers, and your best score goes on a lab-wide leaderboard (first name and initial only). New numbers every Monday.</p>
+    <div class="grid g2" style="margin-top:14px"><div class="field"><label class="tiny" for="aCourse">Course</label><select id="aCourse"></select></div><div class="field"><label class="tiny" for="aSim">Simulation</label><select id="aSim"></select></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-p" id="aPlay">Play the Challenge</a><a class="btn btn-g" id="aBoard">🏆 This week's leaderboard</a></div></div>
+</div></section>
+
+<section style="padding-top:10px" id="peerSec"><div class="wrap">
+  <div class="sec-head"><div><span class="kicker">Assessment</span><h2 style="margin-top:8px">Rate your teammates</h2></div></div>
+  <div class="card" id="pBody"></div>
+</div></section>
+</main>
+<script src="../assets/js/catalogue.js"></script><script src="../assets/js/lab.js"></script>
+<script>
+(function () {
+  const L = LAB, $ = (id) => document.getElementById(id), esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  L.header('arena');
+  const P = L.state.profile, team = String(P.team || '').trim().toUpperCase(), inClass = L.inClass();
+  if (L.mode() !== 'multi') { $('modeCard').style.display = 'flex'; $('toMulti').onclick = () => { L.setMode('multi'); location.reload(); }; }
+  const needClass = (what) => `<div class="card" style="text-align:center"><div style="font-size:2rem">🎓</div><p class="muted" style="margin:8px auto 14px;max-width:560px">${what}</p>${L.isMember() ? '' : '<button class="btn btn-p" data-reg>Register free</button>'}</div>`;
+  const wireReg = (el) => el.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => L.profileModal(() => location.reload()));
+
+  // ---------- open arena picker ----------
+  const wk = L.isoWeek(new Date()); $('wk').textContent = wk.split('-W')[1];
+  const C = L.COURSES, keys = Object.keys(C);
+  $('aCourse').innerHTML = keys.map(k => `<option value="${k}">${esc(C[k].title)}</option>`).join('');
+  const fillSims = () => { const c = C[$('aCourse').value]; const sims = c.modules.flatMap(m => m.sims).filter(s => s.url && !s.x && !/beer/.test(s.id)); $('aSim').innerHTML = sims.map(s => `<option value="${s.id}">${esc(s.t)}</option>`).join(''); setLinks(); };
+  const setLinks = () => { const id = $('aSim').value, s = keys.flatMap(k => C[k].modules.flatMap(m => m.sims)).find(x => x.id === id); $('aPlay').href = s ? L.ROOT + s.url : '#'; $('aBoard').href = L.boardUrl('arena:' + id + ':' + wk); $('aPlay').onclick = () => L.setMode('multi'); };
+  $('aCourse').onchange = fillSims; $('aSim').onchange = setLinks; fillSims();
+
+  // ---------- class contests ----------
+  if (!inClass) $('cBody').innerHTML = needClass('Class contests are run by your faculty. Register with your class code to see them. Independent learners can compete in the Open Arena below.');
+  else L.getJSON({ action: 'contests', code: P.code }).then(d => {
+    const list = d.contests || [], all = keys.flatMap(k => C[k].modules.flatMap(m => m.sims));
+    $('cBody').innerHTML = list.length ? '<div class="grid g2">' + list.map(c => { const s = all.find(x => x.id === c.sim); return `<div class="card"><span class="kicker">Open contest</span><h3 style="margin:6px 0">${esc(c.title)}</h3><p class="tiny">${esc(s ? s.t : c.sim)} · everyone in your class gets the same numbers</p><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">${s && s.url ? `<a class="btn btn-p" href="${L.ROOT + s.url}" data-multi>Play the Challenge</a>` : ''}<a class="btn btn-g" href="${L.boardUrl('contest:' + c.id)}">🏆 Leaderboard</a></div></div>`; }).join('') + '</div>' : '<div class="card"><p class="muted">No contest is open in your class right now. Your faculty starts contests from their dashboard.</p></div>';
+    $('cBody').querySelectorAll('[data-multi]').forEach(a => a.onclick = () => L.setMode('multi'));
+  }).catch(() => $('cBody').innerHTML = '<div class="card"><p class="muted">Could not load contests. Check your connection.</p></div>');
+  wireReg($('cBody'));
+
+  // ---------- class game ----------
+  let G = null, timer = null, lastSig = '';
+  const fmt = (v, dp) => typeof v === 'number' ? v.toLocaleString('en-IN', { maximumFractionDigits: dp, minimumFractionDigits: dp }) : esc(v);
+  function countdown() {
+    if (!G || G.status !== 'Open' || !G.deadline) return '';
+    const s = Math.max(0, Math.round((new Date(G.deadline) - Date.now()) / 1000));
+    return s ? `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left` : '⏱ Time is up: results on the next refresh';
+  }
+  function statusChips() {
+    const st = { Ready: ['Waiting for round 1', ''], Open: ['Round ' + G.round + ' of ' + G.rounds + ' open', ' t'], Results: ['Round ' + G.round + ' results are in', ' t'], Finished: ['Game finished', ''] }[G.status] || [G.status, ''];
+    $('gStat').innerHTML = `<span class="chip${st[1]}">${st[0]}</span>${G.status === 'Open' ? `<span class="chip" id="cd">${countdown()}</span>` : ''}<span class="chip">Your team: ${esc(team || 'not set')}</span>`;
+  }
+  function form() {
+    const D = G.def.decisions, cur = G.mine || {};
+    const last = G.results.filter(r => r.team === team).sort((a, b) => b.round - a.round)[0];
+    return `<div class="card" style="margin-bottom:18px"><span class="kicker">Round ${G.round} decisions</span><h3 style="margin:6px 0 4px">${G.mine ? '✅ Your team has submitted. You can still change it until the round closes.' : 'Agree as a team, then one person submits.'}</h3>
+      <p class="tiny" style="margin-bottom:14px">${G.mine ? 'Last saved by ' + esc(G.mineBy) + '. ' : ''}Any member can submit; the last submission before the round closes counts. If your team does not submit, last round's decisions are used.${last ? ' Last round you sold ' + fmt(last.r.sales, 1) + ' at a profit of INR ' + fmt(last.r.profit, 1) + ' lakh.' : ''}</p>
+      <div class="gform">${D.map(k => { const v = cur[k.id] != null ? cur[k.id] : k.value; return k.options
+        ? `<div class="field"><label class="tiny" for="d_${k.id}">${esc(k.label)}</label><select id="d_${k.id}">${k.options.map(o => `<option value="${o[0]}"${String(o[0]) === String(v) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></div>`
+        : `<div class="field"><label class="tiny" for="d_${k.id}">${esc(k.label)}<output id="o_${k.id}">${fmt(+v, 0)}</output></label><input type="range" id="d_${k.id}" min="${k.min}" max="${k.max}" step="${k.step}" value="${v}"></div>`; }).join('')}</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap"><button class="btn btn-p" id="gSend">Submit our decisions</button><span class="tiny" id="gMsg"></span></div></div>`;
+  }
+  function resultsTable(round) {
+    const rows = G.results.filter(r => r.round === round); if (!rows.length) return '';
+    const K = G.def.kpis, port = rows.some(r => r.r.port);
+    rows.sort((a, b) => (b.r.profit || 0) - (a.r.profit || 0));
+    return `<div class="card" style="margin-bottom:18px"><span class="kicker">Market report · round ${round}</span><h3 style="margin:6px 0 10px">What every team did and got</h3>${port ? '<div class="hint" style="margin-bottom:10px">⚓ Port congestion this quarter: imports due now were held at the port and arrive next quarter.</div>' : ''}
+      <div class="scroll"><table class="lb"><tr><th>Team</th><th>Price (INR)</th>${K.map(k => `<th>${esc(k[1])}</th>`).join('')}</tr>${rows.map(r => `<tr class="${r.team === team ? 'me' : ''}"><td><b>${esc(r.team)}</b>${r.r.submitted ? '' : '<span class="tiny" style="display:block">no decision: last round reused</span>'}</td><td>${fmt(r.r.price, 0)}</td>${K.map(k => `<td>${fmt(r.r[k[0]], k[2])}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+  }
+  function scoreboard() {
+    if (!G.board.length) return '';
+    const top = Math.max(1, ...G.board.map(b => b.score));
+    return `<div class="card" style="margin-bottom:18px"><span class="kicker">Scoreboard after round ${G.results.length ? Math.max(...G.results.map(r => r.round)) : 0}</span><h3 style="margin:6px 0 4px">Balanced score</h3><p class="tiny" style="margin-bottom:10px">${esc(G.def.weights)}</p>
+      <table class="lb"><tr><th>Rank</th><th>Team</th><th>Score</th><th>Profit so far (INR lakh)</th><th>${G.type === 'scm' ? 'Avg fill rate' : 'Avg delivery reliability'}</th><th>Avg share</th></tr>${G.board.map((b, i) => `<tr class="${b.team === team ? 'me' : ''}"><td class="rk">${['🥇', '🥈', '🥉'][i] || i + 1}</td><td><b>${esc(b.team)}</b></td><td><b>${b.score}</b><div class="bar"><i style="width:${b.score / top * 100}%"></i></div></td><td>${fmt(b.cum, 1)}</td><td>${b.fill}%</td><td>${b.share}%</td></tr>`).join('')}</table></div>`;
+  }
+  function render() {
+    statusChips(); $('gTitle').textContent = G.title;
+    if (!G.inGame) { $('gBody').innerHTML = `<div class="card"><p class="muted">${G.title} is running with teams ${G.teams.join(', ')}. Your team code is ${team ? '<b>' + esc(team) + '</b>, which is not in this game' : 'not set'}. Ask your faculty which team you are in, then set it with the button below.</p><button class="btn btn-p" id="setTeam" style="margin-top:12px">Set my team code</button></div>` + scoreboard();
+      $('setTeam').onclick = () => L.profileModal(() => location.reload()); return; }
+    const lastR = G.results.length ? Math.max(...G.results.map(r => r.round)) : 0;
+    let h = `<div class="card" style="margin-bottom:18px"><span class="kicker">${G.type === 'scm' ? 'Supply chain' : 'Operations'} · ${G.teams.length} teams · ${G.rounds} rounds</span><p class="muted" style="margin-top:8px">${esc(G.def.story)}</p></div>`;
+    if (G.status === 'Open') h += form();
+    else if (G.status === 'Ready') h += '<div class="card" style="margin-bottom:18px"><p class="muted">The game is set up. Your faculty will open round 1 soon. This page updates by itself.</p></div>';
+    else if (G.status === 'Results') h += '<div class="card" style="margin-bottom:18px"><p class="muted">Study the market report below with your team. Your faculty will open the next round soon.</p></div>';
+    else h += `<div class="card" style="margin-bottom:18px"><h3>🏁 Game over</h3><p class="muted" style="margin-top:6px">${G.type === 'scm' ? 'Look back: did your stock follow the seasons? Did imports save money, or leave you short when ships were held at the port? Teams that planned stock to forecast demand, kept a buffer and priced near the market usually led.' : 'Look back: did capacity arrive before the peak? Did quality and maintenance spending pay for itself in reliability and orders? Teams that added capacity early, ran extra shifts only in peaks and kept defects low usually led.'} Now rate your teammates below.</p></div>`;
+    if (lastR) h += resultsTable(lastR);
+    h += scoreboard();
+    $('gBody').innerHTML = h;
+    if (G.status === 'Open') {
+      G.def.decisions.forEach(k => { if (!k.options) { const i = $('d_' + k.id); i.oninput = () => $('o_' + k.id).textContent = fmt(+i.value, 0); } });
+      $('gSend').onclick = async () => {
+        const dec = {}; G.def.decisions.forEach(k => dec[k.id] = k.options ? $('d_' + k.id).value : Number($('d_' + k.id).value));
+        $('gSend').disabled = true; $('gMsg').textContent = 'Sending...';
+        await L.post(Object.assign({ type: 'decision', gameId: G.id, round: G.round, team, decision: dec }, L.who()));
+        setTimeout(async () => { await load(true); const ok = G && G.mine && Object.keys(dec).every(k => String(G.mine[k]) === String(dec[k]) || typeof dec[k] === 'number');
+          L.toast(ok ? 'Decisions saved for round ' + G.round : 'Not confirmed yet. Check your connection and submit again.'); }, 2500);
+      };
+    }
+  }
+  async function load(force) {
+    try { const d = await L.getJSON({ action: 'game', code: P.code, team });
+      if (!d.game) { $('gBody').innerHTML = '<div class="card"><p class="muted">No class game yet. Your faculty starts one from their dashboard: a Supply Chain League or an Operations League, played in rounds against the other teams in your class.</p></div>'; $('gStat').innerHTML = ''; return; }
+      const sig = JSON.stringify([d.game.status, d.game.round, d.game.results.length, d.game.mine, d.game.submitted]);
+      G = d.game; if (force || sig !== lastSig) { lastSig = sig; render(); } else statusChips();
+    } catch (e) { $('gStat').innerHTML = '<span class="chip">Offline · retrying</span>'; }
+  }
+  if (!inClass) { $('gBody').innerHTML = needClass('Class games are run by your faculty in class. Register with your class code and a team code to play.'); wireReg($('gBody')); }
+  else { load(true); timer = setInterval(load, 15000); setInterval(() => { const c = $('cd'); if (c) c.textContent = countdown(); }, 1000); }
+
+  // ---------- peer review ----------
+  async function peer() {
+    if (!inClass || !team) { $('pBody').innerHTML = '<p class="muted">Peer review is for students in a class with a team code. Your faculty sees the ratings; your teammates do not see who gave which rating.</p>'; return; }
+    const ctx = 'Team ' + team + (G && G.id ? ' · ' + G.title + ' ' + G.id : ''), done = (L.state.peerDone || {})[ctx];
+    let names = []; try { names = ((await L.getJSON({ action: 'teammates', code: P.code, team }, 120)).names || []).filter(n => n.trim().toLowerCase() !== String(P.name || '').trim().toLowerCase()); } catch (e) {}
+    if (!names.length) { $('pBody').innerHTML = '<p class="muted">No teammates found yet. Teammates appear here once they have played with the same team code.</p>'; return; }
+    const sel = (n, k) => `<select data-n="${esc(n)}" data-k="${k}"><option value="">-</option>${[5, 4, 3, 2, 1].map(v => `<option>${v}</option>`).join('')}</select>`;
+    $('pBody').innerHTML = `${done ? '<div class="hint" style="margin-bottom:12px">You already rated this team. Sending again adds a new rating.</div>' : ''}<p class="muted" style="margin-bottom:12px">Rate each teammate from 1 (poor) to 5 (excellent). Be fair and specific. Your faculty sees the ratings; teammates do not.</p>
+      <div class="scroll"><table class="lb"><tr><th>Teammate</th><th>Contribution</th><th>Collaboration</th><th>Reliability</th><th>One line of feedback</th></tr>${names.map(n => `<tr><td><b>${esc(n)}</b></td><td>${sel(n, 'c')}</td><td>${sel(n, 'k')}</td><td>${sel(n, 'r')}</td><td><input data-n="${esc(n)}" data-k="note" maxlength="300" placeholder="What did they do well? What could improve?" style="width:100%;min-width:220px"></td></tr>`).join('')}</table></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:14px"><button class="btn btn-p" id="pSend">Submit ratings</button><span class="tiny" id="pMsg"></span></div>`;
+    $('pSend').onclick = async () => {
+      const peers = names.map(n => { const g = (k) => ($('pBody').querySelector(`[data-n="${CSS.escape(n)}"][data-k="${k}"]`) || {}).value || ''; return { peer: n, c: g('c'), k: g('k'), r: g('r'), note: g('note') }; }).filter(x => x.c && x.k && x.r);
+      if (!peers.length) { $('pMsg').textContent = 'Rate at least one teammate on all three criteria.'; return; }
+      $('pSend').disabled = true; await L.post(Object.assign({ type: 'peer', context: ctx, peers }, L.who()));
+      L.state.peerDone = Object.assign(L.state.peerDone || {}, { [ctx]: Date.now() }); L.save(L.state); $('pMsg').textContent = 'Thank you. Your ratings were sent to your faculty.';
+    };
+  }
+  setTimeout(peer, inClass ? 1500 : 0);
+  L.footer();
+})();
+</script>
+</body></html>
