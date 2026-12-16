@@ -206,7 +206,7 @@
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js').catch(() => {}));
   // add manifest and icons to every page
   (function () { const h = document.head; const add = (tag, a) => { const e = document.createElement(tag); Object.assign(e, a); h.appendChild(e); };
-    add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' }); add('link', { rel: 'apple-touch-icon', href: ROOT + 'assets/icons/icon-192.png' });
+    add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' }); if (!document.querySelector('link[rel="icon"]')) add('link', { rel: 'icon', type: 'image/png', href: ROOT + 'assets/icons/icon-192.png' }); add('link', { rel: 'apple-touch-icon', href: ROOT + 'assets/icons/icon-192.png' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' }); })();
 
   window.LAB = { ROOT, SCORE_URL, COURSES, state, save, progress, markDone, simPct, coursePct, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG, MODULE_OF };

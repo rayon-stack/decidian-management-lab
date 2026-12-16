@@ -72,7 +72,7 @@ h3{font-size:1.15rem;font-weight:600}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr}.hero{padding-top:40px}}
 
 /* flow animation */
-.flow{aspect-ratio:1/1;max-width:480px;margin:auto;position:relative}
+.flow{aspect-ratio:1/1;width:100%;max-width:520px;margin:auto;position:relative}
 .flow svg{width:100%;height:100%}
 .flow .dash{stroke-dasharray:6 8;animation:dash 1.6s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-28}}
@@ -212,3 +212,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .modal .card{max-height:calc(100vh - 32px);overflow:auto}
 .grid>*{min-width:0}
 .field input,.field select{width:100%;min-width:0;box-sizing:border-box}
+
+.loopwrap{max-width:560px;margin:0 auto 26px}
+.loopwrap svg{width:100%;height:auto;display:block}
+.loopwrap .ln circle{transition:transform .35s,stroke-width .35s;transform-box:fill-box;transform-origin:center}
+.loopwrap .ln.on circle{transform:scale(1.18);stroke-width:4}
