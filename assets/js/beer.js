@@ -71,13 +71,13 @@ const ipos = (G, s) => { const x = G.st[s]; return x.inv + x.onOrder - x.back; }
   const COLORS = ['#19c3b2', '#5aa9ff', '#8b7bff', '#ff6b5b'];
   function chart(canvas, names, G, extra) {
     if (canvas._c) canvas._c.destroy();
-    Chart.defaults.color = '#a9b8d0'; Chart.defaults.font.family = 'Inter';
+    Chart.defaults.color = document.documentElement.dataset.theme === 'light' ? '#3d4f6b' : '#a9b8d0'; Chart.defaults.font.family = 'Inter';
     const ds = [{ label: 'Real demand', data: G.hist.d, borderColor: '#f5b72e', borderWidth: 3, borderDash: [6, 4] },
       ...names.map((n, s) => ({ label: n + ' orders', data: G.hist.o[s], borderColor: COLORS[s], borderWidth: 2.2 })), ...(extra || [])];
     canvas._c = new Chart(canvas, { type: 'line', data: { labels: G.hist.d.map((_, i) => 'W' + (i + 1)), datasets: ds },
       options: { responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, elements: { point: { radius: 2 }, line: { tension: .3 } },
         plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } } },
-        scales: { x: { grid: { color: 'rgba(255,255,255,.06)' } }, y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,.06)' } } } } });
+        scales: { x: { grid: { color: document.documentElement.dataset.theme === 'light' ? 'rgba(10,26,51,.08)' : 'rgba(255,255,255,.06)' } }, y: { beginAtZero: true, grid: { color: document.documentElement.dataset.theme === 'light' ? 'rgba(10,26,51,.08)' : 'rgba(255,255,255,.06)' } } } } });
   }
   function chainView(el, G, names, icons, me, visible) {
     el.innerHTML = G.st.map((x, s) => {
@@ -186,7 +186,7 @@ const ipos = (G, s) => { const x = G.st[s]; return x.inv + x.onOrder - x.back; }
       M3.tries++; M3.last = { method, n, a, z, cost: chainCost(G), mine: G.st[0].cost, fill, mape };
       $('m3tries').textContent = 'Plans tried: ' + M3.tries;
       $('m3kpis').innerHTML = kpi([['Chain cost', M3.last.cost.toFixed(0)], ['Your fill rate', Math.round(fill * 100) + '%'], ['Forecast error (MAPE)', mape.toFixed(0) + '%'], ['Distributor bullwhip', bullwhip(G, 1).toFixed(1)]]);
-      chart($('m3chart'), M3N, G, [{ label: 'Your forecast', data: log.map(v => Math.round(v * 10) / 10), borderColor: '#e9f0fb', borderWidth: 1.5, borderDash: [2, 3] }]);
+      chart($('m3chart'), M3N, G, [{ label: 'Your forecast', data: log.map(v => Math.round(v * 10) / 10), borderColor: document.documentElement.dataset.theme === 'light' ? '#0b1a33' : '#e9f0fb', borderWidth: 1.5, borderDash: [2, 3] }]);
       $('m3lock').disabled = false;
     };
     $('m3lock').onclick = () => {

@@ -4,6 +4,11 @@
   const ROOT = SRC.replace(/assets\/js\/lab\.js.*$/, '');
   const SCORE_URL = 'https://script.google.com/macros/s/AKfycby2252GBUyWD8m5-vhQIbZ-4-M_je3UyZqZrO_HD2FLZR01CuxIQPa1VjnNAP4LsaBK/exec';
   const KEY = 'lscmsom.v1';
+  // ---------- day / night theme: follows the device unless the learner picks one ----------
+  const THEME_KEY = 'lab.theme';
+  const pickTheme = () => { let t = null; try { t = localStorage.getItem(THEME_KEY); } catch (e) {} return t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); };
+  const setTheme = (t) => { document.documentElement.dataset.theme = t; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f4f7fb' : '#060f1f'; };
+  setTheme(pickTheme());
 
   // ---------- catalogue (assets/js/catalogue.js) ----------
   const { COURSES, MODULE_OF } = window.LAB_CATALOGUE;
@@ -195,11 +200,14 @@
         <a href="${ROOT}" class="${active === 'home' ? 'on' : ''}">Home</a>
         <a href="${ROOT}#courses">All courses</a><a href="${ROOT}certificates/" class="${active === 'certs' ? 'on' : ''}">Certificates</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
       </nav>
+      <button class="themebtn" id="themeBtn" aria-label="Switch day or night theme" title="Day or night theme"></button>
       <button class="btn btn-g install" id="instBtn" style="display:none;padding:8px 12px;font-size:.82rem">⬇ Install app</button>
       <button class="who" id="whoBtn"><span class="av">${initials(p.name)}</span><span class="nm">${whoLabel()}</span></button>
     </div>`;
     document.body.prepend(h);
     h.querySelector('#whoBtn').onclick = () => profileModal();
+    const tb = h.querySelector('#themeBtn'), icon = () => { tb.textContent = document.documentElement.dataset.theme === 'light' ? '🌙' : '☀️'; };
+    icon(); tb.onclick = () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} setTheme(t); icon(); if (window.Chart && document.querySelector('canvas')) location.reload(); };
     recheck();
     const ib = h.querySelector('#instBtn');
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -274,7 +282,7 @@
 
   function footer() {
     const f = document.createElement('footer');
-    f.innerHTML = `<div class="wrap"><span>Decidian Management Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
+    f.innerHTML = `<div class="wrap"><span>Decidian Management Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}#faq" style="text-decoration:underline">FAQs</a> · <a href="mailto:decidianmanagementlab@gmail.com" style="text-decoration:underline">Contact</a> · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
     document.body.appendChild(f);
   }
 

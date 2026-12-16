@@ -7,20 +7,20 @@
   const kpiHTML = (pairs) => pairs.map(([a, b]) => `<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const fmt = (v, d = 0) => (typeof v === 'number' ? v.toLocaleString('en-IN', { maximumFractionDigits: d, minimumFractionDigits: d }) : v);
-  const COLORS = ['#19c3b2', '#5aa9ff', '#f5b72e', '#ff6b5b', '#8b7bff', '#e9f0fb'];
+  const COLORS = ['#19c3b2', '#5aa9ff', '#f5b72e', '#ff6b5b', '#8b7bff', document.documentElement.dataset.theme === 'light' ? '#0b1a33' : '#e9f0fb'];
   const TABS = [['concept', 'Concept Clarity'], ['m1', 'Mission 1'], ['m2', 'Mission 2'], ['m3', 'Mission 3'], ['ch', 'Challenge'], ['rf', 'Reflect']];
   const BADGE = { m1: ['M1', 'var(--sky)', '90,169,255'], m2: ['M2', 'var(--sky)', '90,169,255'], m3: ['M3', 'var(--gold)', '245,183,46'], ch: ['⚑', 'var(--coral)', '255,107,91'], rf: ['✎', 'var(--violet)', '139,123,255'] };
 
   function chart(canvas, c) {
     if (!window.Chart) return;
     if (canvas._c) canvas._c.destroy();
-    Chart.defaults.color = '#a9b8d0'; Chart.defaults.font.family = 'Inter';
+    Chart.defaults.color = document.documentElement.dataset.theme === 'light' ? '#3d4f6b' : '#a9b8d0'; Chart.defaults.font.family = 'Inter';
     const type = c.type || 'line';
     canvas._c = new Chart(canvas, {
       type, data: { labels: c.labels, datasets: c.series.map((s, i) => ({ label: s.name, data: s.data, borderColor: s.color || COLORS[i % 6], backgroundColor: type === 'line' ? 'transparent' : (s.color && !/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : (s.color || COLORS[i % 6]) + 'cc'), borderWidth: type === 'line' ? 2.4 : 0, borderDash: s.dash || [], borderRadius: 6, tension: .3, pointRadius: s.r || (type === 'line' ? 2 : type === 'scatter' ? 6 : 0), pointStyle: s.shape || 'circle', showLine: type !== 'scatter', stack: s.stack })) },
       options: { responsive: true, maintainAspectRatio: false, animation: { duration: 450 }, indexAxis: c.horizontal ? 'y' : 'x',
         plugins: { legend: { display: c.series.length > 1, position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } } },
-        scales: { x: { ...(type === 'scatter' ? { type: 'linear' } : c.horizontal ? { type: 'linear', beginAtZero: true } : {}), min: c.xmin, max: c.xmax, stacked: !!c.stacked, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.x, text: c.x } }, y: { ...(c.horizontal ? { type: 'category' } : { beginAtZero: true }), min: c.ymin, max: c.ymax, stacked: !!c.stacked, grid: { color: 'rgba(255,255,255,.06)' }, title: { display: !!c.y, text: c.y } } } }
+        scales: { x: { ...(type === 'scatter' ? { type: 'linear' } : c.horizontal ? { type: 'linear', beginAtZero: true } : {}), min: c.xmin, max: c.xmax, stacked: !!c.stacked, grid: { color: document.documentElement.dataset.theme === 'light' ? 'rgba(10,26,51,.08)' : 'rgba(255,255,255,.06)' }, title: { display: !!c.x, text: c.x } }, y: { ...(c.horizontal ? { type: 'category' } : { beginAtZero: true }), min: c.ymin, max: c.ymax, stacked: !!c.stacked, grid: { color: document.documentElement.dataset.theme === 'light' ? 'rgba(10,26,51,.08)' : 'rgba(255,255,255,.06)' }, title: { display: !!c.y, text: c.y } } } }
     });
   }
 
