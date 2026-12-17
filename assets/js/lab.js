@@ -235,18 +235,22 @@
     const p = state.profile;
     const h = document.createElement('header'); h.className = 'topbar';
     h.innerHTML = `<div class="wrap">
-      <a class="brand" href="${ROOT}"><span class="logo"><span>DM</span></span>Decidian Management Lab</a>
+      <a class="brand" href="${ROOT}"><span class="logo"><span>DM</span></span><span class="bname">Decidian<span class="bfull"> Management Lab</span></span></a>
       <nav class="nav">
         <a href="${ROOT}" class="${active === 'home' ? 'on' : ''}">Home</a>
         <a href="${ROOT}#courses">All courses</a>${mode() === 'multi' ? `<a href="${ROOT}arena/" class="${active === 'arena' ? 'on' : ''}">Arena</a>` : ''}<a href="${ROOT}skills/" class="${active === 'skills' ? 'on' : ''}">My skills</a><a href="${ROOT}certificates/" class="${active === 'certs' ? 'on' : ''}">Certificates</a>${COURSES[active] ? `<a href="${ROOT}${COURSES[active].hub}" class="on">${COURSES[active].short}</a>` : ''}
       </nav>
       <button class="modebtn" id="modeBtn" title="Switch between solo play and multiplayer contests"></button>
       <button class="themebtn" id="themeBtn" aria-label="Switch day or night theme" title="Day or night theme"></button>
-      <button class="btn btn-g install" id="instBtn" style="display:none;padding:8px 12px;font-size:.82rem">⬇ Install app</button>
+      <button class="btn btn-g install" id="instBtn" style="display:none;padding:8px 12px;font-size:.82rem" title="Install app" aria-label="Install app">⬇<span> Install app</span></button>
       <button class="who" id="whoBtn"><span class="av">${initials(p.name)}</span><span class="nm">${whoLabel()}</span></button>
+      <button class="menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button>
     </div>`;
     document.body.prepend(h);
     h.querySelector('#whoBtn').onclick = () => profileModal();
+    const nav = h.querySelector('.nav'), mbtn = h.querySelector('#menuBtn');
+    mbtn.onclick = () => { const o = nav.classList.toggle('open'); mbtn.textContent = o ? '✕' : '☰'; mbtn.setAttribute('aria-expanded', o); };
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('open'); mbtn.textContent = '☰'; } });
     const mb = h.querySelector('#modeBtn'), mIcon = () => { const m = mode(); mb.innerHTML = m === 'multi' ? '👥 <span>Multiplayer</span>' : '👤 <span>Solo</span>'; mb.classList.toggle('on', m === 'multi'); };
     mIcon(); mb.onclick = () => { const m = mode() === 'multi' ? 'solo' : 'multi'; setMode(m); mIcon(); toast(m === 'multi' ? 'Multiplayer on: Challenges join your class contest or this week\'s Open Arena. Find live games in the Arena.' : 'Solo mode: Challenges use your own team numbers.'); setTimeout(() => location.reload(), 900); };
     const tb = h.querySelector('#themeBtn'), icon = () => { tb.textContent = document.documentElement.dataset.theme === 'light' ? '🌙' : '☀️'; };

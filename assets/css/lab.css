@@ -40,7 +40,12 @@ h3{font-size:1.15rem;font-weight:600}
 .nav a:hover,.nav a.on{color:var(--ink);background:var(--glass)}
 .who{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:.82rem}
 .who .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--sky));display:grid;place-items:center;font-weight:700;font-size:.72rem;color:var(--navy-950)}
-@media(max-width:760px){.nav{display:none}.who{margin-left:auto}.who .nm{display:none}}
+.brand{white-space:nowrap;flex:none}.install{white-space:nowrap;flex:none}
+.menubtn{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:1.1rem;flex:none;cursor:pointer}
+@media(max-width:760px){.topbar .wrap{gap:8px}.bfull{display:none}.install span{display:none}.install{padding:8px 11px!important}.who .nm{display:none}.who{padding:4px}.modebtn{margin-left:auto}.menubtn{display:grid;place-items:center}
+.nav{display:none;position:absolute;left:0;right:0;top:62px;flex-direction:column;gap:2px;padding:10px 16px 14px;background:var(--navy-950);border-bottom:1px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.nav.open{display:flex}.nav a{padding:12px 14px;font-size:1rem}}
+@media(max-width:380px){.brand .bname{font-size:.95rem}.themebtn,.modebtn,.menubtn{width:34px;height:34px}}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:14px;font-weight:600;transition:transform .2s,box-shadow .2s,background .2s}
@@ -264,6 +269,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 :root[data-theme="light"] body::before{background:radial-gradient(60vw 60vw at 85% -10%,rgba(11,147,132,.12),transparent 60%),radial-gradient(50vw 50vw at -10% 30%,rgba(43,116,214,.10),transparent 60%),radial-gradient(40vw 40vw at 60% 110%,rgba(184,125,0,.08),transparent 60%),var(--navy-950)}
 :root[data-theme="light"] body::after{opacity:.25}
 :root[data-theme="light"] .topbar{background:rgba(255,255,255,.82)}
+@media(max-width:760px){:root[data-theme="light"] .nav{background:#fff}}
 :root[data-theme="light"] .tabs{background:rgba(255,255,255,.9)}
 :root[data-theme="light"] .card{background:#fff;box-shadow:var(--shadow)}
 :root[data-theme="light"] .sim,:root[data-theme="light"] .term,:root[data-theme="light"] .quiz-q,:root[data-theme="light"] .opt,:root[data-theme="light"] .node,:root[data-theme="light"] .kpi,:root[data-theme="light"] .seg{background:rgba(10,26,51,.03)}
