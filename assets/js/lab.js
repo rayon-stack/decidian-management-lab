@@ -331,6 +331,37 @@
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><span>Decidian Management Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}#faq" style="text-decoration:underline">FAQs</a> · <a href="mailto:decidianmanagementlab@gmail.com" style="text-decoration:underline">Contact</a> · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
     document.body.appendChild(f);
+    socialBar();
+  }
+
+  // ---------- like and share: one floating pill on public pages ----------
+  function socialBar() {
+    if (document.querySelector('.social') || /\/(faculty|leaderboard|test|verify)\//.test(location.pathname)) return;
+    const base = new URL(ROOT, location.href).pathname, page = (location.pathname.slice(base.length).replace(/index\.html$/, '').replace(/\/+$/, '') || 'home').toLowerCase();
+    const url = location.origin + location.pathname.replace(/index\.html$/, ''), name = document.title.replace(/\s*\|\s*Decidian Management Lab\s*$/, '').replace(/:\s*Free [^|]*$/i, '');
+    const text = name === document.title || page === 'home' ? 'Free business simulations for management students and faculty: Decidian Management Lab' : name + ': a free business simulation on Decidian Management Lab';
+    const mine = () => { try { return JSON.parse(localStorage.getItem('lab.likes') || '{}'); } catch (e) { return {}; } };
+    const el = document.createElement('div'); el.className = 'social';
+    el.innerHTML = `<button class="like" aria-pressed="false" title="Like this page"><span class="hrt">♡</span><b>Like</b></button><button class="shr" title="Share this page" aria-haspopup="true">↗ <b>Share</b></button>
+      <div class="shmenu" role="menu" hidden><button data-s="copy">🔗 Copy link</button><a data-s="wa" target="_blank" rel="noopener">🟢 WhatsApp</a><a data-s="li" target="_blank" rel="noopener">💼 LinkedIn</a><a data-s="x" target="_blank" rel="noopener">✖ X</a><a data-s="mail">✉️ Email</a></div>`;
+    document.body.appendChild(el);
+    const like = el.querySelector('.like'), menu = el.querySelector('.shmenu'); let count = null;
+    const draw = () => { const on = !!mine()[page]; like.classList.toggle('on', on); like.setAttribute('aria-pressed', on); like.querySelector('.hrt').textContent = on ? '♥' : '♡';
+      like.querySelector('b').textContent = count == null || count < 1 ? (on ? 'Liked' : 'Like') : count.toLocaleString('en-IN'); };
+    draw();
+    getJSON({ action: 'likes', page }, 120).then(d => { if (d && d.ok && typeof d.likes === 'number') { count = d.likes; const m = mine(); if (m[page] && count < 1) count = 1; draw(); } }).catch(() => {});
+    like.onclick = () => { const m = mine(), on = !m[page]; if (on) m[page] = 1; else delete m[page];
+      try { localStorage.setItem('lab.likes', JSON.stringify(m)); sessionStorage.removeItem('lab.q.' + new URLSearchParams({ action: 'likes', page })); } catch (e) {}
+      if (count != null) count = Math.max(0, count + (on ? 1 : -1)); draw(); post({ type: 'like', page, delta: on ? 1 : -1 });
+      if (on) { like.classList.add('pop'); setTimeout(() => like.classList.remove('pop'), 450); } };
+    const links = { wa: 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), li: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url),
+      x: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), mail: 'mailto:?subject=' + encodeURIComponent(name) + '&body=' + encodeURIComponent(text + '\n\n' + url) };
+    menu.querySelectorAll('a[data-s]').forEach(a => { a.href = links[a.dataset.s]; a.onclick = () => { menu.hidden = true; }; });
+    menu.querySelector('[data-s="copy"]').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { prompt('Copy this link', url); } menu.hidden = true; };
+    el.querySelector('.shr').onclick = async (e) => { e.stopPropagation();
+      if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: name, text, url }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
+      menu.hidden = !menu.hidden; };
+    document.addEventListener('click', (e) => { if (!el.contains(e.target)) menu.hidden = true; });
   }
 
   function reveal() {

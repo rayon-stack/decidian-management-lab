@@ -6,7 +6,7 @@
 //  - faculty request a class; the site owner approves it; the faculty member gets a class code and a dashboard PIN
 //  - class students register with the class code; classes can be Open (instant) or Roster (checked against the Roster tab)
 // Stores scores and usage, and serves each faculty member only their own classes.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const PIN = 'CHANGE-THIS-PIN'; // the site owner's admin PIN; set it before deploying and never share it
 const SITE = 'https://rayon-stack.github.io/decidian-management-lab/';
 
@@ -25,6 +25,7 @@ const GAME_HEAD = ['Game ID','Class Code','Type','Title','Teams','Rounds','Round
 const DEC_HEAD = ['Timestamp','Game ID','Round','Team','Roll No','Name','Decision'];
 const RES_HEAD = ['Timestamp','Game ID','Round','Team','Result','State'];
 const PEER_HEAD = ['Timestamp','Class Code','Context','Reviewer ID','Reviewer','Team','Peer','Contribution','Collaboration','Reliability','Comment'];
+const LIKE_HEAD = ['Page','Likes','Updated'];
 const CERT_HEAD = ['Timestamp','Certificate ID','Type','Course','Grade','Score','Detail','Issued On','Learner ID','Name','Institution','Class Code'];
 
 // ---------- helpers ----------
@@ -382,7 +383,7 @@ function teammates_(code, team) {
   });
 }
 function writePeer_(d) {
-  const sh = tab_('Peer Reviews', PEER_HEAD); const peers = Array.isArray(d.peers) ? d.peers.slice(0, 12) : [];
+  const sh = tab_('Peer Reviews', PEER_HEAD); tab_('Likes', LIKE_HEAD); const peers = Array.isArray(d.peers) ? d.peers.slice(0, 12) : [];
   const n = (v) => { v = Number(v); return v >= 1 && v <= 5 ? v : ''; };
   peers.forEach(x => sh.appendRow([new Date(), clip_(d.classCode, 20), clip_(d.context, 60), clip_(d.roll, 80), clip_(d.name, 80), clip_(d.team, 20), clip_(x.peer, 80), n(x.c), n(x.k), n(x.r), clip_(x.note, 400)]));
 }
@@ -472,6 +473,23 @@ function certLookup_(id) {
   const day = (v) => v instanceof Date ? Utilities.formatDate(v, 'Asia/Kolkata', 'yyyy-MM-dd') : String(v || '').replace(/^'/, '').slice(0, 10);
   return { found: true, id, type: r['Type'], course: r['Course'], grade: r['Grade'], score: r['Score'], detail: r['Detail'], date: day(r['Issued On']), name: r['Name'], inst: r['Institution'] };   // no email or roll number
 }
+// ---------- likes: one count per page, no personal data ----------
+function likeKey_(k) { k = String(k || '').toLowerCase().slice(0, 90); return /^[a-z0-9\-\/]+$/.test(k) ? k : ''; }
+function likes_(page) {
+  page = likeKey_(page); if (!page) return { ok: false, error: 'Unknown page' };
+  const c = cache_(), ck = 'lk|' + page, hit = c.get(ck);
+  if (hit !== null) return { ok: true, page, likes: Number(hit) };
+  const t = table_('Likes'), r = t.rows.find(x => String(x[0]) === page), n = r ? Number(r[1]) || 0 : 0;
+  c.put(ck, String(n), 300); return { ok: true, page, likes: n };
+}
+function writeLike_(d) {
+  const page = likeKey_(d.page); if (!page) return;
+  const delta = Number(d.delta) === -1 ? -1 : 1, sh = tab_('Likes', LIKE_HEAD), t = table_('Likes');
+  const i = t.rows.findIndex(x => String(x[0]) === page);
+  if (i < 0) { if (delta > 0) sh.appendRow([page, 1, new Date()]); }
+  else sh.getRange(i + 2, 2, 1, 2).setValues([[Math.max(0, (Number(t.rows[i][1]) || 0) + delta), new Date()]]);
+  cache_().remove('lk|' + page);
+}
 function write_(d) {
   lock_(() => {
     if (d.type === 'cert') { writeCert_(d); return; }
@@ -497,6 +515,7 @@ function doPost(e) {
     let d = {};
     if (e && e.postData && e.postData.contents) { try { d = JSON.parse(e.postData.contents); } catch (x) { d = e.parameter || {}; } }
     else if (e && e.parameter) d = e.parameter;
+    if (d.type === 'like') { lock_(() => writeLike_(d)); return out_({ ok: true, version: VERSION }); }   // anyone may like a page, guests too
     if (!member_(d.roll) && !member_(norm_(d.classCode) + ':' + norm_(d.roll))) return out_({ ok: false, version: VERSION, error: 'Not registered' });
     write_(d);
     return out_({ ok: true, version: VERSION });
@@ -543,6 +562,7 @@ function doGet(e) {
       write_({ type: 'score', course: 'TEST', sim: 'Connection test', mission: 'Test row', name: 'Site owner', score: 100, max: 100 });
       return out_({ ok: true, version: VERSION, msg: 'Test row added to the Scores tab' });
     }
+    if (p.action === 'likes') return out_(Object.assign({ version: VERSION }, likes_(p.page)));
     if (p.action === 'cert') return out_(Object.assign({ ok: true, version: VERSION }, certLookup_(p.id)));
     if (p.action === 'contests') return out_({ ok: true, version: VERSION, contests: contests_(p.code).filter(c => c.status === 'Open') });
     if (p.action === 'board') return out_(Object.assign({ version: VERSION }, board_(p.key)));
