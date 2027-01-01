@@ -458,3 +458,4 @@ footer{padding-bottom:72px}
 .fl-foot .fl-ctl{flex:none}
 @media(max-width:760px){.fl-foot{flex-direction:column;align-items:stretch;gap:10px}.fl-keys{display:none}.fl svg{max-height:none}}
 @media(hover:none){.fl-keys{display:none}}
+section[id]{scroll-margin-top:76px}
