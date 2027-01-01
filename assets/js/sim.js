@@ -236,6 +236,7 @@
     <nav class="tabs"><div class="wrap tabbar"></div></nav>
     <div class="wrap" style="padding-top:26px">
       <section class="panel" data-tab="concept" style="padding:0">
+        <div class="flowbox" hidden></div>
         <div class="concept-grid">
           <div class="card"><span class="kicker">The idea in one minute</span><h2 style="margin:10px 0 12px">${C.idea.title}</h2>${C.idea.html}</div>
           <div style="display:grid;gap:18px;align-content:start">
@@ -363,6 +364,9 @@
     if (prog.done.concept) $('.qsc').textContent = 'Passed';
     window.SIMSHOW = show;
     show(prog.done.concept ? 'm1' : 'concept');
+    // step-through animated diagram for this simulation's core idea
+    (function () { const box = document.querySelector('.flowbox'); if (!box) return; const go = () => window.FLOW.mount(box, SIM, LAB.ROOT);
+      if (window.FLOW) go(); else { const sc = document.createElement('script'); sc.src = LAB.ROOT + 'assets/js/flow.js'; sc.onload = go; document.head.appendChild(sc); } })();
     // skills this simulation builds, linked to the learner's competency profile
     LAB.loadSkills().then(K => { const t = K && K.tagsOf(SIM); const box = document.querySelector('.skillcard'); if (!t || !t.length || !box) return;
       const comp = (sid) => K.COMPETENCIES.find(c => c.id === K.SK[sid].comp);

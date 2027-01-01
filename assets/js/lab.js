@@ -331,7 +331,7 @@
     const f = document.createElement('footer');
     f.innerHTML = `<div class="wrap"><span>Decidian Management Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}#faq" style="text-decoration:underline">FAQs</a> · <a href="mailto:decidianmanagementlab@gmail.com" style="text-decoration:underline">Contact</a> · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
     document.body.appendChild(f);
-    socialBar();
+    socialBar(); feedbackTab();
   }
 
   // ---------- like and share: one floating pill on public pages ----------
@@ -343,7 +343,7 @@
     const mine = () => { try { return JSON.parse(localStorage.getItem('lab.likes') || '{}'); } catch (e) { return {}; } };
     const el = document.createElement('div'); el.className = 'social';
     el.innerHTML = `<button class="like" aria-pressed="false" title="Like this page"><span class="hrt">♡</span><b>Like</b></button><button class="shr" title="Share this page" aria-haspopup="true">↗ <b>Share</b></button>
-      <div class="shmenu" role="menu" hidden><button data-s="copy">🔗 Copy link</button><a data-s="wa" target="_blank" rel="noopener">🟢 WhatsApp</a><a data-s="li" target="_blank" rel="noopener">💼 LinkedIn</a><a data-s="x" target="_blank" rel="noopener">✖ X</a><a data-s="mail">✉️ Email</a></div>`;
+      <div class="shmenu" role="menu" hidden><button data-s="copy">🔗 Copy link</button><a data-s="wa" target="_blank" rel="noopener">🟢 WhatsApp</a><a data-s="li" target="_blank" rel="noopener">💼 LinkedIn</a><a data-s="x" target="_blank" rel="noopener">✖ X</a><button data-s="ig">📸 Instagram</button><a data-s="gm" target="_blank" rel="noopener">📧 Gmail</a><a data-s="mail">✉️ Other email app</a></div>`;
     document.body.appendChild(el);
     const like = el.querySelector('.like'), menu = el.querySelector('.shmenu'); let count = null;
     const draw = () => { const on = !!mine()[page]; like.classList.toggle('on', on); like.setAttribute('aria-pressed', on); like.querySelector('.hrt').textContent = on ? '♥' : '♡';
@@ -355,13 +355,58 @@
       if (count != null) count = Math.max(0, count + (on ? 1 : -1)); draw(); post({ type: 'like', page, delta: on ? 1 : -1 });
       if (on) { like.classList.add('pop'); setTimeout(() => like.classList.remove('pop'), 450); } };
     const links = { wa: 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), li: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url),
-      x: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), mail: 'mailto:?subject=' + encodeURIComponent(name) + '&body=' + encodeURIComponent(text + '\n\n' + url) };
+      x: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), mail: 'mailto:?subject=' + encodeURIComponent(name) + '&body=' + encodeURIComponent(text + '\n\n' + url),
+      gm: 'https://mail.google.com/mail/?view=cm&fs=1&su=' + encodeURIComponent(name) + '&body=' + encodeURIComponent(text + '\n\n' + url) };
     menu.querySelectorAll('a[data-s]').forEach(a => { a.href = links[a.dataset.s]; a.onclick = () => { menu.hidden = true; }; });
+    // Instagram has no web share link: copy the caption and link, then open Instagram to paste it
+    menu.querySelector('[data-s="ig"]').onclick = async () => { menu.hidden = true;
+      if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: name, text, url }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(text + ' ' + url); } catch (e) {}
+      toast('Caption and link copied. Paste them in your Instagram story, post or message.'); setTimeout(() => window.open('https://www.instagram.com/', '_blank', 'noopener'), 600); };
     menu.querySelector('[data-s="copy"]').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { prompt('Copy this link', url); } menu.hidden = true; };
     el.querySelector('.shr').onclick = async (e) => { e.stopPropagation();
       if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: name, text, url }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
       menu.hidden = !menu.hidden; };
     document.addEventListener('click', (e) => { if (!el.contains(e.target)) menu.hidden = true; });
+  }
+
+  // ---------- feedback: a side tab on every page ----------
+  function feedbackTab() {
+    const esc = (v) => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    if (document.querySelector('.fbtab') || /\/leaderboard\//.test(location.pathname)) return;
+    const base = new URL(ROOT, location.href).pathname, page = (location.pathname.slice(base.length).replace(/index\.html$/, '').replace(/\/+$/, '') || 'home').toLowerCase();
+    const title = document.title.replace(/\s*\|\s*Decidian Management Lab\s*$/, '').replace(/:\s*Free [^|]*$/i, '');
+    const tab = document.createElement('button'); tab.className = 'fbtab'; tab.innerHTML = '<span>💬</span><b>Feedback</b>'; tab.setAttribute('aria-label', 'Send feedback');
+    const dr = document.createElement('div'); dr.className = 'fbdrawer'; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', 'Feedback'); dr.hidden = true;
+    const types = [['Suggestion', '💡'], ['Problem', '🐞'], ['Content error', '📚'], ['Praise', '👍'], ['Other', '💬']], faces = ['😞', '🙁', '😐', '🙂', '😍'];
+    dr.innerHTML = `<div class="fbhead"><div><b>Share your feedback</b><span>Help us make Decidian better. It takes 30 seconds.</span></div><button class="fbx" aria-label="Close">✕</button></div>
+      <div class="fbbody"><p class="fbabout">About: <b>${esc(title)}</b></p>
+        <label class="fblab">What is it about?</label><div class="fbtypes">${types.map(([t, i], k) => `<button type="button" data-t="${t}" class="${k ? '' : 'on'}">${i} ${t}</button>`).join('')}</div>
+        <label class="fblab">How useful is this page? <span>(optional)</span></label><div class="fbfaces">${faces.map((f, k) => `<button type="button" data-r="${k + 1}" aria-label="${k + 1} of 5">${f}</button>`).join('')}</div>
+        <label class="fblab" for="fbMsg">Your message</label><textarea id="fbMsg" maxlength="1000" rows="5" placeholder="What worked, what did not, or what should we add?"></textarea><div class="fbcount"><span id="fbCount">0</span>/1000</div>
+        <label class="fblab" for="fbMail">Email, if you would like a reply <span>(optional)</span></label><input id="fbMail" type="email" placeholder="you@example.com" autocomplete="email">
+        <p class="fbnote">Only the site owner reads feedback. Your email is used only to reply.</p>
+        <button class="fbsend" type="button">Send feedback</button></div>
+      <div class="fbdone" hidden><div class="fbok">✓</div><b>Thank you!</b><p>Your feedback reached us. We read every message.</p><button class="fbclose" type="button">Close</button></div>`;
+    document.body.appendChild(tab); document.body.appendChild(dr);
+    const p = state.profile || {}; if (p.email) dr.querySelector('#fbMail').value = p.email;
+    let type = 'Suggestion', rating = '';
+    const open = (o) => { dr.hidden = !o; tab.classList.toggle('on', o); if (o) setTimeout(() => dr.querySelector('#fbMsg').focus(), 60); };
+    tab.onclick = () => open(dr.hidden); dr.querySelector('.fbx').onclick = () => open(false); dr.querySelector('.fbclose').onclick = () => open(false);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dr.hidden) open(false); });
+    dr.querySelectorAll('.fbtypes button').forEach(b => b.onclick = () => { type = b.dataset.t; dr.querySelectorAll('.fbtypes button').forEach(x => x.classList.toggle('on', x === b)); });
+    dr.querySelectorAll('.fbfaces button').forEach(b => b.onclick = () => { rating = rating === b.dataset.r ? '' : b.dataset.r; dr.querySelectorAll('.fbfaces button').forEach(x => x.classList.toggle('on', x.dataset.r === rating)); });
+    const msg = dr.querySelector('#fbMsg'); msg.oninput = () => { dr.querySelector('#fbCount').textContent = msg.value.length; msg.classList.remove('bad'); };
+    dr.querySelector('.fbsend').onclick = () => {
+      const m = msg.value.trim(), mail = dr.querySelector('#fbMail').value.trim();
+      if (m.length < 5) { msg.classList.add('bad'); toast('Please write a few words first.'); return; }
+      if (mail && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(mail)) { toast('That email does not look right. Leave it blank if you prefer.'); return; }
+      const last = Number(localStorage.getItem('lab.fbAt') || 0); if (Date.now() - last < 60000) { toast('Thanks! Please wait a minute before sending more.'); return; }
+      post(Object.assign({ type: 'feedback', page, ftype: type, rating, message: m, email: mail }, p.name ? { name: p.name, roll: p.roll || p.email || '', classCode: p.code || '' } : {}));
+      try { localStorage.setItem('lab.fbAt', Date.now()); } catch (e) {}
+      dr.querySelector('.fbbody').hidden = true; dr.querySelector('.fbdone').hidden = false; msg.value = '';
+      setTimeout(() => { dr.querySelector('.fbbody').hidden = false; dr.querySelector('.fbdone').hidden = true; }, 60000);
+    };
   }
 
   function reveal() {

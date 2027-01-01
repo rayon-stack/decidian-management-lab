@@ -6,7 +6,7 @@
 //  - faculty request a class; the site owner approves it; the faculty member gets a class code and a dashboard PIN
 //  - class students register with the class code; classes can be Open (instant) or Roster (checked against the Roster tab)
 // Stores scores and usage, and serves each faculty member only their own classes.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const PIN = 'CHANGE-THIS-PIN'; // the site owner's admin PIN; set it before deploying and never share it
 const SITE = 'https://rayon-stack.github.io/decidian-management-lab/';
 
@@ -26,6 +26,7 @@ const DEC_HEAD = ['Timestamp','Game ID','Round','Team','Roll No','Name','Decisio
 const RES_HEAD = ['Timestamp','Game ID','Round','Team','Result','State'];
 const PEER_HEAD = ['Timestamp','Class Code','Context','Reviewer ID','Reviewer','Team','Peer','Contribution','Collaboration','Reliability','Comment'];
 const LIKE_HEAD = ['Page','Likes','Updated'];
+const FEED_HEAD = ['Timestamp','Page','Type','Rating','Message','Email','Name','Learner ID','Class Code','Status'];
 const CERT_HEAD = ['Timestamp','Certificate ID','Type','Course','Grade','Score','Detail','Issued On','Learner ID','Name','Institution','Class Code'];
 
 // ---------- helpers ----------
@@ -383,7 +384,7 @@ function teammates_(code, team) {
   });
 }
 function writePeer_(d) {
-  const sh = tab_('Peer Reviews', PEER_HEAD); tab_('Likes', LIKE_HEAD); const peers = Array.isArray(d.peers) ? d.peers.slice(0, 12) : [];
+  const sh = tab_('Peer Reviews', PEER_HEAD); tab_('Likes', LIKE_HEAD); tab_('Feedback', FEED_HEAD); const peers = Array.isArray(d.peers) ? d.peers.slice(0, 12) : [];
   const n = (v) => { v = Number(v); return v >= 1 && v <= 5 ? v : ''; };
   peers.forEach(x => sh.appendRow([new Date(), clip_(d.classCode, 20), clip_(d.context, 60), clip_(d.roll, 80), clip_(d.name, 80), clip_(d.team, 20), clip_(x.peer, 80), n(x.c), n(x.k), n(x.r), clip_(x.note, 400)]));
 }
@@ -490,6 +491,14 @@ function writeLike_(d) {
   else sh.getRange(i + 2, 2, 1, 2).setValues([[Math.max(0, (Number(t.rows[i][1]) || 0) + delta), new Date()]]);
   cache_().remove('lk|' + page);
 }
+// ---------- feedback: anyone may send it; only the site owner sees it ----------
+function writeFeedback_(d) {
+  const msg = clip_(String(d.message || '').trim(), 1000); if (msg.length < 5) return;
+  const types = ['Suggestion', 'Problem', 'Content error', 'Praise', 'Other'], type = types.indexOf(d.ftype) >= 0 ? d.ftype : 'Other';
+  const rating = [1, 2, 3, 4, 5].indexOf(Number(d.rating)) >= 0 ? Number(d.rating) : '';
+  const email = /^[^\s@]{1,64}@[^\s@]{1,120}\.[a-z]{2,}$/i.test(String(d.email || '').trim()) ? String(d.email).trim().slice(0, 190) : '';
+  tab_('Feedback', FEED_HEAD).appendRow([new Date(), clip_(d.page, 120), type, rating, msg, email, clip_(d.name, 80), clip_(d.roll, 60), clip_(norm_(d.classCode), 20), 'New']);
+}
 function write_(d) {
   lock_(() => {
     if (d.type === 'cert') { writeCert_(d); return; }
@@ -516,6 +525,7 @@ function doPost(e) {
     if (e && e.postData && e.postData.contents) { try { d = JSON.parse(e.postData.contents); } catch (x) { d = e.parameter || {}; } }
     else if (e && e.parameter) d = e.parameter;
     if (d.type === 'like') { lock_(() => writeLike_(d)); return out_({ ok: true, version: VERSION }); }   // anyone may like a page, guests too
+    if (d.type === 'feedback') { lock_(() => writeFeedback_(d)); return out_({ ok: true, version: VERSION }); }   // anyone may send feedback
     if (!member_(d.roll) && !member_(norm_(d.classCode) + ':' + norm_(d.roll))) return out_({ ok: false, version: VERSION, error: 'Not registered' });
     write_(d);
     return out_({ ok: true, version: VERSION });
@@ -544,7 +554,8 @@ function dataFor_(w) {
     .map(c => ({ 'Class Code': c.code, 'Class Name': c.name, 'Institution': c.inst, 'Faculty Name': c.faculty, 'Faculty Email': c.email, 'Course': c.course,
       'Approval': c.approval, 'Status': c.status, 'Section': c.section, 'Faculty PIN': w.admin ? c.pin : '' }));
   const learners = objs_('Learners').filter(inScope);
-  return {
+  const owner = w.admin ? { feedback: objs_('Feedback', 500), likes: objs_('Likes') } : {};
+  return Object.assign({
     ok: true, version: VERSION, admin: w.admin,
     scores: objsAll_('Scores', 20000).filter(inScope), events: objsAll_('Events', 30000).filter(inScope),
     roster: roster.filter(inScope), registrations: objs_('Registrations').filter(inScope),
@@ -552,7 +563,7 @@ function dataFor_(w) {
     requests: w.admin ? objs_('Requests') : [],
     contests: objs_('Contests').filter(inScope), games: games_().filter(g => w.admin || w.codes.indexOf(g.code) >= 0).map(g => Object.assign({}, g, { seed: '', submitted: g.status === 'Open' ? Object.keys(decisions_(g.id, g.round)) : [], board: (() => { const res = results_(g.id), last = {}; res.forEach(x => { if (!last[x.team] || x.round > last[x.team].round) last[x.team] = x; }); const st = g.teams.filter(t => last[t]).map(t => ({ team: t, s: last[t].s })); return st.length ? gameBoard_(g.type, st) : []; })() })),
     peers: objs_('Peer Reviews').filter(inScope), bench: benchAll_()
-  };
+  }, owner);
 }
 
 function doGet(e) {

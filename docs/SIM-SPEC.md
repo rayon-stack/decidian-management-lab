@@ -44,3 +44,6 @@ Every simulation is one file in `assets/sims/<id>.js`. The file is the spec. The
 3. Real companies and events, India first. Game numbers are simplified, and each page says so.
 4. No institution names. No em dashes. Short, simple sentences.
 5. `node tools/check_sims.js` passes, then `python3 tools/build_pages.py`, then a browser run with no console errors.
+
+## Step-through diagram (required for every simulation)
+Each simulation has an animated diagram at the top of Concept Clarity. Add it to `assets/flows/<prefix>.js`, where the prefix is the start of the simulation id (scm, som, dt, or, bs, me). A diagram is data: nodes on a small grid, links, and 3 to 7 steps (caption, focus, moving tokens, value changes). The engine is `assets/js/flow.js`. Run `node tools/check_flows.js` before release: it must report 0 problems and 0 simulations without a diagram. Keep links between neighbouring boxes, or add `bend` so a link does not cross another box.

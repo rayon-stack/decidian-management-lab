@@ -32,6 +32,7 @@
 
     <!-- 1 CONCEPT CLARITY -->
     <section class="panel" data-tab="concept" style="padding:0">
+      <div class="flowbox" id="beerFlow" hidden></div>
       <div class="concept-grid">
         <div class="card">
           <span class="kicker">The idea in one minute</span>
@@ -345,6 +346,7 @@
 
 <script src="../../assets/js/catalogue.js"></script><script src="../../assets/js/lab.js"></script>
 <script src="../../assets/js/beer.js"></script>
+<script src="../../assets/js/flow.js"></script><script>FLOW.mount(document.getElementById('beerFlow'), 'scm-m1-beer', '../../');</script>
 <script>
 LAB.header('scm'); LAB.footer();
 const SIM = 'scm-m1-beer';

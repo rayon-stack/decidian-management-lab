@@ -78,6 +78,14 @@
       <div class="card"><h3>Learners by institution</h3><p class="tiny" style="margin:4px 0 10px">Independent learners and class students who registered on the site.</p><div class="scroll"><table id="insts"></table></div></div>
       <div class="card"><h3>Deletion requests</h3><p class="tiny" style="margin:4px 0 10px">Delete the person's rows in Learners, Scores and Events, then mark the request Done in the Requests tab. Act within 30 days.</p><div class="scroll"><table id="dels"></table></div></div>
     </div>
+    <div class="card" style="margin-bottom:18px" id="fbCard">
+      <span class="kicker">Site owner only</span><h3 style="margin:6px 0 4px">Feedback and likes</h3>
+      <p class="tiny" id="fbNote" style="margin-bottom:12px">Messages sent with the Feedback tab, newest first, and the most liked pages. Emails appear only here.</p>
+      <div class="kpis" id="fbKpis" style="margin-bottom:12px"></div>
+      <div class="scroll" style="max-height:420px"><table id="fbTable"></table></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-g" id="dlFb">⬇ Feedback (CSV)</button></div>
+      <h4 style="margin:18px 0 8px">Most liked pages</h4><div class="scroll"><table id="likeTable"></table></div>
+    </div>
     </div>
 
     <div class="card" style="margin-bottom:18px" id="mpCard">
@@ -147,13 +155,13 @@
       const r = await fetch(URL + '?action=data&pin=' + encodeURIComponent(pin));
       const d = await r.json();
       if (!d.ok) { $('msg').textContent = d.error === 'Wrong PIN' ? 'Wrong PIN. If you have not set one yet, change PIN in the Apps Script and redeploy.' : 'Error: ' + (d.error || 'unknown'); return false; }
-      if (!/^v[5-9]$/.test(d.version)) { $('msg').textContent = 'The Apps Script is ' + d.version + '. The site owner needs to update it to v6.'; return false; }
+      if (!(Number(String(d.version || '').replace(/^v/, '')) >= 5)) { $('msg').textContent = 'The Apps Script is ' + d.version + '. The site owner needs to update it to v6.'; return false; }
       const cn = (c) => /^SCM/.test(String(c)) ? 'SCM' : /^(DT|SOM)/.test(String(c)) ? 'SOM' : c;
       [...d.scores, ...d.events].forEach(r => r['Course'] = cn(r['Course']));
       RAW = d; try { sessionStorage.setItem('lab.pin', pin); } catch (e) {}
       $('lock').style.display = 'none'; $('dash').style.display = 'block';
       $('stamp').textContent = 'Data as of ' + new Date().toLocaleString('en-IN') + ' · ' + d.scores.length + ' score rows · ' + d.events.length + ' usage events';
-      fillFilters(); render(); regsPanel(); mpPanel(); asPanel(); return true;
+      fillFilters(); render(); regsPanel(); mpPanel(); asPanel(); fbPanel(); return true;
     } catch (e) { $('msg').textContent = 'Could not reach the Google Sheet. Check your connection.'; return false; }
   }
 
@@ -324,6 +332,20 @@
       $('gmBoard').innerHTML = `<div class="card" style="background:var(--glass)"><h4>${esc(g.title)} · scoreboard</h4>${g.board.length ? `<table style="margin-top:8px"><tr><th>Rank</th><th>Team</th><th>Balanced score</th><th>Profit (INR lakh)</th><th>Fill / reliability</th><th>Avg share</th></tr>${g.board.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.team)}</b></td><td>${x.score}</td><td>${x.cum}</td><td>${x.fill}%</td><td>${x.share}%</td></tr>`).join('')}</table>` : '<p class="tiny">No round has been run yet.</p>'}<p class="tiny" style="margin-top:8px">Students see the full market report for each round in the Arena.</p></div>`; });
     $('ctGo').onclick = () => { if (!$('ctCls').value) return LAB.toast('No approved class'); act($('ctGo'), { action: 'contestnew', code: $('ctCls').value, sim: $('ctSim').value, title: $('ctTitle').value.trim() || 'Class contest' }, 'Contest started. Students see it in the Arena.'); };
     $('gmGo').onclick = () => { if (!$('gmCls').value) return LAB.toast('No approved class'); const t = $('gmTeams').value.trim(), q = { action: 'gamenew', code: $('gmCls').value, type: $('gmType').value, rounds: $('gmRounds').value }; if (/^\d+$/.test(t)) q.n = t; else q.teams = t; act($('gmGo'), q, d => 'Game created with teams ' + d.teams.join(', ') + '. Tell each student their team code, then open round 1.'); };
+  }
+
+  // ---------- feedback and likes (site owner only) ----------
+  function fbPanel() {
+    if (!RAW.admin) return;
+    if (!RAW.feedback) { $('fbNote').innerHTML = '<b style="color:var(--gold)">Feedback and like counts need Apps Script version 10.</b> Paste the new Code.gs, run setup, and deploy a new version.'; return; }
+    const F = RAW.feedback.slice().reverse(), avgR = (() => { const r = F.map(x => Number(x['Rating'])).filter(Boolean); return r.length ? (r.reduce((a, b) => a + b, 0) / r.length).toFixed(1) : '-'; })();
+    const cnt = (t) => F.filter(x => x['Type'] === t).length;
+    $('fbKpis').innerHTML = [[F.length, 'Messages'], [avgR, 'Average rating (1 to 5)'], [cnt('Problem') + cnt('Content error'), 'Problems and errors'], [cnt('Suggestion'), 'Suggestions']].map(([a, b]) => `<div class="kpi"><b>${esc(a)}</b><span>${b}</span></div>`).join('');
+    const when = (t) => t ? new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    $('fbTable').innerHTML = F.length ? '<tr><th>When</th><th>Type</th><th>Rating</th><th>Page</th><th>Message</th><th>From</th></tr>' + F.map(x => `<tr><td class="tiny">${esc(when(x['Timestamp']))}</td><td><span class="chip">${esc(x['Type'])}</span></td><td>${x['Rating'] ? '★'.repeat(Number(x['Rating'])) : ''}</td><td class="tiny"><a href="${LAB.ROOT}${x['Page'] === 'home' ? '' : esc(x['Page']) + '/'}" target="_blank" style="color:var(--teal)">${esc(x['Page'])}</a></td><td style="max-width:380px;white-space:pre-wrap">${esc(x['Message'])}</td><td class="tiny">${esc(x['Name'] || 'Guest')}${x['Email'] ? `<br><a href="mailto:${esc(x['Email'])}" style="color:var(--teal)">${esc(x['Email'])}</a>` : ''}</td></tr>`).join('') : '<tr><td class="tiny">No feedback yet.</td></tr>';
+    const Lk = (RAW.likes || []).slice().sort((a, b) => Number(b['Likes']) - Number(a['Likes'])).slice(0, 15);
+    $('likeTable').innerHTML = Lk.length ? '<tr><th>Page</th><th>Likes</th></tr>' + Lk.map(x => `<tr><td>${esc(x['Page'])}</td><td><b>${esc(x['Likes'])}</b></td></tr>`).join('') : '<tr><td class="tiny">No likes yet.</td></tr>';
+    $('dlFb').onclick = () => download('Decidian-Management-Lab-feedback-' + new Date().toLocaleDateString('en-CA') + '.csv', csv(RAW.feedback, ['Timestamp', 'Page', 'Type', 'Rating', 'Message', 'Email', 'Name', 'Learner ID', 'Class Code', 'Status']));
   }
 
   // ---------- assessment panel ----------
