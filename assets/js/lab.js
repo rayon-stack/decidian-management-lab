@@ -329,7 +329,7 @@
 
   function footer() {
     const f = document.createElement('footer');
-    f.innerHTML = `<div class="wrap"><span>Decidian Management Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}#faq" style="text-decoration:underline">FAQs</a> · <a href="mailto:decidianmanagementlab@gmail.com" style="text-decoration:underline">Contact</a> · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
+    f.innerHTML = `<div class="wrap"><span>Decidian Management Lab · Prepared by <b style="color:var(--ink-2)">Dr Ravishankar S Ulle</b></span><span>Free for learning · <a href="${ROOT}#faq" style="text-decoration:underline">FAQs</a> · <a href="${ROOT}#contact" style="text-decoration:underline">Contact</a> · <a href="${ROOT}privacy/" style="text-decoration:underline">Privacy</a> · <a href="${ROOT}faculty/" style="text-decoration:underline">For faculty</a></span></div>`;
     document.body.appendChild(f);
     socialBar(); feedbackTab();
   }
@@ -371,6 +371,7 @@
   }
 
   // ---------- feedback: a side tab on every page ----------
+  let openFb = null;
   function feedbackTab() {
     const esc = (v) => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     if (document.querySelector('.fbtab') || /\/leaderboard\//.test(location.pathname)) return;
@@ -392,7 +393,10 @@
     const p = state.profile || {}; if (p.email) dr.querySelector('#fbMail').value = p.email;
     let type = 'Suggestion', rating = '';
     const open = (o) => { dr.hidden = !o; tab.classList.toggle('on', o); if (o) setTimeout(() => dr.querySelector('#fbMsg').focus(), 60); };
-    tab.onclick = () => open(dr.hidden); dr.querySelector('.fbx').onclick = () => open(false); dr.querySelector('.fbclose').onclick = () => open(false);
+    tab.onclick = () => open(dr.hidden);
+    // other buttons (Suggest a course, Report a problem) open the panel with a type and starter text
+    openFb = (t, pre) => { const b = dr.querySelector(`.fbtypes button[data-t="${t}"]`); if (b) b.click(); dr.querySelector('.fbbody').hidden = false; dr.querySelector('.fbdone').hidden = true;
+      const m = dr.querySelector('#fbMsg'); if (pre && !m.value) { m.value = pre; dr.querySelector('#fbCount').textContent = pre.length; } open(true); setTimeout(() => { m.focus(); m.setSelectionRange(m.value.length, m.value.length); }, 80); }; dr.querySelector('.fbx').onclick = () => open(false); dr.querySelector('.fbclose').onclick = () => open(false);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dr.hidden) open(false); });
     dr.querySelectorAll('.fbtypes button').forEach(b => b.onclick = () => { type = b.dataset.t; dr.querySelectorAll('.fbtypes button').forEach(x => x.classList.toggle('on', x === b)); });
     dr.querySelectorAll('.fbfaces button').forEach(b => b.onclick = () => { rating = rating === b.dataset.r ? '' : b.dataset.r; dr.querySelectorAll('.fbfaces button').forEach(x => x.classList.toggle('on', x.dataset.r === rating)); });
@@ -420,5 +424,5 @@
     add('link', { rel: 'manifest', href: ROOT + 'manifest.webmanifest' }); if (!document.querySelector('link[rel="icon"]')) add('link', { rel: 'icon', type: 'image/png', href: ROOT + 'assets/icons/icon-192.png' }); add('link', { rel: 'apple-touch-icon', href: ROOT + 'assets/icons/icon-192.png' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }); add('meta', { name: 'mobile-web-app-capable', content: 'yes' }); })();
 
-  window.LAB = { loadSkills, teamPlay, ROOT, SCORE_URL, COURSES, state, save, progress, markDone, post, who, mode, setMode, isoWeek, inClass, getJSON, contestFor, boardUrl, simPct, coursePct, gradeOf, simDone, simScore, courseStatus, issueCert, celebrate, cheer, confetti, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG, MODULE_OF };
+  window.LAB = { openFeedback: (t, pre) => openFb ? openFb(t || 'Suggestion', pre || '') : null, loadSkills, teamPlay, ROOT, SCORE_URL, COURSES, state, save, progress, markDone, post, who, mode, setMode, isoWeek, inClass, getJSON, contestFor, boardUrl, simPct, coursePct, gradeOf, simDone, simScore, courseStatus, issueCert, celebrate, cheer, confetti, rng, submit, track, initSim, toast, header, footer, reveal, profileModal, isMember, open, MSG, MODULE_OF };
 })();
