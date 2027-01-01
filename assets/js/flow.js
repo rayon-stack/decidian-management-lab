@@ -15,7 +15,7 @@
 */
 (function () {
   const FLOWS = {}, NS = 'http://www.w3.org/2000/svg';
-  const PADX = 36, PADY = 40, NW = 160, NH = 74, GX = 64, GY = 64;
+  const PADX = 36, PADY = 40, NW = 160, NH = 74, GX = 64, GY = 64, DX = 14, DY = 10;   // DX, DY: depth of the 3D blocks
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // split a long label into two lines at the space nearest the middle
   const wrap = (t) => { t = String(t); if (t.includes('\n') || t.length <= 14) return t.split('\n'); const sp = [...t].map((ch, i) => ch === ' ' ? i : -1).filter(i => i > 0);
@@ -65,13 +65,13 @@
     const reached = new Set(); spec.steps.forEach((s, i) => { if (i === 0) (s.show || []).forEach(id => reached.add(id)); });
 
     host.classList.add('fl');
-    host.innerHTML = `<div class="fl-head"><span class="fl-kick">See it in motion</span><b class="fl-title">${esc(spec.title || '')}</b></div>
-      <div class="fl-stage"><svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.round(W * .68)}px" role="img" aria-label="${esc(spec.title || 'Diagram')}"><defs><marker id="fl-arr-${spec._id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-arrow"/></marker><filter id="fl-sh-${spec._id}" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".28"/></filter></defs><g class="fl-links"></g><g class="fl-nodes"></g><g class="fl-tokens"></g></svg></div>
-      <div class="fl-swipe">↔ Swipe to see the whole diagram</div><div class="fl-say" aria-live="polite"></div>
-      <div class="fl-ctl"><button class="fl-prev" aria-label="Previous step">‹</button><div class="fl-dots"></div><button class="fl-play" aria-label="Play">▶</button><button class="fl-next" aria-label="Next step">Next ›</button></div>`;
+    host.innerHTML = `<div class="fl-head"><span class="fl-kick">See it in motion</span><b class="fl-title">${esc(spec.title || '')}</b><span class="fl-keys">Use ← → keys</span></div>
+      <div class="fl-stage"><svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.round(W * .68)}px" role="img" aria-label="${esc(spec.title || 'Diagram')}"><defs><marker id="fl-arr-${spec._id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-arrow"/></marker><filter id="fl-sh-${spec._id}" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".28"/></filter><pattern id="fl-iso-${spec._id}" width="40" height="23" patternUnits="userSpaceOnUse"><path d="M0 23 L40 0 M0 0 L40 23" class="fl-isoline"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#fl-iso-${spec._id})" class="fl-floor"/><g class="fl-links"></g><g class="fl-nodes"></g><g class="fl-tokens"></g></svg></div>
+      <div class="fl-swipe">↔ Swipe to see the whole diagram</div><div class="fl-foot"><div class="fl-say" aria-live="polite"></div>
+      <div class="fl-ctl"><button class="fl-prev" aria-label="Previous step">‹</button><div class="fl-dots"></div><button class="fl-play" aria-label="Play">▶</button><button class="fl-next" aria-label="Next step">Next ›</button></div></div>`;
     const svg = host.querySelector('svg'), gL = svg.querySelector('.fl-links'), gN = svg.querySelector('.fl-nodes'), gT = svg.querySelector('.fl-tokens');
     const path = (l) => { const a = N[l.from], b = N[l.to]; if (!a || !b) return '';
-      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, ox = NW / 2 + 6, oy = NH / 2 + 6;
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, ox = NW / 2 + 8, oy = NH / 2 + 16;
       const t = Math.min(ox / Math.abs(dx || 1e-6), oy / Math.abs(dy || 1e-6)), sx = a.x + dx * t, sy = a.y + dy * t, ex = b.x - dx * t, ey = b.y - dy * t;
       const bend = l.bend || 0, mx = (sx + ex) / 2 - dy / len * bend, my = (sy + ey) / 2 + dx / len * bend;
       return `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`; };
@@ -79,24 +79,29 @@
     const LP = {};
     (spec.links || []).forEach(l => { const d = path(l); if (!d) return; LP[linkKey(l.from, l.to)] = d;
       const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'fl-link'); g.dataset.from = l.from; g.dataset.to = l.to;
-      g.innerHTML = `<path d="${d}" class="fl-path${l.dash ? ' dash' : ''}" marker-end="url(#fl-arr-${spec._id})"/>`;
+      g.innerHTML = `<path d="${d}" class="fl-rail${l.dash ? ' dash' : ''}"/><path d="${d}" class="fl-path${l.dash ? ' dash' : ''}" marker-end="url(#fl-arr-${spec._id})"/>`;
       gL.appendChild(g);
-      if (l.label) { const pe = g.querySelector('path'), mid = pe.getPointAtLength(pe.getTotalLength() / 2), a = N[l.from], b = N[l.to], vert = Math.abs(b.x - a.x) < 20;
+      if (l.label) { const pe = g.querySelector('.fl-path'), mid = pe.getPointAtLength(pe.getTotalLength() / 2), a = N[l.from], b = N[l.to], vert = Math.abs(b.x - a.x) < 20;
         const t = document.createElementNS(NS, 'text'); t.setAttribute('class', 'fl-ltext'); t.setAttribute('x', mid.x + (vert ? 8 : 0)); t.setAttribute('y', mid.y + (vert ? 4 : -9)); t.setAttribute('text-anchor', vert ? 'start' : 'middle'); t.textContent = l.label; g.appendChild(t); } });
     Object.values(N).forEach(n => {
       const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'fl-node k-' + (n.kind || 'node')); g.dataset.id = n.id;
       g.setAttribute('transform', `translate(${n.x - NW / 2} ${n.y - NH / 2})`);
       const big = n.kind === 'plot';
       const w = NW, h = big ? NH + 20 : NH;
-      let inner = `<rect x="0" y="${big ? -10 : 0}" width="${w}" height="${h}" rx="${n.kind === 'actor' ? 37 : 14}" class="fl-box" filter="url(#fl-sh-${spec._id})"/><rect x="0" y="${big ? -10 : 0}" width="${w}" height="5" rx="2.5" class="fl-cap"/>`;
-      if (big) inner += `<g transform="translate(0 ${-6})">${plotSVG(n.plot || {}, w, 62)}</g><text x="${w / 2}" y="${h - 17}" class="fl-label sm" text-anchor="middle">${esc(n.label)}</text>`;
+      // a 3D block: top face, side face, then the readable front face
+      const y0 = big ? -10 : 0, r = n.kind === 'actor' ? 18 : 8;
+      let inner = `<ellipse cx="${w / 2 + DX / 2}" cy="${y0 + h + 9}" rx="${w / 2 + 6}" ry="9" class="fl-ground"/>
+        <path d="M${r} ${y0} L${r + DX} ${y0 - DY} L${w + DX} ${y0 - DY} L${w} ${y0} Z" class="fl-top"/>
+        <path d="M${w} ${y0} L${w + DX} ${y0 - DY} L${w + DX} ${y0 + h - DY - r / 2} L${w} ${y0 + h - r / 2} Z" class="fl-side"/>
+        <rect x="0" y="${y0}" width="${w}" height="${h}" rx="${r}" class="fl-box"/><path d="M${r} ${y0 + 1.2} L${w - 2} ${y0 + 1.2}" class="fl-edge"/>`;
+      if (big) inner += `<g class="fl-plot" transform="translate(0 ${-6})">${plotSVG(n.plot || {}, w, 62)}</g><text x="${w / 2}" y="${h - 17}" class="fl-label sm" text-anchor="middle">${esc(n.label)}</text>`;
       else {
         inner += `<text x="14" y="30" class="fl-icon">${esc(n.icon || '')}</text>`;
         const parts = wrap(n.label);
         inner += `<text x="${n.icon ? 46 : 14}" y="${parts.length > 1 ? 27 : 34}" class="fl-label">${parts.map((p, i) => `<tspan x="${n.icon ? 46 : 14}" dy="${i ? 15 : 0}">${esc(p)}</tspan>`).join('')}</text>`;
         inner += `<text x="14" y="${h - 12}" class="fl-val">${esc(n.value || '')}</text>`;
       }
-      g.innerHTML = inner; if (hiddenAtStart.has(n.id) && !reached.has(n.id)) g.classList.add('off'); gN.appendChild(g);
+      g.innerHTML = `<g class="fl-blk">${inner}</g>`; if (hiddenAtStart.has(n.id) && !reached.has(n.id)) g.classList.add('off'); gN.appendChild(g);
     });
 
     let i = 0, timer = null, tokenTimer = null;
@@ -107,13 +112,13 @@
       const spawn = () => moves.forEach(([f, t, tok], k) => {
         const d = LP[linkKey(f, t)]; if (!d) return;
         const el = document.createElementNS(NS, 'g'); el.setAttribute('class', 'fl-tok');
-        el.innerHTML = `<circle r="13" class="fl-tokbg"/><text text-anchor="middle" dy="5">${esc(tok || '●')}</text>`;
+        el.innerHTML = `<ellipse cy="15" rx="10" ry="3" class="fl-tokshadow"/><circle r="13" class="fl-tokbg"/><text text-anchor="middle" dy="5">${esc(tok || '●')}</text>`;
         gT.appendChild(el);
-        const tmp = gL.querySelector(`[data-from="${f}"][data-to="${t}"] path`), len = tmp.getTotalLength(), t0 = performance.now() + k * 180, dur = 1500;
+        const tmp = gL.querySelector(`[data-from="${f}"][data-to="${t}"] .fl-path`), len = tmp.getTotalLength(), t0 = performance.now() + k * 180, dur = 1500;
         const step = (now) => { const q = Math.min(1, Math.max(0, (now - t0) / dur)); const pt = tmp.getPointAtLength(q * len); el.setAttribute('transform', `translate(${pt.x} ${pt.y})`); el.style.opacity = q <= 0 ? 0 : q > .9 ? (1 - q) * 10 : 1; if (q < 1 && el.isConnected) requestAnimationFrame(step); else el.remove(); };
         requestAnimationFrame(step);
       });
-      if (reduce()) { moves.forEach(([f, t]) => { const tmp = gL.querySelector(`[data-from="${f}"][data-to="${t}"] path`); if (tmp) tmp.classList.add('on'); }); return; }
+      if (reduce()) { moves.forEach(([f, t]) => { const tmp = gL.querySelector(`[data-from="${f}"][data-to="${t}"] .fl-path`); if (tmp) tmp.classList.add('on'); }); return; }
       spawn(); tokenTimer = setInterval(spawn, 1900);
     }
     function go(k) {
@@ -127,7 +132,7 @@
         g.classList.toggle('hot', (st.focus || []).includes(id));
         g.classList.toggle('dim', !!(st.focus && st.focus.length) && !(st.focus || []).includes(id));
         const v = g.querySelector('.fl-val'); if (v) v.textContent = vals[id];
-        if (marks[id] != null) { const n = N[id]; const gp = g.querySelector('g'); if (gp) gp.innerHTML = plotSVG(Object.assign({}, n.plot, { mark: marks[id] }), NW, 62); } });
+        if (marks[id] != null) { const n = N[id]; const gp = g.querySelector('.fl-plot'); if (gp) gp.innerHTML = plotSVG(Object.assign({}, n.plot, { mark: marks[id] }), NW, 62); } });
       const active = new Set((st.move || []).map(m => linkKey(m[0], m[1])));
       gL.querySelectorAll('.fl-link').forEach(g => { const key = linkKey(g.dataset.from, g.dataset.to), off = (hiddenAtStart.has(g.dataset.from) && !vis.has(g.dataset.from)) || (hiddenAtStart.has(g.dataset.to) && !vis.has(g.dataset.to));
         g.classList.toggle('off', off); g.classList.toggle('on', active.has(key)); });
@@ -147,6 +152,10 @@
       timer = setInterval(() => { if (i >= spec.steps.length - 1) return stop(); go(i + 1); }, 4200); };
     // pause animation when the diagram is off screen, to save battery
     if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) { clearInterval(tokenTimer); stop(); } else tokens(spec.steps[i].move); })).observe(host);
+    let seen = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { seen = e.intersectionRatio > .5; }), { threshold: [0, .5, 1] }).observe(host);
+    document.addEventListener('keydown', (e) => { if (!seen || /input|textarea|select/i.test((e.target.tagName || ''))) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); host.querySelector('.fl-next').click(); } else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); host.querySelector('.fl-prev').click(); } });
     go(0);
   }
 

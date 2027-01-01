@@ -420,3 +420,41 @@ footer{padding-bottom:72px}
 @media print{.fbtab,.fbdrawer{display:none!important}}
 .fbhead{color:#fff}
 @media(max-width:600px){.fbtab{top:60%}}
+
+/* 3D block look for diagrams */
+.fl-floor{opacity:1}.fl-isoline{stroke:rgba(169,184,208,.06);stroke-width:1;fill:none}
+.fl-stage{background-image:none;background:radial-gradient(120% 90% at 50% 0%,rgba(90,169,255,.08),transparent 70%)}
+.fl-ground{fill:rgba(0,0,0,.35);filter:blur(4px)}
+.fl-top{fill:#24467a}.fl-side{fill:#0c1a31}
+.k-node .fl-top{fill:rgba(25,195,178,.55)}.k-actor .fl-top{fill:rgba(90,169,255,.6)}.k-store .fl-top{fill:rgba(245,183,46,.6)}
+.k-plot .fl-top{fill:rgba(139,123,255,.6)}.k-note .fl-top{fill:rgba(255,107,91,.55)}.k-decision .fl-top{fill:rgba(245,183,46,.45)}
+.fl-edge{stroke:rgba(255,255,255,.14);stroke-width:1.2}
+.fl-cap{display:none}
+.fl-blk{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.fl-node.hot .fl-blk{transform:translateY(-7px)}
+.fl-node.hot .fl-ground{fill:rgba(25,195,178,.28)}
+.fl-rail{fill:none;stroke:rgba(6,15,31,.55);stroke-width:8;stroke-linecap:round}
+.fl-rail.dash{stroke-dasharray:6 6}
+.fl-link.on .fl-rail{stroke:rgba(25,195,178,.22)}
+.fl-tokshadow{fill:rgba(0,0,0,.35)}
+:root[data-theme="light"] .fl-isoline{stroke:rgba(20,35,64,.07)}
+:root[data-theme="light"] .fl-ground{fill:rgba(20,35,64,.16)}
+:root[data-theme="light"] .fl-side{fill:#c9d4e4}
+:root[data-theme="light"] .fl-top{fill:#e3eaf4}
+:root[data-theme="light"] .k-node .fl-top{fill:#9be3da}:root[data-theme="light"] .k-actor .fl-top{fill:#b5d5ff}:root[data-theme="light"] .k-store .fl-top{fill:#fbe0a3}
+:root[data-theme="light"] .k-plot .fl-top{fill:#cfc8ff}:root[data-theme="light"] .k-note .fl-top{fill:#ffc6bf}:root[data-theme="light"] .k-decision .fl-top{fill:#fbe0a3}
+:root[data-theme="light"] .fl-edge{stroke:rgba(255,255,255,.9)}
+:root[data-theme="light"] .fl-rail{stroke:rgba(20,35,64,.08)}
+:root[data-theme="light"] .fl-tokshadow{fill:rgba(20,35,64,.18)}
+@media(prefers-reduced-motion:reduce){.fl-blk{transition:none}}
+/* keep the whole diagram, caption and buttons on one screen */
+.fl{padding:12px 14px 10px}
+.fl-head{flex-direction:row;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.fl-title{font-size:1rem}
+.fl-keys{margin-left:auto;font-size:.72rem;color:var(--ink-3)}
+.fl svg{max-height:min(44vh,400px)}
+.fl-foot{display:flex;align-items:center;gap:16px;margin-top:8px}
+.fl-foot .fl-say{flex:1;margin:0;min-height:0}
+.fl-foot .fl-ctl{flex:none}
+@media(max-width:760px){.fl-foot{flex-direction:column;align-items:stretch;gap:10px}.fl-keys{display:none}.fl svg{max-height:none}}
+@media(hover:none){.fl-keys{display:none}}
